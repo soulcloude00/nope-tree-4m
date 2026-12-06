@@ -1,0 +1,691 @@
+"""Hierarchical Content-Routed Sparse Attention (H-SSA).
+
+Matches SubQ SSA's core properties:
+  - Content-dependent selection from arbitrary positions (no fixed masks, no lossy SSM compression)
+  - Subquadratic O(N log N) selection via a causal [k_mid, k_rad] bounding-box tree
+    using exact upper-bound scoring: max_{k in node} q·k <= q·k_mid + |q|·k_rad
+  - Constant O(1) exact attention budget per query: sinks + top-K retrieved blocks + local window
+  - Drop-in compatible with pretrained GQA models (e.g. Qwen3.5-4B, head_dim=256)
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import torch
+import torch.nn.functional as F
+
+try:
+    import triton
+    import triton.language as tl
+
+    HAS_TRITON = True
+except ImportError:
+    HAS_TRITON = False
+
+
+@dataclass
+class HSSAConfig:
+    block_size: int = 64
+    q_block_size: int = 32
+    branch_factor: int = 16
+    top_k_blocks: int = 32         # 32 * 64 = 2,048 retrieved tokens
+    local_window_blocks: int = 16  # 16 * 64 = 1,024 local tokens (+ current block)
+    sink_blocks: int = 1           # 1 * 64 = 64 sink tokens
+    beam_width: int = 16           # nodes kept per level during top-down tree search
+    min_root_nodes: int = 4096     # stop tree coarsening once level has <= this many nodes (keeps boxes <= 1024 toks at 4M!)
+    routing_mode: str = "full"     # "full" (exact upper bound) or "nope" (position-invariant dims)
+    nope_start_dim: int = 64       # Qwen3.5 partial_rotary_factor=0.25 -> dims [64:256] are NoPE
+    dense_fallback_len: int = 2048 # use dense SDPA when L_k <= this threshold
+    route_tile_chunk: int = 1024   # chunk query tiles during routing to keep peak memory O(1)
+
+
+# ---------------------------------------------------------------------------
+# 1. Causal Hierarchical Bounding-Box Tree (O(N) build, O(log N) query route)
+# ---------------------------------------------------------------------------
+
+def build_causal_tree(
+    k: torch.Tensor,
+    block_size: int = 64,
+    branch_factor: int = 16,
+    min_root_nodes: int = 64,
+) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Build causal [k_mid, k_rad] bounding-box hierarchy over key blocks.
+
+    Args:
+        k: [B, H_kv, L_k, D]
+    Returns:
+        levels: list of (k_mid, k_rad), from level 0 (leaf blocks) to root level.
+                Each tensor has shape [B, H_kv, N_l, D].
+                Node j at level l covers leaf blocks [j * b^l, (j+1) * b^l).
+    """
+    B, H_kv, L_k, D = k.shape
+    num_leaf = (L_k + block_size - 1) // block_size
+    pad_len = num_leaf * block_size - L_k
+    if pad_len > 0:
+        # Pad with last valid key so min/max bounds aren't polluted by zeros
+        pad_val = k[:, :, -1:, :].expand(B, H_kv, pad_len, D)
+        k_padded = torch.cat([k, pad_val], dim=2)
+    else:
+        k_padded = k
+
+    k_blocks = k_padded.view(B, H_kv, num_leaf, block_size, D)
+    cur_min = k_blocks.amin(dim=3)
+    cur_max = k_blocks.amax(dim=3)
+    return build_tree_from_minmax(cur_min, cur_max, branch_factor=branch_factor, min_root_nodes=min_root_nodes)
+
+
+def build_tree_from_minmax(
+    leaf_min: torch.Tensor,
+    leaf_max: torch.Tensor,
+    branch_factor: int = 16,
+    min_root_nodes: int = 64,
+) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Build upper causal [k_mid, k_rad] tree levels from precomputed leaf min/max bounds."""
+    B, H_kv, _, D = leaf_min.shape
+    cur_min, cur_max = leaf_min, leaf_max
+    levels: list[tuple[torch.Tensor, torch.Tensor]] = []
+    while True:
+        k_mid = 0.5 * (cur_max + cur_min)
+        k_rad = 0.5 * (cur_max - cur_min)
+        levels.append((k_mid, k_rad))
+        n_nodes = cur_min.shape[2]
+        if n_nodes <= min_root_nodes:
+            break
+        n_parent = (n_nodes + branch_factor - 1) // branch_factor
+        pad_n = n_parent * branch_factor - n_nodes
+        if pad_n > 0:
+            cur_min = torch.cat([cur_min, cur_min[:, :, -1:, :].expand(B, H_kv, pad_n, D)], dim=2)
+            cur_max = torch.cat([cur_max, cur_max[:, :, -1:, :].expand(B, H_kv, pad_n, D)], dim=2)
+        cur_min = cur_min.view(B, H_kv, n_parent, branch_factor, D).amin(dim=3)
+        cur_max = cur_max.view(B, H_kv, n_parent, branch_factor, D).amax(dim=3)
+
+    return levels
+
+
+def _score_nodes_upper_bound(
+    q_aug: torch.Tensor,
+    k_mid: torch.Tensor,
+    k_rad: torch.Tensor,
+) -> torch.Tensor:
+    """Compute exact upper bound q·k_mid + |q|·k_rad via single matmul.
+
+    Args:
+        q_aug: [B, H_kv, N_q, G, 2*D]  where last dim is concat(q, |q|)
+        k_mid, k_rad: [B, H_kv, N_nodes, D]
+    Returns:
+        scores: [B, H_kv, N_q, N_nodes] (max across the G query heads in each KV group)
+    """
+    k_aug = torch.cat([k_mid, k_rad], dim=-1)  # [B, H_kv, N_nodes, 2*D]
+    B, H_kv, N_q, G, D2 = q_aug.shape
+    q_flat = q_aug.reshape(B * H_kv, N_q * G, D2)
+    k_flat = k_aug.reshape(B * H_kv, -1, D2)
+    scores = torch.bmm(q_flat, k_flat.transpose(1, 2))  # [B*H_kv, N_q*G, N_nodes]
+    scores = scores.view(B, H_kv, N_q, G, -1).amax(dim=3)  # max over GQA heads
+    return scores
+
+
+@torch.no_grad()
+def route_blocks_hierarchical(
+    q: torch.Tensor,
+    levels: list[tuple[torch.Tensor, torch.Tensor]],
+    cfg: HSSAConfig,
+    q_start_pos: int = 0,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Causal top-down beam search over the bounding-box tree.
+
+    Args:
+        q: [B, H_q, L_q, D]
+        levels: output of build_causal_tree (level 0 = leaves, level -1 = root)
+        cfg: HSSAConfig
+        q_start_pos: absolute token index of q[:, :, 0] (0 for full prefill, past_len for decode/chunk)
+    Returns:
+        block_indices: [B, H_kv, N_q_tiles, M_max] int32 key-block indices (-1 for padding)
+        num_blocks:    [B, H_kv, N_q_tiles] int32 valid block count per query tile
+    """
+    B, H_q, L_q, D = q.shape
+    H_kv = levels[0][0].shape[1]
+    G = H_q // H_kv
+    device = q.device
+    B_blk = cfg.block_size
+    B_q = cfg.q_block_size
+    branch = cfg.branch_factor
+    num_leaf = levels[0][0].shape[2]
+
+    # Slice routing dimensions if using position-invariant NoPE routing
+    if cfg.routing_mode == "nope" and cfg.nope_start_dim < D:
+        q_r = q[..., cfg.nope_start_dim :]
+        route_levels = [(m[..., cfg.nope_start_dim :], r[..., cfg.nope_start_dim :]) for m, r in levels]
+    else:
+        q_r = q
+        route_levels = levels
+    D_r = q_r.shape[-1]
+
+    # Group queries into tiles of size B_q (for decode L_q=1, N_q_tiles=1)
+    N_q_tiles = (L_q + B_q - 1) // B_q
+    pad_q = N_q_tiles * B_q - L_q
+    if pad_q > 0:
+        q_pad = torch.cat([q_r, q_r[:, :, -1:, :].expand(B, H_q, pad_q, D_r)], dim=2)
+    else:
+        q_pad = q_r
+
+    # Representative query per tile: mean over tile tokens for midpoint + max |q| for radius
+    # Shape: [B, H_kv, N_q_tiles, G, D_r]
+    q_tiles = q_pad.view(B, H_kv, G, N_q_tiles, B_q, D_r).permute(0, 1, 3, 2, 4, 5)
+    q_rep = q_tiles.mean(dim=4)
+    q_abs = q_tiles.abs().amax(dim=4)
+    q_aug = torch.cat([q_rep, q_abs], dim=-1)  # [B, H_kv, N_q_tiles, G, 2*D_r]
+
+    # Compute causal boundaries per query tile (in key-block coordinates)
+    tile_idx = torch.arange(N_q_tiles, device=device)
+    q_pos_start = q_start_pos + tile_idx * B_q
+    q_pos_end = torch.clamp(q_pos_start + B_q - 1, max=q_start_pos + L_q - 1)
+    max_causal_blk = torch.clamp(q_pos_end // B_blk, max=num_leaf - 1)  # inclusive
+    # Local window covers [local_start_blk .. max_causal_blk]
+    local_start_blk = torch.clamp((q_pos_start // B_blk) - cfg.local_window_blocks, min=0)
+    # Distant region eligible for tree retrieval: [cfg.sink_blocks, local_start_blk)
+    distant_end_blk = local_start_blk  # exclusive
+
+    # Pre-concatenate [k_mid, k_rad] once per level for fast gather/matmul
+    k_aug_levels = [torch.cat([m, r], dim=-1) for m, r in route_levels]
+    top_level = len(route_levels) - 1
+    n_top = route_levels[top_level][0].shape[2]
+    stride_top = branch ** top_level
+    node_start_top = torch.arange(n_top, device=device) * stride_top
+    node_end_top = node_start_top + stride_top
+    offsets_branch = torch.arange(branch, device=device)
+
+    max_local_span = cfg.local_window_blocks + (B_q // B_blk) + 2
+    local_off = torch.arange(max_local_span, device=device)[None, :]
+    sentinel = num_leaf + 1
+
+    out_block_indices = []
+    out_num_blocks = []
+
+    # Process query tiles in chunks so peak memory stays O(1) even at 4M tokens
+    for t0 in range(0, N_q_tiles, cfg.route_tile_chunk):
+        t1 = min(t0 + cfg.route_tile_chunk, N_q_tiles)
+        cur_tiles = t1 - t0
+
+        q_aug_c = q_aug[:, :, t0:t1, :, :]  # [B, H_kv, cur_tiles, G, 2*D_r]
+        distant_end_c = distant_end_blk[t0:t1]
+        local_start_c = local_start_blk[t0:t1]
+        max_causal_c = max_causal_blk[t0:t1]
+
+        # Root level scoring
+        q_flat = q_aug_c.reshape(B * H_kv, cur_tiles * G, 2 * D_r)
+        k_top_flat = k_aug_levels[top_level].reshape(B * H_kv, n_top, 2 * D_r)
+        scores = torch.bmm(q_flat, k_top_flat.transpose(1, 2)).view(B, H_kv, cur_tiles, G, n_top).amax(dim=3)
+
+        valid_top = (node_start_top[None, :] < distant_end_c[:, None]) & (node_end_top[None, :] > cfg.sink_blocks)
+        scores = scores.masked_fill(~valid_top[None, None, :, :], float("-inf"))
+
+        k_select = min(cfg.top_k_blocks if top_level == 0 else cfg.beam_width, n_top)
+        top_scores, cand_idx = torch.topk(scores, k=k_select, dim=-1)
+
+        # Descend remaining levels
+        for lvl in range(top_level - 1, -1, -1):
+            k_aug_l = k_aug_levels[lvl]
+            n_l = k_aug_l.shape[2]
+            stride_l = branch ** lvl
+
+            child_idx = (cand_idx.unsqueeze(-1) * branch + offsets_branch).reshape(B, H_kv, cur_tiles, -1)
+            in_bounds = child_idx < n_l
+            child_idx_safe = child_idx.clamp(max=n_l - 1)
+
+            N_cand = child_idx_safe.shape[-1]
+            flat_idx = child_idx_safe.reshape(B, H_kv, cur_tiles * N_cand)
+            gathered_k = torch.gather(
+                k_aug_l,
+                dim=2,
+                index=flat_idx.unsqueeze(-1).expand(B, H_kv, cur_tiles * N_cand, 2 * D_r),
+            ).view(B, H_kv, cur_tiles, N_cand, 2 * D_r)
+
+            child_scores = torch.einsum("bhtgd,bhtcd->bhtgc", q_aug_c, gathered_k).amax(dim=3)
+
+            child_leaf_start = child_idx_safe * stride_l
+            child_leaf_end = child_leaf_start + stride_l
+            valid_child = (
+                in_bounds
+                & (child_leaf_start < distant_end_c[None, None, :, None])
+                & (child_leaf_end > cfg.sink_blocks)
+            )
+            child_scores = child_scores.masked_fill(~valid_child, float("-inf"))
+
+            k_next = min(cfg.top_k_blocks if lvl == 0 else cfg.beam_width, N_cand)
+            top_scores, sel_pos = torch.topk(child_scores, k=k_next, dim=-1)
+            cand_idx = torch.gather(child_idx_safe, dim=-1, index=sel_pos)
+
+        retrieved = torch.where(torch.isfinite(top_scores), cand_idx, torch.full_like(cand_idx, -1))
+
+        sink_ids = torch.arange(cfg.sink_blocks, device=device)[None, :].expand(cur_tiles, -1)
+        sink_ids = torch.where(sink_ids < local_start_c[:, None], sink_ids, torch.full_like(sink_ids, -1))
+        sink_ids = sink_ids[None, None, :, :].expand(B, H_kv, -1, -1)
+
+        local_ids = local_start_c[:, None] + local_off
+        local_ids = torch.where(local_ids <= max_causal_c[:, None], local_ids, torch.full_like(local_ids, -1))
+        local_ids = local_ids[None, None, :, :].expand(B, H_kv, -1, -1)
+
+        all_blocks = torch.cat([sink_ids, retrieved, local_ids], dim=-1).to(torch.int32)
+        sortable = torch.where(all_blocks >= 0, all_blocks, torch.full_like(all_blocks, sentinel))
+        sorted_blocks, _ = torch.sort(sortable, dim=-1)
+        valid_mask = sorted_blocks < sentinel
+        out_block_indices.append(torch.where(valid_mask, sorted_blocks, torch.full_like(sorted_blocks, -1)))
+        out_num_blocks.append(valid_mask.sum(dim=-1).to(torch.int32))
+
+    return torch.cat(out_block_indices, dim=2), torch.cat(out_num_blocks, dim=2)
+
+
+# ---------------------------------------------------------------------------
+# 2. Fused Triton Block-Sparse FlashAttention Kernel
+# ---------------------------------------------------------------------------
+
+if HAS_TRITON:
+    @triton.jit
+    def _hssa_fwd_kernel(
+        Q, K, V, Out,
+        BlockIdx, NumBlocks,
+        stride_qb, stride_qh, stride_qm, stride_qd,
+        stride_kb, stride_kh, stride_kn, stride_kd,
+        stride_vb, stride_vh, stride_vn, stride_vd,
+        stride_ob, stride_oh, stride_om, stride_od,
+        stride_ib, stride_ih, stride_it, stride_ik,
+        stride_nb, stride_nh, stride_nt,
+        L_q, L_k, q_start_pos,
+        sm_scale,
+        G: tl.constexpr,
+        BLOCK_M: tl.constexpr,
+        BLOCK_N: tl.constexpr,
+        HEAD_DIM: tl.constexpr,
+    ):
+        pid_m = tl.program_id(0).to(tl.int64)
+        pid_h = tl.program_id(1).to(tl.int64)
+        pid_b = tl.program_id(2).to(tl.int64)
+        pid_kv = pid_h // G
+
+        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M).to(tl.int64)
+        offs_d = tl.arange(0, HEAD_DIM).to(tl.int64)
+        mask_m = offs_m < L_q
+
+        q_ptrs = Q + pid_b * stride_qb + pid_h * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
+        q = tl.load(q_ptrs, mask=mask_m[:, None], other=0.0)
+
+        m_i = tl.full([BLOCK_M], float("-inf"), dtype=tl.float32)
+        l_i = tl.zeros([BLOCK_M], dtype=tl.float32)
+        acc = tl.zeros([BLOCK_M, HEAD_DIM], dtype=tl.float32)
+
+        n_blks = tl.load(NumBlocks + pid_b * stride_nb + pid_kv * stride_nh + pid_m * stride_nt)
+        idx_base = BlockIdx + pid_b * stride_ib + pid_kv * stride_ih + pid_m * stride_it
+
+        q_abs_pos = q_start_pos + offs_m
+        offs_n_local = tl.arange(0, BLOCK_N).to(tl.int64)
+        qk_scale = sm_scale * 1.4426950408889634  # 1 / ln(2)
+
+        k_base = K + pid_b * stride_kb + pid_kv * stride_kh
+        v_base = V + pid_b * stride_vb + pid_kv * stride_vh
+
+        for blk_i in range(0, n_blks):
+            kv_blk = tl.load(idx_base + blk_i * stride_ik).to(tl.int64)
+            offs_n = kv_blk * BLOCK_N + offs_n_local
+            mask_n = offs_n < L_k
+
+            k_ptrs = k_base + offs_n[None, :] * stride_kn + offs_d[:, None] * stride_kd
+            k = tl.load(k_ptrs, mask=mask_n[None, :], other=0.0).to(q.dtype)
+
+            qk = tl.dot(q, k) * qk_scale
+            causal_mask = (offs_n[None, :] <= q_abs_pos[:, None]) & mask_n[None, :]
+            qk = tl.where(causal_mask, qk, float("-inf"))
+
+            m_ij = tl.maximum(m_i, tl.max(qk, axis=1))
+            p = tl.math.exp2(qk - m_ij[:, None])
+            p = tl.where(causal_mask, p, 0.0)
+
+            alpha = tl.math.exp2(m_i - m_ij)
+            l_i = l_i * alpha + tl.sum(p, axis=1)
+            acc = acc * alpha[:, None]
+
+            v_ptrs = v_base + offs_n[:, None] * stride_vn + offs_d[None, :] * stride_vd
+            v = tl.load(v_ptrs, mask=mask_n[:, None], other=0.0).to(q.dtype)
+            acc += tl.dot(p.to(q.dtype), v)
+            m_i = m_ij
+
+        acc = acc / tl.maximum(l_i[:, None], 1e-6)
+        o_ptrs = Out + pid_b * stride_ob + pid_h * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
+        tl.store(o_ptrs, acc.to(Out.dtype.element_ty), mask=mask_m[:, None])
+
+
+def hssa_block_sparse_triton(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_indices: torch.Tensor,
+    num_blocks: torch.Tensor,
+    sm_scale: float,
+    cfg: HSSAConfig,
+    q_start_pos: int = 0,
+) -> torch.Tensor:
+    """Launch fused Triton block-sparse FlashAttention."""
+    assert HAS_TRITON, "Triton is required for hssa_block_sparse_triton"
+    B, H_q, L_q, D = q.shape
+    H_kv = k.shape[1]
+    L_k = k.shape[2]
+    G = H_q // H_kv
+
+    q = q.contiguous()
+    if k.stride(-1) != 1:
+        k = k.contiguous()
+    if v.stride(-1) != 1:
+        v = v.contiguous()
+    block_indices = block_indices.contiguous()
+    num_blocks = num_blocks.contiguous()
+    out = torch.empty_like(q)
+
+    N_q_tiles = (L_q + cfg.q_block_size - 1) // cfg.q_block_size
+    grid = (N_q_tiles, H_q, B)
+
+    _hssa_fwd_kernel[grid](
+        q, k, v, out,
+        block_indices, num_blocks,
+        q.stride(0), q.stride(1), q.stride(2), q.stride(3),
+        k.stride(0), k.stride(1), k.stride(2), k.stride(3),
+        v.stride(0), v.stride(1), v.stride(2), v.stride(3),
+        out.stride(0), out.stride(1), out.stride(2), out.stride(3),
+        block_indices.stride(0), block_indices.stride(1), block_indices.stride(2), block_indices.stride(3),
+        num_blocks.stride(0), num_blocks.stride(1), num_blocks.stride(2),
+        L_q, L_k, q_start_pos,
+        sm_scale,
+        G=G,
+        BLOCK_M=cfg.q_block_size,
+        BLOCK_N=cfg.block_size,
+        HEAD_DIM=D,
+        num_warps=4,
+        num_stages=2,
+    )
+    return out
+
+
+if HAS_TRITON:
+    @triton.jit
+    def _hssa_fwd_staged_kernel(
+        Q, KStage, VStage, Out,
+        StageIdx, OrigIdx, NumBlocks,
+        stride_qb, stride_qh, stride_qm, stride_qd,
+        stride_kb, stride_kh, stride_kn, stride_kd,
+        stride_vb, stride_vh, stride_vn, stride_vd,
+        stride_ob, stride_oh, stride_om, stride_od,
+        stride_ib, stride_ih, stride_it, stride_ik,
+        stride_nb, stride_nh, stride_nt,
+        L_q, L_k, q_start_pos,
+        sm_scale,
+        G: tl.constexpr,
+        BLOCK_M: tl.constexpr,
+        BLOCK_N: tl.constexpr,
+        HEAD_DIM: tl.constexpr,
+    ):
+        """Fused block-sparse FlashAttention over a GPU scratchpad staged from CPU RAM.
+
+        StageIdx gives the physical block slot in KStage/VStage; OrigIdx gives the
+        logical sequence block index for exact causal masking & L_k bounds.
+        """
+        pid_m = tl.program_id(0).to(tl.int64)
+        pid_h = tl.program_id(1).to(tl.int64)
+        pid_b = tl.program_id(2).to(tl.int64)
+        pid_kv = pid_h // G
+
+        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M).to(tl.int64)
+        offs_d = tl.arange(0, HEAD_DIM).to(tl.int64)
+        mask_m = offs_m < L_q
+
+        q_ptrs = Q + pid_b * stride_qb + pid_h * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
+        q = tl.load(q_ptrs, mask=mask_m[:, None], other=0.0)
+
+        m_i = tl.full([BLOCK_M], float("-inf"), dtype=tl.float32)
+        l_i = tl.zeros([BLOCK_M], dtype=tl.float32)
+        acc = tl.zeros([BLOCK_M, HEAD_DIM], dtype=tl.float32)
+
+        n_blks = tl.load(NumBlocks + pid_b * stride_nb + pid_kv * stride_nh + pid_m * stride_nt)
+        sidx_base = StageIdx + pid_b * stride_ib + pid_kv * stride_ih + pid_m * stride_it
+        oidx_base = OrigIdx + pid_b * stride_ib + pid_kv * stride_ih + pid_m * stride_it
+
+        q_abs_pos = q_start_pos + offs_m
+        offs_n_local = tl.arange(0, BLOCK_N).to(tl.int64)
+        qk_scale = sm_scale * 1.4426950408889634
+
+        k_base = KStage + pid_b * stride_kb + pid_kv * stride_kh
+        v_base = VStage + pid_b * stride_vb + pid_kv * stride_vh
+
+        for blk_i in range(0, n_blks):
+            s_blk = tl.load(sidx_base + blk_i * stride_ik).to(tl.int64)
+            o_blk = tl.load(oidx_base + blk_i * stride_ik).to(tl.int64)
+            offs_stage = s_blk * BLOCK_N + offs_n_local
+            offs_orig = o_blk * BLOCK_N + offs_n_local
+            mask_n = offs_orig < L_k
+
+            k_ptrs = k_base + offs_stage[None, :] * stride_kn + offs_d[:, None] * stride_kd
+            k = tl.load(k_ptrs, mask=mask_n[None, :], other=0.0).to(q.dtype)
+
+            qk = tl.dot(q, k) * qk_scale
+            causal_mask = (offs_orig[None, :] <= q_abs_pos[:, None]) & mask_n[None, :]
+            qk = tl.where(causal_mask, qk, float("-inf"))
+
+            m_ij = tl.maximum(m_i, tl.max(qk, axis=1))
+            p = tl.math.exp2(qk - m_ij[:, None])
+            p = tl.where(causal_mask, p, 0.0)
+
+            alpha = tl.math.exp2(m_i - m_ij)
+            l_i = l_i * alpha + tl.sum(p, axis=1)
+            acc = acc * alpha[:, None]
+
+            v_ptrs = v_base + offs_stage[:, None] * stride_vn + offs_d[None, :] * stride_vd
+            v = tl.load(v_ptrs, mask=mask_n[:, None], other=0.0).to(q.dtype)
+            acc += tl.dot(p.to(q.dtype), v)
+            m_i = m_ij
+
+        acc = acc / tl.maximum(l_i[:, None], 1e-6)
+        o_ptrs = Out + pid_b * stride_ob + pid_h * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
+        tl.store(o_ptrs, acc.to(Out.dtype.element_ty), mask=mask_m[:, None])
+
+
+def hssa_block_sparse_triton_staged(
+    q: torch.Tensor,
+    k_stage: torch.Tensor,
+    v_stage: torch.Tensor,
+    stage_indices: torch.Tensor,
+    orig_indices: torch.Tensor,
+    num_blocks: torch.Tensor,
+    L_k: int,
+    sm_scale: float,
+    cfg: HSSAConfig,
+    q_start_pos: int = 0,
+) -> torch.Tensor:
+    """Launch fused Triton block-sparse FlashAttention over CPU-staged GPU scratchpad."""
+    assert HAS_TRITON, "Triton is required for hssa_block_sparse_triton_staged"
+    B, H_q, L_q, D = q.shape
+    H_kv = k_stage.shape[1]
+    G = H_q // H_kv
+
+    q = q.contiguous()
+    stage_indices = stage_indices.contiguous()
+    orig_indices = orig_indices.contiguous()
+    num_blocks = num_blocks.contiguous()
+    out = torch.empty_like(q)
+
+    N_q_tiles = (L_q + cfg.q_block_size - 1) // cfg.q_block_size
+    grid = (N_q_tiles, H_q, B)
+
+    _hssa_fwd_staged_kernel[grid](
+        q, k_stage, v_stage, out,
+        stage_indices, orig_indices, num_blocks,
+        q.stride(0), q.stride(1), q.stride(2), q.stride(3),
+        k_stage.stride(0), k_stage.stride(1), k_stage.stride(2), k_stage.stride(3),
+        v_stage.stride(0), v_stage.stride(1), v_stage.stride(2), v_stage.stride(3),
+        out.stride(0), out.stride(1), out.stride(2), out.stride(3),
+        stage_indices.stride(0), stage_indices.stride(1), stage_indices.stride(2), stage_indices.stride(3),
+        num_blocks.stride(0), num_blocks.stride(1), num_blocks.stride(2),
+        L_q, L_k, q_start_pos,
+        sm_scale,
+        G=G,
+        BLOCK_M=cfg.q_block_size,
+        BLOCK_N=cfg.block_size,
+        HEAD_DIM=D,
+        num_warps=4,
+        num_stages=2,
+    )
+    return out
+# ---------------------------------------------------------------------------
+
+def hssa_block_sparse_pytorch(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_indices: torch.Tensor,
+    num_blocks: torch.Tensor,
+    sm_scale: float,
+    cfg: HSSAConfig,
+    q_start_pos: int = 0,
+) -> torch.Tensor:
+    """Exact differentiable PyTorch block-sparse attention (for unit tests & training)."""
+    B, H_q, L_q, D = q.shape
+    H_kv, L_k = k.shape[1], k.shape[2]
+    G = H_q // H_kv
+    B_blk = cfg.block_size
+    B_q = cfg.q_block_size
+    device = q.device
+
+    num_leaf = (L_k + B_blk - 1) // B_blk
+    pad_k = num_leaf * B_blk - L_k
+    if pad_k > 0:
+        k_pad = F.pad(k, (0, 0, 0, pad_k))
+        v_pad = F.pad(v, (0, 0, 0, pad_k))
+    else:
+        k_pad, v_pad = k, v
+    k_blks = k_pad.view(B, H_kv, num_leaf, B_blk, D)
+    v_blks = v_pad.view(B, H_kv, num_leaf, B_blk, D)
+
+    N_q_tiles = (L_q + B_q - 1) // B_q
+    M_max = block_indices.shape[-1]
+    out_chunks = []
+
+    # Process tiles in manageable chunks with Flash SDPA + optional inner checkpointing
+    # so backward peak memory stays O(1) even at 128K-256K training sequences!
+    tile_chunk = 32
+
+    def _run_chunk(q_c_in, k_blks_in, v_blks_in, idx_c_in, t0_val: int, t1_val: int, pad_q_c: int):
+        cur_tiles = t1_val - t0_val
+        q_c = q_c_in
+        if pad_q_c > 0:
+            q_c = F.pad(q_c, (0, 0, 0, pad_q_c))
+        q_c = q_c.view(B, H_kv, G, cur_tiles, B_q, D).permute(0, 1, 3, 2, 4, 5)  # [B, H_kv, T, G, B_q, D]
+
+        valid_blk = idx_c_in >= 0
+        idx_safe = idx_c_in.clamp(min=0)
+
+        flat_idx = idx_safe.reshape(B, H_kv, cur_tiles * M_max)
+        k_sel = torch.gather(
+            k_blks_in, 2, flat_idx[:, :, :, None, None].expand(B, H_kv, cur_tiles * M_max, B_blk, D)
+        ).view(B, H_kv, cur_tiles, M_max * B_blk, D)
+        v_sel = torch.gather(
+            v_blks_in, 2, flat_idx[:, :, :, None, None].expand(B, H_kv, cur_tiles * M_max, B_blk, D)
+        ).view(B, H_kv, cur_tiles, M_max * B_blk, D)
+
+        tok_off = torch.arange(B_blk, device=device)[None, None, None, None, :]
+        k_pos = (idx_safe.unsqueeze(-1) * B_blk + tok_off).view(B, H_kv, cur_tiles, M_max * B_blk)
+        k_valid = valid_blk.unsqueeze(-1).expand(-1, -1, -1, -1, B_blk).reshape(B, H_kv, cur_tiles, M_max * B_blk)
+        k_valid = k_valid & (k_pos < L_k)
+
+        q_pos = (
+            q_start_pos
+            + (torch.arange(t0_val, t1_val, device=device)[:, None] * B_q + torch.arange(B_q, device=device)[None, :])
+        )
+        causal = (k_pos[:, :, :, None, :] <= q_pos[None, None, :, :, None]) & k_valid[:, :, :, None, :]
+
+        # Use fused SDPA over the gathered blocks (avoids materializing float32 [T, G, B_q, M*B_blk] logits/probs!)
+        N_batch = B * H_kv * cur_tiles
+        q_sdpa = q_c.reshape(N_batch, G, B_q, D)
+        k_sdpa = k_sel.reshape(N_batch, 1, M_max * B_blk, D).expand(N_batch, G, M_max * B_blk, D)
+        v_sdpa = v_sel.reshape(N_batch, 1, M_max * B_blk, D).expand(N_batch, G, M_max * B_blk, D)
+        mask_sdpa = causal.reshape(N_batch, 1, B_q, M_max * B_blk)
+
+        # Ensure padded query rows have at least one unmasked key so SDPA never produces NaN
+        any_valid = mask_sdpa.any(dim=-1, keepdim=True)
+        mask_sdpa = torch.where(any_valid, mask_sdpa, torch.cat([torch.ones_like(mask_sdpa[..., :1]), mask_sdpa[..., 1:]], dim=-1))
+
+        out_c = F.scaled_dot_product_attention(q_sdpa, k_sdpa, v_sdpa, attn_mask=mask_sdpa, scale=sm_scale)
+        out_c = torch.where(any_valid, out_c, torch.zeros_like(out_c))
+        out_c = out_c.view(B, H_kv, cur_tiles, G, B_q, D).permute(0, 1, 3, 2, 4, 5).reshape(B, H_q, cur_tiles * B_q, D)
+        if pad_q_c > 0:
+            out_c = out_c[:, :, :-pad_q_c, :]
+        return out_c
+
+    use_ckpt = torch.is_grad_enabled() and N_q_tiles > tile_chunk
+    for t0 in range(0, N_q_tiles, tile_chunk):
+        t1 = min(t0 + tile_chunk, N_q_tiles)
+        q0 = t0 * B_q
+        q1 = min(t1 * B_q, L_q)
+        pad_q_chunk = (t1 - t0) * B_q - (q1 - q0)
+        q_c_in = q[:, :, q0:q1, :]
+        idx_c_in = block_indices[:, :, t0:t1, :]
+
+        if use_ckpt:
+            out_c = torch.utils.checkpoint.checkpoint(
+                _run_chunk, q_c_in, k_blks, v_blks, idx_c_in, t0, t1, pad_q_chunk, use_reentrant=False
+            )
+        else:
+            out_c = _run_chunk(q_c_in, k_blks, v_blks, idx_c_in, t0, t1, pad_q_chunk)
+        out_chunks.append(out_c)
+
+    return torch.cat(out_chunks, dim=2)
+
+
+# ---------------------------------------------------------------------------
+# 4. Unified Entry Point
+# ---------------------------------------------------------------------------
+
+def hssa_attention(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    cfg: HSSAConfig,
+    sm_scale: float | None = None,
+    q_start_pos: int | None = None,
+    use_triton: bool = True,
+    precomputed_tree: list[tuple[torch.Tensor, torch.Tensor]] | None = None,
+) -> torch.Tensor:
+    """Run H-SSA attention.
+
+    Args:
+        q: [B, H_q, L_q, D]
+        k: [B, H_kv, L_k, D]
+        v: [B, H_kv, L_k, D]
+    Returns:
+        out: [B, H_q, L_q, D]
+    """
+    B, H_q, L_q, D = q.shape
+    L_k = k.shape[2]
+    if sm_scale is None:
+        sm_scale = D ** -0.5
+    if q_start_pos is None:
+        q_start_pos = L_k - L_q
+
+    # If sequence is short enough that sparse budget >= L_k, dense SDPA is exact & fastest
+    budget_tokens = (cfg.sink_blocks + cfg.top_k_blocks + cfg.local_window_blocks + 2) * cfg.block_size
+    if L_k <= max(cfg.dense_fallback_len, budget_tokens):
+        H_kv = k.shape[1]
+        k_d = k.to(q.dtype) if k.dtype != q.dtype else k
+        v_d = v.to(q.dtype) if v.dtype != q.dtype else v
+        if H_q != H_kv:
+            k_exp = k_d.repeat_interleave(H_q // H_kv, dim=1)
+            v_exp = v_d.repeat_interleave(H_q // H_kv, dim=1)
+        else:
+            k_exp, v_exp = k_d, v_d
+        is_causal = (L_q == L_k) and (q_start_pos == 0)
+        return F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=is_causal, scale=sm_scale)
+
+    tree = precomputed_tree if precomputed_tree is not None else build_causal_tree(
+        k, block_size=cfg.block_size, branch_factor=cfg.branch_factor, min_root_nodes=cfg.min_root_nodes
+    )
+    block_indices, num_blocks = route_blocks_hierarchical(q, tree, cfg, q_start_pos=q_start_pos)
+
+    if use_triton and HAS_TRITON and q.is_cuda and not torch.is_grad_enabled():
+        return hssa_block_sparse_triton(q, k, v, block_indices, num_blocks, sm_scale, cfg, q_start_pos=q_start_pos)
+    return hssa_block_sparse_pytorch(q, k, v, block_indices, num_blocks, sm_scale, cfg, q_start_pos=q_start_pos)

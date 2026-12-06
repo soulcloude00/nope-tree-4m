@@ -1,0 +1,146 @@
+{
+  "checkpoint": "/checkpoints/qwen35-4b-hssa-4m/hssa_attn.pt",
+  "global_step": 70,
+  "benchmarks": [
+    {
+      "task": "ppl_16k",
+      "mode": "Dense",
+      "nll": 0.007264348678290844,
+      "ppl": 1.0072907980662198
+    },
+    {
+      "task": "ppl_16k",
+      "mode": "H-SSA (trained)",
+      "nll": 0.0073429886251688,
+      "ppl": 1.0073700144758166
+    },
+    {
+      "task": "MK-NIAH-3",
+      "ctx": 262144,
+      "prefill_s": 78.08,
+      "total_s": 85.31,
+      "peak_gb": 80.1,
+      "score": 1.0,
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "ans": "KEY_ALPHA=ORBIT-4821, KEY_BETA=QUARTZ-9104, KEY_GAMMA=COBALT-3379"
+    },
+    {
+      "task": "MK-NIAH-3",
+      "ctx": 1000000,
+      "prefill_s": 27.48,
+      "total_s": 28.88,
+      "peak_gb": 81.1,
+      "score": 0.0,
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "ans": "KEY_ALPHA=4821, KEY_BETA=9104, KEY_GAMMA=3379"
+    },
+    {
+      "task": "MK-NIAH-3",
+      "ctx": 2000000,
+      "prefill_s": 52.27,
+      "total_s": 54.07,
+      "peak_gb": 81.7,
+      "score": 1.0,
+      "hits": [
+        true,
+        true,
+        true
+      ],
+      "ans": "KEY_ALPHA=ORBIT-4821, KEY_BETA=COBALT-3379, KEY_GAMMA=QUARTZ-9104"
+    },
+    {
+      "task": "MK-NIAH-3",
+      "ctx": 4000000,
+      "prefill_s": 103.71,
+      "total_s": 104.92,
+      "peak_gb": 83.0,
+      "score": 0.0,
+      "hits": [
+        false,
+        false,
+        false
+      ],
+      "ans": "KEY_ALPHA=48, KEY_BETA=3379, KEY_GAMMA=3379"
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "ctx": 262144,
+      "prefill_s": 6.08,
+      "total_s": 7.66,
+      "peak_gb": 80.1,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "VAR_889 = VAR_442 = VAR_107 = PRISM-6529"
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "ctx": 1000000,
+      "prefill_s": 25.15,
+      "total_s": 26.5,
+      "peak_gb": 81.1,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "VAR_889 = VAR_442 = VAR_107 = PRISM-6529"
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "ctx": 2000000,
+      "prefill_s": 50.99,
+      "total_s": 51.94,
+      "peak_gb": 81.7,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "VAR_889 = VAR_107 = PRISM-6529"
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "ctx": 4000000,
+      "prefill_s": 102.61,
+      "total_s": 103.87,
+      "peak_gb": 83.0,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "VAR_889 = VAR_442 = VAR_107 = PRISM-6529"
+    },
+    {
+      "task": "Code-Trace",
+      "ctx": 1000000,
+      "prefill_s": 25.06,
+      "total_s": 26.57,
+      "peak_gb": 81.1,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "run_billing() calls compute_billing(37), which returns 37 * 4 + 19 = 167."
+    },
+    {
+      "task": "Code-Trace",
+      "ctx": 4000000,
+      "prefill_s": 102.43,
+      "total_s": 103.99,
+      "peak_gb": 83.0,
+      "score": 1.0,
+      "hits": [
+        true
+      ],
+      "ans": "run_billing() calls compute_billing(37), which returns 37 * 4 + 19 = 167."
+    }
+  ]
+}

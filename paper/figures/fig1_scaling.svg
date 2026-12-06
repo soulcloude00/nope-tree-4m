@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480.00" viewBox="0 0 760 480">
+  <rect x="0" y="0" width="760" height="480" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow-up-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 8 L 5 1 L 9 8 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <text x="403.00" y="26.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" font-style="normal" fill="#1a1a1a">Single-Layer Prefill Latency Scaling (NVIDIA H100 80GB, BF16)</text>
+  <text x="403.00" y="44.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">Qwen3.5-4B Geometry (H_q = 16, H_kv = 4, D = 256) — Exact O(N) vs. Quadratic O(N²)</text>
+  <line x1="84.00" y1="389.70" x2="722.00" y2="389.70" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="79.00" y1="389.70" x2="84.00" y2="389.70" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="74.00" y="393.70" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">1</text>
+  <line x1="84.00" y1="315.63" x2="722.00" y2="315.63" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="79.00" y1="315.63" x2="84.00" y2="315.63" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="74.00" y="319.63" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">10</text>
+  <line x1="84.00" y1="241.56" x2="722.00" y2="241.56" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="79.00" y1="241.56" x2="84.00" y2="241.56" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="74.00" y="245.56" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">100</text>
+  <line x1="84.00" y1="167.49" x2="722.00" y2="167.49" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="79.00" y1="167.49" x2="84.00" y2="167.49" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="74.00" y="171.49" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">1,000</text>
+  <line x1="84.00" y1="93.42" x2="722.00" y2="93.42" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="79.00" y1="93.42" x2="84.00" y2="93.42" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="74.00" y="97.42" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">10,000</text>
+  <line x1="120.20" y1="56.00" x2="120.20" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="120.20" y1="412.00" x2="120.20" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="120.20" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">8K</text>
+  <line x1="281.38" y1="56.00" x2="281.38" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="281.38" y1="412.00" x2="281.38" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="281.38" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">32K</text>
+  <line x1="361.97" y1="56.00" x2="361.97" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="361.97" y1="412.00" x2="361.97" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="361.97" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">64K</text>
+  <line x1="442.55" y1="56.00" x2="442.55" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="442.55" y1="412.00" x2="442.55" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="442.55" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">128K</text>
+  <line x1="523.14" y1="56.00" x2="523.14" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="523.14" y1="412.00" x2="523.14" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="523.14" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">256K</text>
+  <line x1="603.73" y1="56.00" x2="603.73" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="603.73" y1="412.00" x2="603.73" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="603.73" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">512K</text>
+  <line x1="684.32" y1="56.00" x2="684.32" y2="412.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="684.32" y1="412.00" x2="684.32" y2="417.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="684.32" y="433.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#4a4a4a">1M</text>
+  <line x1="263.49" y1="319.02" x2="263.49" y2="412.00" stroke="#888888" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <circle cx="263.49" cy="319.02" r="5.50" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+  <line x1="268.49" y1="324.02" x2="297.49" y2="349.02" stroke="#4a4a4a" stroke-width="1.0"/>
+  <rect x="297.49" y="339.02" width="118.00" height="24.00" fill="#ffffff" stroke="#cccccc" stroke-width="0.9" rx="4" fill-opacity="0.95"/>
+  <text x="356.49" y="355.02" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a">Crossover (~28K)</text>
+  <polyline fill="none" stroke="#d62728" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4" points="523.14,168.39 603.73,123.79 684.32,79.19"/>
+  <polyline fill="none" stroke="#d62728" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="120.20,393.09 281.38,309.69 361.97,259.88 442.55,212.66 523.14,168.39"/>
+  <polyline fill="none" stroke="#1f77b4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="120.20,358.72 281.38,314.00 361.97,290.71 442.55,266.03 523.14,241.06 603.73,218.87 684.32,195.88"/>
+  <rect x="116.00" y="388.89" width="8.40" height="8.40" fill="#d62728" stroke="#ffffff" stroke-width="1.3"/>
+  <rect x="277.18" y="305.49" width="8.40" height="8.40" fill="#d62728" stroke="#ffffff" stroke-width="1.3"/>
+  <rect x="357.77" y="255.68" width="8.40" height="8.40" fill="#d62728" stroke="#ffffff" stroke-width="1.3"/>
+  <rect x="438.35" y="208.46" width="8.40" height="8.40" fill="#d62728" stroke="#ffffff" stroke-width="1.3"/>
+  <rect x="518.94" y="164.19" width="8.40" height="8.40" fill="#d62728" stroke="#ffffff" stroke-width="1.3"/>
+  <rect x="599.53" y="119.59" width="8.40" height="8.40" fill="#ffffff" stroke="#d62728" stroke-width="2.0"/>
+  <rect x="680.12" y="74.99" width="8.40" height="8.40" fill="#ffffff" stroke="#d62728" stroke-width="2.0"/>
+  <circle cx="120.20" cy="358.72" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="281.38" cy="314.00" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="361.97" cy="290.71" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="442.55" cy="266.03" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="523.14" cy="241.06" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="603.73" cy="218.87" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="684.32" cy="195.88" r="4.50" fill="#1f77b4" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="674.32" y="69.19" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#d62728">~15,560 ms (OOM)</text>
+  <text x="688.32" y="216.88" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1f77b4">413.7 ms</text>
+  <text x="515.14" y="159.39" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#d62728">972.3 ms</text>
+  <text x="531.14" y="256.06" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#1f77b4">101.6 ms</text>
+  <line x1="684.32" y1="89.19" x2="684.32" y2="185.88" stroke="#1a1a1a" stroke-width="1.5" marker-start="url(#arrow-head)" marker-end="url(#arrow-head)"/>
+  <rect x="560.32" y="137.39" width="114.00" height="32.00" fill="#f0f7ff" stroke="#1f77b4" stroke-width="1.3" rx="5"/>
+  <text x="617.32" y="152.39" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1f77b4">37.6× speedup</text>
+  <text x="617.32" y="165.39" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="normal" font-style="normal" fill="#4a4a4a">at 1M tokens</text>
+  <line x1="84.00" y1="56.00" x2="84.00" y2="412.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="84.00" y1="412.00" x2="722.00" y2="412.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="403.00" y="464.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" font-style="normal" fill="#1a1a1a">Sequence Length (tokens, log scale)</text>
+  <text x="22.00" y="234.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" font-style="normal" fill="#1a1a1a" transform="rotate(-90.0 22.00 234.00)">Single-Layer Prefill Latency (ms, log scale)</text>
+  <rect x="100.00" y="68.00" width="260.00" height="74.00" fill="#ffffff" stroke="#cccccc" stroke-width="1.0" rx="5" fill-opacity="0.94"/>
+  <line x1="112.00" y1="86.00" x2="138.00" y2="86.00" stroke="#d62728" stroke-width="2.4"/>
+  <rect x="121.20" y="82.20" width="7.60" height="7.60" fill="#d62728" stroke="#ffffff" stroke-width="1.0"/>
+  <text x="146.00" y="90.00" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">Dense SDPA (Measured, ≤256K)</text>
+  <line x1="112.00" y1="107.00" x2="138.00" y2="107.00" stroke="#d62728" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <rect x="121.20" y="103.20" width="7.60" height="7.60" fill="#ffffff" stroke="#d62728" stroke-width="1.8"/>
+  <text x="146.00" y="111.00" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">Dense SDPA (O(N²) Extrapolation)</text>
+  <line x1="112.00" y1="128.00" x2="138.00" y2="128.00" stroke="#1f77b4" stroke-width="2.5"/>
+  <circle cx="125.00" cy="128.00" r="4.00" fill="#1f77b4" stroke="#ffffff" stroke-width="1.1"/>
+  <text x="146.00" y="132.00" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a">NoPE-Tree Triton (Ours, O(N))</text>
+</svg>
