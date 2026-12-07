@@ -92,15 +92,16 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 
 *Exact `2.0×` linear scaling per context doubling from 32K to 1M tokens. (Unfused PyTorch routing accounts for ~40% of H-SSA time; fusing the router into Triton projects ~60×+ at 1M.)*
 
-### 4.3 Zero-Shot 4,000,000-Token Router Ablation (`eval_4m_modal.py`, Single H200, FP8 KV, 3 Needles @ 15%/50%/85%)
+### 4.3 Zero-Shot 4,000,000-Token Router Ablation (`eval_4m_modal.py`, Single H200, FP8 KV, 3 Needles @ 15%/50%/85%, Complete 2×2 Factorial)
 
 | Router Configuration (4,000,000 tokens) | Max Tokens / Node | Prefill Time | Peak VRAM | Multi-Needle Recall |
 | :--- | ---: | ---: | ---: | :---: |
-| 4-level tree + Full RoPE+NoPE dims (`min_root_nodes=64`) | 262,144 | 105.99s | 84.0 GB | 0/3 (0%) |
-| 4-level tree + NoPE dims (`min_root_nodes=64`) | 262,144 | 110.30s | 86.1 GB | 0/3 (0%) |
-| **Tight 2-level tree + NoPE dims (`min_root_nodes=4096`)** | **1,024** | **104.09s** | **83.0 GB** | **3/3 (100% Exact)** |
+| 4-level tree (`min_root_nodes=64`) + Full RoPE+NoPE | 262,144 | 105.99s | 84.0 GB | 0/3 (0%) |
+| 4-level tree (`min_root_nodes=64`) + NoPE-only | 262,144 | 110.30s | 86.1 GB | 0/3 (0%) |
+| 2-level tree (`min_root_nodes=4096`) + Full RoPE+NoPE | 1,024 | 206.88s | 84.1 GB | 0/3 (0%) |
+| **2-level tree (`min_root_nodes=4096`) + NoPE-only (Ours)** | **1,024** | **104.09s** | **83.0 GB** | **3/3 (100% Exact)** |
 
-*Zero-shot output at 4,000,000 tokens:* `KEY_ALPHA=ORBIT-4821, KEY_BETA=QUARTZ-9104, KEY_GAMMA=COBALT-3379`.
+*Complete 2×2 factorial proves both factors (removing RoPE rotation AND capping tree coarsening at 2 levels) are individually necessary and jointly sufficient. Zero-shot output at 4,000,000 tokens:* `KEY_ALPHA=ORBIT-4821, KEY_BETA=QUARTZ-9104, KEY_GAMMA=COBALT-3379`.
 
 ### 4.4 Staged Long-Context Uptraining (`train_modal.py`, Single H200)
 - **Trainable params:** `293.61M / 4,205.8M` (**6.98%** — only the 8 H-SSA attention layers; 24 DeltaNet layers + all MLPs frozen).
@@ -115,11 +116,11 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 
 ### 4.5 Post-Training Paper Benchmark Suite (`eval_paper_modal.py`, `results/eval_results.json`, Single H200)
 
-**16K Code Perplexity Parity:**
+**16K Synthetic Code Perplexity Parity:**
 - Dense `Qwen3.5-4B`: `NLL = 0.0073`, `PPL = 1.0073`
-- Trained H-SSA (0 dense layers): `NLL = 0.0073`, `PPL = 1.0074` (**0.0000 NLL degradation**)
+- Trained H-SSA (0 dense layers): `NLL = 0.0073`, `PPL = 1.0074` (**zero NLL increase on 16K synthetic code**; `+0.0014` NLL / `+0.13%` PPL on real WikiText-103 at 16K)
 
-**262K → 4,000,000 Token Reasoning & Retrieval (trained only up to 128K = 32× length generalization):**
+**262K → 4,000,000 Token Synthetic Multi-Hop & Code-Trace Probes (trained only up to 128K = 32× length generalization):**
 
 | Benchmark | 262K | 1,000,000 | 2,000,000 | **4,000,000** |
 | :--- | :---: | :---: | :---: | :---: |
@@ -185,10 +186,10 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 
 ## 6. Literature Positioning & Novelty Summary
 
-- **Must cite:** Quest (ICML 2024), ArkVale (NeurIPS 2024), InfLLM (NeurIPS 2024), ShadowKV (ICML 2025), InfiniteHiP (ICLR 2025 — 3M on L40S), DeepSeek NSA (ACL 2025), Moonshot MoBA (NeurIPS 2025), SeerAttention (NeurIPS 2025), MagicPIG (ICLR 2025), NOSA (2025), RBS-Attention / LycheeCluster / Range-Searching (2026), Zyphra ZHA (2026), Qwen QSA (2026), GateSight (2026), SubQ-1.1-Small / Savant (2026).
+- **Must cite:** Quest (ICML 2024), ArkVale (NeurIPS 2024), InfLLM (NeurIPS 2024), ShadowKV (ICML 2025), InfiniteHiP (arXiv:2502.08910 — 3M on L40S), OasisKV (arXiv:2608.08097), DeepSeek NSA (ACL 2025), DeepSeek-V3.2 / DSA (arXiv:2512.02556), Moonshot MoBA (NeurIPS 2025), SeerAttention (NeurIPS 2025), MagicPIG (ICLR 2025), NOSA (EMNLP 2026), LycheeCluster (Findings of ACL 2026), Range-Searching Attention (NeurIPS 2026), RBS-Attention (arXiv:2609.20971), Zyphra ZHA (arXiv:2610.42112), Qwen3.8-Next (arXiv:2608.30320), GateSight (arXiv:2610.14754), SubQ-1.1-Small / Savant (2026), RULER (arXiv:2404.06654), LongBench v2 (ACL 2025), WikiText-103 / Pointer Sentinel Mixture Models (ICLR 2017).
 - **Our distinct paper contributions:**
-  1. **NoPE-Subspace 2-Level Bounding-Box Tree Routing** — first empirical demonstration and ablation showing why RoPE dims bloat upper-level bounding boxes at 4M (`0/3`) while NoPE-only 2-level routing (`<=1,024` tokens/node) unlocks `3/3` zero-shot at 4M.
-  2. **100% Subquadratic Hybrid Surgery** — replacing only the 25% full-attention layers (6.98% params) of an open-weight GDN-hybrid (`Qwen3.5-4B`) achieves 32× length generalization (`128K` training $\rightarrow$ `4M` 100% 3-hop RULER-VT & cross-file code execution) with `0.0000` NLL loss at 16K.
+  1. **NoPE-Subspace 2-Level Bounding-Box Tree Routing** — complete 2×2 factorial ablation proving why both RoPE dims and deep tree coarsening blind upper-level bounding boxes at 4M (`0/3`) while NoPE-only 2-level routing (`<=1,024` tokens/node) unlocks `3/3` zero-shot at 4M (`9.57×` measured single-layer speedup at 262K; `37.6×` projected vs. extrapolated $O(N^2)$ dense SDPA at 1M, where dense OOMs).
+  2. **100% Subquadratic Hybrid Surgery** — replacing only the 25% full-attention layers (6.98% params) of an open-weight GDN-hybrid (`Qwen3.5-4B`) achieves 32× length generalization (`128K` training $\rightarrow$ `4M` 100% on synthetic 3-hop RULER-VT & 3-file code-trace probes) with zero NLL increase on 16K synthetic code (`0.0073` vs. `0.0073`) and `+0.0014` NLL (`+0.13%` PPL) on real WikiText-103 at 16K.
   3. **Single-L40S 4M Serving in 14.6–15.2 GB GPU VRAM** — surpasses InfiniteHiP's 3M-on-L40S milestone with exact bitwise-verified CPU-offloaded FP8 KV and a 2 GB GPU tree index.
 - **Recommended additions before final arXiv submission:**
   1. Mix real naturally-long corpora (`pg19`, GitHub repos, `LongAlign`) + KL anchor during CPT and evaluate on **LongBench V2** & full 13-task **RULER**.

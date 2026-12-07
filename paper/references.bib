@@ -72,7 +72,7 @@
 }
 
 @inproceedings{chen2024arkvale,
-  author    = {Renze Chen and Zhuofeng Wang and Beiquan Cheng and Tong Yang and others},
+  author    = {Renze Chen and Zhuofeng Wang and Beiquan Cao and Tong Wu and Size Zheng and Xiuhong Li and Xuechao Wei and Shengen Yan and Meng Li and Yun Liang},
   title     = {{ArkVale}: Efficient Generative {LLM} Inference with Recallable Key-Value Eviction},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   year      = {2024}
@@ -101,12 +101,11 @@
   note      = {arXiv:2410.16179}
 }
 
-@inproceedings{he2025infinitehip,
-  author    = {Zhiyuan He and others},
-  title     = {{InfiniteHiP}: Extending Language Model Context Up to 3 Million Tokens on a Single {GPU}},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2025},
-  note      = {arXiv:2502.08910}
+@article{lee2025infinitehip,
+  author  = {Heejun Lee and Geon Park and Jaduk Suh and Sung Ju Hwang},
+  title   = {{InfiniteHiP}: Extending Language Model Context Up to 3 Million Tokens on a Single {GPU}},
+  journal = {arXiv preprint arXiv:2502.08910},
+  year    = {2025}
 }
 
 @inproceedings{sun2025shadowkv,
@@ -148,44 +147,93 @@
   year         = {2025}
 }
 
-@article{nosa2025,
-  author  = {{NOSA Authors}},
-  title   = {{NOSA}: Native Offloading-Aware Sparse Attention for Long-Context {LLMs}},
-  journal = {arXiv preprint arXiv:2510.13602},
+@inproceedings{merity2017pointer,
+  author    = {Stephen Merity and Caiming Xiong and James Bradbury and Richard Socher},
+  title     = {Pointer Sentinel Mixture Models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2017},
+  note      = {arXiv:1609.07843}
+}
+
+@article{hsieh2024ruler,
+  author  = {Cheng-Ping Hsieh and Simeng Sun and Samuel Kriman and Shantanu Acharya and Dima Rekesh and Fei Jia and Yang Zhang and Boris Ginsburg},
+  title   = {{RULER}: What's the Real Context Size of Your Long-Context Language Models?},
+  journal = {arXiv preprint arXiv:2404.06654},
+  year    = {2024}
+}
+
+@inproceedings{bai2025longbenchv2,
+  author    = {Yushi Bai and Shangqing Tu and Jiajie Zhang and Hao Peng and Xiaozhi Wang and Xin Lv and Shulin Cao and Jiazheng Xu and Lei Hou and Yuxiao Dong and Jie Tang and Juanzi Li},
+  title     = {{LongBench v2}: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks},
+  booktitle = {Proceedings of the Association for Computational Linguistics (ACL)},
+  year      = {2025},
+  note      = {arXiv:2412.15204}
+}
+
+@article{deepseekai2025v32,
+  author  = {{DeepSeek-AI}},
+  title   = {{DeepSeek-V3.2}: Pushing the Frontier of Open Large Language Models},
+  journal = {arXiv preprint arXiv:2512.02556},
   year    = {2025}
 }
 
-@article{lycheecluster2026,
-  author  = {{LycheeCluster Authors}},
-  title   = {{LycheeCluster}: Cluster-Based Sparse Attention for Ultra-Long Contexts},
-  journal = {arXiv preprint arXiv:2603.08453},
+@inproceedings{huang2026nosa,
+  author    = {Yuxiang Huang and Pengjie Wang and Jicheng Han and Weilin Zhao and Zhou Su and Ao Sun and Hongya Lyu and Hengyu Zhao and Yudong Wang and Chaojun Xiao and Xu Han and Zhiyuan Liu},
+  title     = {{NOSA}: Native and Offloadable Sparse Attention},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {6356--6381},
+  year      = {2026},
+  note      = {arXiv:2510.13602}
+}
+
+@inproceedings{li2026lycheecluster,
+  author    = {Dongfang Li and Zixuan Liu and Gang Lin and Baotian Hu and Min Zhang},
+  title     = {{LycheeCluster}: Efficient Long-Context Inference with Structure-Aware Chunking and Hierarchical {KV} Indexing},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL},
+  pages     = {7607--7623},
+  year      = {2026},
+  note      = {arXiv:2603.08453}
+}
+
+@inproceedings{dehghankar2026louver,
+  author    = {Mohsen Dehghankar and Abolfazl Asudeh},
+  title     = {Sparse Attention as a Range Searching Problem: Towards an Inference-Efficient Index for {KV} Cache},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026},
+  note      = {arXiv:2605.06763}
+}
+
+@article{xiao2026oasiskv,
+  author  = {Can Xiao and Sukmin Cho and Junbong We and Zhixiong Niu and Jianyi Cheng and Yiren Zhao and Youngjin Kwon and Yongqiang Xiong and Rui Ma and Junyi Liu},
+  title   = {{OasisKV}: Scaling In-Decode {KV} Cache Beyond {HBM} with Lookahead Sparse Prefetching},
+  journal = {arXiv preprint arXiv:2608.08097},
   year    = {2026}
 }
 
-@article{rangesearch2026,
-  author  = {{Range-Searching Attention Authors}},
-  title   = {Range-Searching Sparse Attention},
-  journal = {arXiv preprint arXiv:2605.06763},
-  year    = {2026}
-}
-
-@article{qwen2026qsa,
+@article{qwen2026next,
   author  = {{Qwen Team}},
-  title   = {{Qwen3.5} Technical Report and On the Design of {Qwen3.8-Next} Architecture ({QSA})},
+  title   = {On the Design of {Qwen3.8-Next} Architecture: Evaluation, Efficiency, and Training Stability},
   journal = {arXiv preprint arXiv:2608.30320},
   year    = {2026}
 }
 
-@article{rbs2026,
-  author  = {{RBS-Attention Authors}},
-  title   = {{RBS-Attention}: Geometric Range-Based Sparse Attention},
+@article{song2026rbs,
+  author  = {Chuxu Song and Jiuqi Wei and Zhencan Peng},
+  title   = {{RBS-Attention}: Radius-Bounded Sparse Prefill for Long-Context Large Language Models},
   journal = {arXiv preprint arXiv:2609.20971},
   year    = {2026}
 }
 
-@article{zyphra2026zha,
-  author  = {{Zyphra}},
-  title   = {{ZHA}: Subquadratic Attention with a Hierarchical Tree-Structured Indexer},
+@article{li2026gatesight,
+  author  = {Junjie Li and Jiong Lou and Jie Li},
+  title   = {{GateSight}: Recurrent Memory Anticipates Attention Memory for Query-Agnostic {KV} Eviction in Hybrid {LLMs}},
+  journal = {arXiv preprint arXiv:2610.14754},
+  year    = {2026}
+}
+
+@article{lufkin2026zha,
+  author  = {Leon Lufkin and Cutter Dawes and Alexander Speicher and Kamesh Krishnamurthy and Tom{\'a}s Figliolia and Beren Millidge},
+  title   = {Subquadratic Attention with a Hierarchical Tree-Structured Indexer},
   journal = {arXiv preprint arXiv:2610.42112},
   year    = {2026}
 }
