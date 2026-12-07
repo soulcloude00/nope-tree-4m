@@ -34,6 +34,7 @@ class HSSAConfig:
     sink_blocks: int = 1           # 1 * 64 = 64 sink tokens
     beam_width: int = 16           # nodes kept per level during top-down tree search
     min_root_nodes: int = 4096     # stop tree coarsening once level has <= this many nodes (keeps boxes <= 1024 toks at 4M!)
+    radius_weight: float = 1.0     # lambda in q·k_mid + lambda*|q|·k_rad (1.0 = exact upper bound, <1.0 = damped for diverse prose)
     routing_mode: str = "full"     # "full" (exact upper bound) or "nope" (position-invariant dims)
     nope_start_dim: int = 64       # Qwen3.5 partial_rotary_factor=0.25 -> dims [64:256] are NoPE
     dense_fallback_len: int = 2048 # use dense SDPA when L_k <= this threshold
@@ -173,7 +174,7 @@ def route_blocks_hierarchical(
     # Shape: [B, H_kv, N_q_tiles, G, D_r]
     q_tiles = q_pad.view(B, H_kv, G, N_q_tiles, B_q, D_r).permute(0, 1, 3, 2, 4, 5)
     q_rep = q_tiles.mean(dim=4)
-    q_abs = q_tiles.abs().amax(dim=4)
+    q_abs = q_tiles.abs().amax(dim=4) * cfg.radius_weight
     q_aug = torch.cat([q_rep, q_abs], dim=-1)  # [B, H_kv, N_q_tiles, G, 2*D_r]
 
     # Compute causal boundaries per query tile (in key-block coordinates)

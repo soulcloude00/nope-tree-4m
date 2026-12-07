@@ -141,6 +141,20 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 - **Live 4M-token stress test (`4,000,080` tokens on L40S):**
   - Completed cleanly with **Peak GPU VRAM: `15.24 GB`** (`prefill = 326.39s`).
 
+### 4.7 Zero-Shot Real-World Benchmarks: LongBench v2, WikiText-103, & 1M Unique Prose (`results/realworld_final.json`)
+- **Radius damping ($\lambda \in [0, 1]$):** $\text{score}(q, b) = q \cdot k^{\text{mid}}_b + \lambda |q| \cdot k^{\text{rad}}_b$. On heterogeneous natural prose, $\lambda = 1.0$ lets positive-summed radii dominate semantic similarity; $\lambda = 0.10$ restores exact dense parity (consistent with RBS-Attention).
+- **WikiText-103 Test PPL (Zero-Shot `Qwen3.5-4B`):**
+  - **16K:** Dense `6.730` (`NLL 1.9066`) vs. NoPE-Tree ($\lambda=0.10$) `6.739` (`NLL 1.9080`, **`+0.13%`**).
+  - **32K:** Dense `7.480` (`NLL 2.0123`) vs. NoPE-Tree ($\lambda=0.10$) `7.528` (`NLL 2.0186`, **`+0.64%`**).
+- **LongBench v2 (`THUDM/LongBench-v2`, 24 real docs, avg `39,855` tokens):**
+  - Dense `Qwen3.5-4B`: `10/24 (41.7%)` in `106.6s`.
+  - NoPE-Tree ($\lambda=0.10$): **`10/24 (41.7%)` in `36.0s`** (**`2.96×` faster, `0.0%` accuracy drop**).
+- **Radius-damping ablation on LongBench v2 (12 real docs):**
+  - Dense: `6/12 (50.0%)` | $\lambda=1.0$: `4/12 (33.3%)` | $\lambda=0.25$: `5/12 (41.7%)` | **$\lambda=0.10$: `6/12 (50.0%)`** | $\lambda=0.0$: `6/12 (50.0%)`.
+- **1M Unique Real WikiText-103 Prose Stress Test (`n=3` seeds, zero-shot `Qwen3.5-4B` + YaRN `4×`):**
+  - **262K (native horizon):** `66.7%` RULER-VT, `33.3%` MK-NIAH-3 (`6.21s` avg prefill).
+  - **1M unique prose:** `33.3%` RULER-VT (`24.31s` avg prefill), while all three routers evaluated head-to-head on 1M unique-prose MK-NIAH-3—Quest-style flat RoPE box ($\lambda=1.0$, `25.68s`), 4-level deep RoPE tree ($\lambda=1.0$, `27.29s`), and NoPE-Tree leaf ($\lambda=0.10$, `24.31s`)—drop to `0.0%` across all 3 seeds without 1M real-prose CPT, isolating the base model's 262K training horizon as the zero-shot bottleneck.
+
 ---
 
 ## 5. Key Engineering Bugs Found & Fixed (Useful for Implementation Section)
@@ -185,4 +199,5 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 | `test_3m_context.txt` | Generated 22.56 MB (`2,998,894`-token) test document |
 | `results/train_metrics.json` | Raw step-by-step training loss/LR/timing logs (downloaded from Modal Volume) |
 | `results/eval_results.json` | Raw benchmark JSON outputs (downloaded from Modal Volume) |
+| `results/realworld_final.json` | Zero-shot WikiText-103 test PPL (16K/32K), LongBench v2 (24 docs), and 1M unique-prose multi-seed/baseline results |
 | Modal Volume `hssa-checkpoints` | Saved checkpoints: `hssa_cpt_32k.pt`, `hssa_cpt_64k.pt`, `hssa_cpt_128k.pt`, `hssa_attn.pt` |

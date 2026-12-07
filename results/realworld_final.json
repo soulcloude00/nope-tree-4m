@@ -1,0 +1,94 @@
+{
+  "wikitext_ppl": [
+    {
+      "seq_len": 16384,
+      "mode": "Dense",
+      "nll": 1.9066,
+      "ppl": 6.73
+    },
+    {
+      "seq_len": 16384,
+      "mode": "NoPE-Tree (\u03bb=0.10)",
+      "nll": 1.908,
+      "ppl": 6.739
+    },
+    {
+      "seq_len": 32768,
+      "mode": "Dense",
+      "nll": 2.0123,
+      "ppl": 7.48
+    },
+    {
+      "seq_len": 32768,
+      "mode": "NoPE-Tree (\u03bb=0.10)",
+      "nll": 2.0186,
+      "ppl": 7.528
+    }
+  ],
+  "longbench_v2": {
+    "dense": {
+      "correct": 10,
+      "total": 24,
+      "acc_pct": 41.7,
+      "avg_tokens": 39855,
+      "time_s": 106.6
+    },
+    "nope_tree": {
+      "correct": 10,
+      "total": 24,
+      "acc_pct": 41.7,
+      "avg_tokens": 39855,
+      "time_s": 36.0
+    }
+  },
+  "baselines_1m": [
+    {
+      "method": "Quest-Style Flat RoPE Box (\u03bb=1.0)",
+      "acc_pct": 0.0,
+      "avg_prefill_s": 25.68,
+      "trials": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "method": "4-Level Deep RoPE Tree (\u03bb=1.0)",
+      "acc_pct": 0.0,
+      "avg_prefill_s": 27.29,
+      "trials": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "method": "NoPE-Tree Leaf (Ours, NoPE \u03bb=0.10)",
+      "acc_pct": 0.0,
+      "avg_prefill_s": 24.31,
+      "trials": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "real_prose_multiseed": [
+    {
+      "ctx": 262144,
+      "n_trials": 3,
+      "mk_niah_pct": 33.3,
+      "ruler_vt_pct": 66.7,
+      "code_trace_pct": 0.0,
+      "avg_prefill_s": 6.21
+    },
+    {
+      "ctx": 1000000,
+      "n_trials": 3,
+      "mk_niah_pct": 0.0,
+      "ruler_vt_pct": 33.3,
+      "code_trace_pct": 0.0,
+      "avg_prefill_s": 24.31
+    }
+  ]
+}
