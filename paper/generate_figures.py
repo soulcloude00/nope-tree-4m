@@ -341,14 +341,14 @@ def build_fig1_scaling() -> str:
 # Figure 2: Two-Panel 4M Ablation + Peak GPU VRAM Comparison
 # ---------------------------------------------------------------------------
 def build_fig2_vram_ablation() -> str:
-    W, H = 960, 440
+    W, H = 980, 440
     mt, mb = 64, 82
     ph = H - mt - mb
 
     # Left panel geometry
-    l_ml, l_pw = 72, 365
+    l_ml, l_pw = 68, 396
     # Right panel geometry
-    r_ml, r_pw = 535, 395
+    r_ml, r_pw = 556, 396
 
     out = svg_header(W, H)
 
@@ -357,7 +357,7 @@ def build_fig2_vram_ablation() -> str:
         svg_text(
             l_ml + l_pw / 2,
             26,
-            "(a) 4,000,000-Token Multi-Needle Recall Ablation",
+            "(a) 4,000,000-Token 2×2 Router Ablation",
             size=13.5,
             weight="bold",
         )
@@ -382,13 +382,14 @@ def build_fig2_vram_ablation() -> str:
         out.append(svg_text(l_ml - 10, yy + 4, f"{yv}%", size=10.5, fill=MID, anchor="end"))
 
     bars_a = [
-        ("4-Level", "+ RoPE", "(262K tok/node)", 0.0, "0% (0/3)", RED),
-        ("4-Level", "+ NoPE", "(262K tok/node)", 0.0, "0% (0/3)", RED),
-        ("Tight 2-Level", "+ NoPE (Ours)", "(1K tok/node)", 100.0, "100% (3/3)", GREEN),
+        ("4-Lvl", "+ RoPE", "(262K/node)", 0.0, "0% (0/3)", RED),
+        ("4-Lvl", "+ NoPE", "(262K/node)", 0.0, "0% (0/3)", RED),
+        ("2-Lvl", "+ RoPE", "(1K/node)", 0.0, "0% (0/3)", RED),
+        ("2-Lvl", "+ NoPE (Ours)", "(1K/node)", 100.0, "100% (3/3)", GREEN),
     ]
     n_a = len(bars_a)
     slot_a = l_pw / n_a
-    bar_w_a = 68.0
+    bar_w_a = 54.0
     base_y = l_sy(0)
 
     for i, (lbl1, lbl2, sub, val, vtxt, col) in enumerate(bars_a):
@@ -398,14 +399,14 @@ def build_fig2_vram_ablation() -> str:
             by = l_sy(val)
             bh = base_y - by
             out.append(svg_rect(bx, by, bar_w_a, bh, fill=col, stroke=DARK, stroke_width=0.9, rx=3))
-            out.append(svg_text(cx, by - 9, vtxt, size=11.5, weight="bold", fill=col))
+            out.append(svg_text(cx, by - 9, vtxt, size=10.8, weight="bold", fill=col))
         else:
             # Thin visible stub at baseline for 0% failure bars
             out.append(svg_rect(bx, base_y - 3, bar_w_a, 3, fill=col, stroke="none", rx=1))
-            out.append(svg_text(cx, base_y - 12, vtxt, size=11.0, weight="bold", fill=col))
-        out.append(svg_text(cx, base_y + 19, lbl1, size=10.5, weight="bold" if val > 0 else "normal", fill=DARK))
-        out.append(svg_text(cx, base_y + 33, lbl2, size=10.5, weight="bold" if val > 0 else "normal", fill=DARK))
-        out.append(svg_text(cx, base_y + 47, sub, size=9.2, fill=MID))
+            out.append(svg_text(cx, base_y - 12, vtxt, size=10.2, weight="bold", fill=col))
+        out.append(svg_text(cx, base_y + 19, lbl1, size=10.2, weight="bold" if val > 0 else "normal", fill=DARK))
+        out.append(svg_text(cx, base_y + 33, lbl2, size=9.8, weight="bold" if val > 0 else "normal", fill=DARK))
+        out.append(svg_text(cx, base_y + 47, sub, size=8.8, fill=MID))
 
     out.append(svg_line(l_ml, mt, l_ml, base_y, stroke=DARK, width=1.4))
     out.append(svg_line(l_ml, base_y, l_ml + l_pw, base_y, stroke=DARK, width=1.4))
@@ -663,7 +664,7 @@ def main() -> None:
 
     figures = [
         ("fig1_scaling", build_fig1_scaling(), 760, 480),
-        ("fig2_vram_ablation", build_fig2_vram_ablation(), 960, 440),
+        ("fig2_vram_ablation", build_fig2_vram_ablation(), 980, 440),
         ("fig3_training_curve", build_fig3_training_curve(), 840, 460),
     ]
 

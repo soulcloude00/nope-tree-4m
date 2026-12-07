@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="348.33" viewBox="0 0 960 440">
-  <rect x="0" y="0" width="960" height="440" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="341.22" viewBox="0 0 980 440">
+  <rect x="0" y="0" width="980" height="440" fill="#ffffff"/>
   <defs>
     <marker id="arrow-up-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 1 8 L 5 1 L 9 8 z" fill="#1a1a1a"/>
@@ -8,86 +8,91 @@
       <path d="M 1 1 L 9 5 L 1 9 z" fill="#1a1a1a"/>
     </marker>
   </defs>
-  <text x="254.50" y="26.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" font-style="normal" fill="#1a1a1a">(a) 4,000,000-Token Multi-Needle Recall Ablation</text>
-  <text x="254.50" y="44.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">Zero-Shot Qwen3.5-4B (3 Needles @ 15% / 50% / 85%, FP8 KV)</text>
-  <line x1="72.00" y1="358.00" x2="437.00" y2="358.00" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="67.00" y1="358.00" x2="72.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="62.00" y="362.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">0%</text>
-  <line x1="72.00" y1="294.09" x2="437.00" y2="294.09" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="67.00" y1="294.09" x2="72.00" y2="294.09" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="62.00" y="298.09" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">25%</text>
-  <line x1="72.00" y1="230.17" x2="437.00" y2="230.17" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="67.00" y1="230.17" x2="72.00" y2="230.17" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="62.00" y="234.17" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">50%</text>
-  <line x1="72.00" y1="166.26" x2="437.00" y2="166.26" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="67.00" y1="166.26" x2="72.00" y2="166.26" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="62.00" y="170.26" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">75%</text>
-  <line x1="72.00" y1="102.35" x2="437.00" y2="102.35" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="67.00" y1="102.35" x2="72.00" y2="102.35" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="62.00" y="106.35" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">100%</text>
-  <rect x="98.83" y="355.00" width="68.00" height="3.00" fill="#d62728" stroke="none" rx="1"/>
-  <text x="132.83" y="346.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="bold" font-style="normal" fill="#d62728">0% (0/3)</text>
-  <text x="132.83" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">4-Level</text>
-  <text x="132.83" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">+ RoPE</text>
-  <text x="132.83" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">(262K tok/node)</text>
-  <rect x="220.50" y="355.00" width="68.00" height="3.00" fill="#d62728" stroke="none" rx="1"/>
-  <text x="254.50" y="346.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.0" font-weight="bold" font-style="normal" fill="#d62728">0% (0/3)</text>
-  <text x="254.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">4-Level</text>
-  <text x="254.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#1a1a1a">+ NoPE</text>
-  <text x="254.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">(262K tok/node)</text>
-  <rect x="342.17" y="102.35" width="68.00" height="255.65" fill="#2ca02c" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
-  <text x="376.17" y="93.35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#2ca02c">100% (3/3)</text>
-  <text x="376.17" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a">Tight 2-Level</text>
-  <text x="376.17" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1a1a1a">+ NoPE (Ours)</text>
-  <text x="376.17" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">(1K tok/node)</text>
-  <line x1="72.00" y1="64.00" x2="72.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
-  <line x1="72.00" y1="358.00" x2="437.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="266.00" y="26.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" font-style="normal" fill="#1a1a1a">(a) 4,000,000-Token 2×2 Router Ablation</text>
+  <text x="266.00" y="44.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">Zero-Shot Qwen3.5-4B (3 Needles @ 15% / 50% / 85%, FP8 KV)</text>
+  <line x1="68.00" y1="358.00" x2="464.00" y2="358.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="63.00" y1="358.00" x2="68.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="58.00" y="362.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">0%</text>
+  <line x1="68.00" y1="294.09" x2="464.00" y2="294.09" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="63.00" y1="294.09" x2="68.00" y2="294.09" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="58.00" y="298.09" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">25%</text>
+  <line x1="68.00" y1="230.17" x2="464.00" y2="230.17" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="63.00" y1="230.17" x2="68.00" y2="230.17" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="58.00" y="234.17" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">50%</text>
+  <line x1="68.00" y1="166.26" x2="464.00" y2="166.26" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="63.00" y1="166.26" x2="68.00" y2="166.26" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="58.00" y="170.26" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">75%</text>
+  <line x1="68.00" y1="102.35" x2="464.00" y2="102.35" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="63.00" y1="102.35" x2="68.00" y2="102.35" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="58.00" y="106.35" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">100%</text>
+  <rect x="90.50" y="355.00" width="54.00" height="3.00" fill="#d62728" stroke="none" rx="1"/>
+  <text x="117.50" y="346.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#d62728">0% (0/3)</text>
+  <text x="117.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">4-Lvl</text>
+  <text x="117.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#1a1a1a">+ RoPE</text>
+  <text x="117.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#4a4a4a">(262K/node)</text>
+  <rect x="189.50" y="355.00" width="54.00" height="3.00" fill="#d62728" stroke="none" rx="1"/>
+  <text x="216.50" y="346.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#d62728">0% (0/3)</text>
+  <text x="216.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">4-Lvl</text>
+  <text x="216.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#1a1a1a">+ NoPE</text>
+  <text x="216.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#4a4a4a">(262K/node)</text>
+  <rect x="288.50" y="355.00" width="54.00" height="3.00" fill="#d62728" stroke="none" rx="1"/>
+  <text x="315.50" y="346.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#d62728">0% (0/3)</text>
+  <text x="315.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">2-Lvl</text>
+  <text x="315.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="normal" font-style="normal" fill="#1a1a1a">+ RoPE</text>
+  <text x="315.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#4a4a4a">(1K/node)</text>
+  <rect x="387.50" y="102.35" width="54.00" height="255.65" fill="#2ca02c" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
+  <text x="414.50" y="93.35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.8" font-weight="bold" font-style="normal" fill="#2ca02c">100% (3/3)</text>
+  <text x="414.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">2-Lvl</text>
+  <text x="414.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.8" font-weight="bold" font-style="normal" fill="#1a1a1a">+ NoPE (Ours)</text>
+  <text x="414.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.8" font-weight="normal" font-style="normal" fill="#4a4a4a">(1K/node)</text>
+  <line x1="68.00" y1="64.00" x2="68.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="68.00" y1="358.00" x2="464.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
   <text x="22.00" y="211.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#1a1a1a" transform="rotate(-90.0 22.00 211.00)">Multi-Needle Recall (%)</text>
-  <text x="732.50" y="26.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" font-style="normal" fill="#1a1a1a">(b) Peak GPU VRAM at 3M–4M Context</text>
-  <text x="732.50" y="44.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">GPU-Resident FP8 KV vs. CPU-Offloaded NoPE-Tree (Live Serving)</text>
-  <line x1="535.00" y1="358.00" x2="930.00" y2="358.00" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="358.00" x2="535.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="362.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">0</text>
-  <line x1="535.00" y1="299.20" x2="930.00" y2="299.20" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="299.20" x2="535.00" y2="299.20" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="303.20" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">20</text>
-  <line x1="535.00" y1="240.40" x2="930.00" y2="240.40" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="240.40" x2="535.00" y2="240.40" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="244.40" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">40</text>
-  <line x1="535.00" y1="181.60" x2="930.00" y2="181.60" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="181.60" x2="535.00" y2="181.60" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="185.60" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">60</text>
-  <line x1="535.00" y1="122.80" x2="930.00" y2="122.80" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="122.80" x2="535.00" y2="122.80" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="126.80" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">80</text>
-  <line x1="535.00" y1="64.00" x2="930.00" y2="64.00" stroke="#e5e7eb" stroke-width="0.9"/>
-  <line x1="530.00" y1="64.00" x2="535.00" y2="64.00" stroke="#1a1a1a" stroke-width="1.1"/>
-  <text x="525.00" y="68.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">100</text>
-  <rect x="564.83" y="113.98" width="72.00" height="244.02" fill="#d62728" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
-  <text x="600.83" y="104.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#d62728">83.0 GB</text>
-  <text x="600.83" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">GPU-Resident</text>
-  <text x="600.83" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">FP8 KV (H200)</text>
-  <text x="600.83" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 4M tokens</text>
-  <rect x="696.50" y="315.08" width="72.00" height="42.92" fill="#1f77b4" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
-  <text x="732.50" y="306.08" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1f77b4">14.6 GB</text>
-  <text x="732.50" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">CPU-Offloaded</text>
-  <text x="732.50" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">NoPE-Tree (L40S)</text>
-  <text x="732.50" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 3M tokens</text>
-  <rect x="828.17" y="313.31" width="72.00" height="44.69" fill="#1f77b4" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
-  <text x="864.17" y="304.31" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1f77b4">15.2 GB</text>
-  <text x="864.17" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">CPU-Offloaded</text>
-  <text x="864.17" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">NoPE-Tree (L40S)</text>
-  <text x="864.17" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 4M tokens</text>
-  <line x1="535.00" y1="122.80" x2="930.00" y2="122.80" stroke="#555555" stroke-width="1.4" stroke-dasharray="6,4"/>
-  <rect x="796.00" y="102.80" width="130.00" height="17.00" fill="#ffffff" stroke="none" fill-opacity="0.88"/>
-  <text x="924.00" y="115.80" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#444444">80 GB H100 Limit</text>
-  <line x1="535.00" y1="216.88" x2="930.00" y2="216.88" stroke="#2ca02c" stroke-width="1.5" stroke-dasharray="6,4"/>
-  <rect x="796.00" y="196.88" width="130.00" height="17.00" fill="#ffffff" stroke="none" fill-opacity="0.88"/>
-  <text x="924.00" y="209.88" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#2ca02c">48 GB L40S Limit</text>
-  <rect x="714.33" y="252.16" width="168.00" height="30.00" fill="#f0f7ff" stroke="#1f77b4" stroke-width="1.2" rx="5"/>
-  <text x="798.33" y="265.16" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1f77b4">5.5×–5.7× VRAM Reduction</text>
-  <text x="798.33" y="277.16" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">32.8 GB free on single L40S</text>
-  <line x1="535.00" y1="64.00" x2="535.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
-  <line x1="535.00" y1="358.00" x2="930.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
-  <text x="487.00" y="211.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#1a1a1a" transform="rotate(-90.0 487.00 211.00)">Peak GPU VRAM (GB)</text>
+  <text x="754.00" y="26.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="bold" font-style="normal" fill="#1a1a1a">(b) Peak GPU VRAM at 3M–4M Context</text>
+  <text x="754.00" y="44.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">GPU-Resident FP8 KV vs. CPU-Offloaded NoPE-Tree (Live Serving)</text>
+  <line x1="556.00" y1="358.00" x2="952.00" y2="358.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="358.00" x2="556.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="362.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">0</text>
+  <line x1="556.00" y1="299.20" x2="952.00" y2="299.20" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="299.20" x2="556.00" y2="299.20" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="303.20" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">20</text>
+  <line x1="556.00" y1="240.40" x2="952.00" y2="240.40" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="240.40" x2="556.00" y2="240.40" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="244.40" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">40</text>
+  <line x1="556.00" y1="181.60" x2="952.00" y2="181.60" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="181.60" x2="556.00" y2="181.60" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="185.60" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">60</text>
+  <line x1="556.00" y1="122.80" x2="952.00" y2="122.80" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="122.80" x2="556.00" y2="122.80" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="126.80" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">80</text>
+  <line x1="556.00" y1="64.00" x2="952.00" y2="64.00" stroke="#e5e7eb" stroke-width="0.9"/>
+  <line x1="551.00" y1="64.00" x2="556.00" y2="64.00" stroke="#1a1a1a" stroke-width="1.1"/>
+  <text x="546.00" y="68.00" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="normal" font-style="normal" fill="#4a4a4a">100</text>
+  <rect x="586.00" y="113.98" width="72.00" height="244.02" fill="#d62728" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
+  <text x="622.00" y="104.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#d62728">83.0 GB</text>
+  <text x="622.00" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">GPU-Resident</text>
+  <text x="622.00" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="normal" font-style="normal" fill="#1a1a1a">FP8 KV (H200)</text>
+  <text x="622.00" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 4M tokens</text>
+  <rect x="718.00" y="315.08" width="72.00" height="42.92" fill="#1f77b4" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
+  <text x="754.00" y="306.08" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1f77b4">14.6 GB</text>
+  <text x="754.00" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">CPU-Offloaded</text>
+  <text x="754.00" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">NoPE-Tree (L40S)</text>
+  <text x="754.00" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 3M tokens</text>
+  <rect x="850.00" y="313.31" width="72.00" height="44.69" fill="#1f77b4" stroke="#1a1a1a" stroke-width="0.9" rx="3"/>
+  <text x="886.00" y="304.31" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" font-style="normal" fill="#1f77b4">15.2 GB</text>
+  <text x="886.00" y="377.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">CPU-Offloaded</text>
+  <text x="886.00" y="391.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.2" font-weight="bold" font-style="normal" fill="#1a1a1a">NoPE-Tree (L40S)</text>
+  <text x="886.00" y="405.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">@ 4M tokens</text>
+  <line x1="556.00" y1="122.80" x2="952.00" y2="122.80" stroke="#555555" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <rect x="818.00" y="102.80" width="130.00" height="17.00" fill="#ffffff" stroke="none" fill-opacity="0.88"/>
+  <text x="946.00" y="115.80" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#444444">80 GB H100 Limit</text>
+  <line x1="556.00" y1="216.88" x2="952.00" y2="216.88" stroke="#2ca02c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="818.00" y="196.88" width="130.00" height="17.00" fill="#ffffff" stroke="none" fill-opacity="0.88"/>
+  <text x="946.00" y="209.88" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#2ca02c">48 GB L40S Limit</text>
+  <rect x="736.00" y="252.16" width="168.00" height="30.00" fill="#f0f7ff" stroke="#1f77b4" stroke-width="1.2" rx="5"/>
+  <text x="820.00" y="265.16" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="bold" font-style="normal" fill="#1f77b4">5.5×–5.7× VRAM Reduction</text>
+  <text x="820.00" y="277.16" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" font-weight="normal" font-style="normal" fill="#4a4a4a">32.8 GB free on single L40S</text>
+  <line x1="556.00" y1="64.00" x2="556.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="556.00" y1="358.00" x2="952.00" y2="358.00" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="508.00" y="211.00" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#1a1a1a" transform="rotate(-90.0 508.00 211.00)">Peak GPU VRAM (GB)</text>
 </svg>
