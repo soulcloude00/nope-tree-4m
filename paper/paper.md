@@ -1,6 +1,6 @@
 # Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48 GB GPU
 
-**Haresh** — Forge (`haresh@forge.inc`)
+**Haresh K** — Forge (`haresh@forge.inc`)
 
 ## Abstract
 

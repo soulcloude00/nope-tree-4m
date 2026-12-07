@@ -2,7 +2,7 @@
 
 **NoPE-Tree** — Subquadratic 4M-token sparse attention for partial-RoPE hybrid language models, with fused Triton FP8 kernels and CPU-offloaded KV serving on a single 48 GB GPU.
 
-**Author:** Haresh (Forge, `haresh@forge.inc`)  
+**Author:** Haresh K (Forge, `haresh@forge.inc`)  
 **Paper:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex)) · **Explainer Video:** [`video/nope_tree_explainer.mp4`](video/nope_tree_explainer.mp4)
 
 ---
@@ -125,7 +125,7 @@ modal run paper/compile_modal.py
 
 ```bibtex
 @article{haresh2026nopetree,
-  author  = {Haresh},
+  author  = {Haresh K},
   title   = {Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48~{GB} {GPU}},
   journal = {Forge Technical Report},
   year    = {2026}

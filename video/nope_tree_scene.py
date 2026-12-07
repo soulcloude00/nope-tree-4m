@@ -1,6 +1,6 @@
 """3Blue1Brown-style Manim explainer for:
 Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48 GB GPU (NoPE-Tree)
-Haresh — Forge (haresh@forge.inc)
+Haresh K — Forge (haresh@forge.inc)
 """
 from manim import *
 import numpy as np
@@ -41,7 +41,7 @@ class NoPETreeExplainer(Scene):
             color=CYAN,
         ).next_to(title, DOWN, buff=0.35)
         author = Text(
-            "NoPE-Tree  ·  Haresh  ·  Forge",
+            "NoPE-Tree  ·  Haresh K  ·  Forge",
             font_size=20,
             color=MUTED,
         ).next_to(subtitle, DOWN, buff=0.55)
@@ -284,6 +284,6 @@ class NoPETreeExplainer(Scene):
 
         end_title = Text("NoPE-Tree", font_size=56, weight=BOLD, color=CYAN)
         end_sub = Text("Position Blinds the Index: 4M Sparse Attention on One 48 GB GPU", font_size=22, color=WHITE_SOFT).next_to(end_title, DOWN, buff=0.35)
-        end_foot = Text("Haresh  ·  Forge  ·  haresh@forge.inc", font_size=19, color=GOLD).next_to(end_sub, DOWN, buff=0.5)
+        end_foot = Text("Haresh K  ·  Forge  ·  haresh@forge.inc", font_size=19, color=GOLD).next_to(end_sub, DOWN, buff=0.5)
         self.play(Write(end_title), FadeIn(end_sub), FadeIn(end_foot), run_time=1.2)
         self.wait(2.2)
