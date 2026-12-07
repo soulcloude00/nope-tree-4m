@@ -1,0 +1,78 @@
+{
+  "32768": {
+    "Dense": {
+      "avg": 78.71,
+      "time_s": 425.5,
+      "tasks": {
+        "niah_single_1": 100.0,
+        "niah_single_2": 100.0,
+        "niah_single_3": 100.0,
+        "niah_multikey_1": 100.0,
+        "niah_multikey_2": 100.0,
+        "niah_multikey_3": 0.0,
+        "niah_multivalue": 80.0,
+        "niah_multiquery": 52.5,
+        "vt": 72.0,
+        "fwe": 100.0,
+        "qa_1": 80.0,
+        "qa_2": 60.0
+      }
+    },
+    "NoPE-Tree": {
+      "avg": 73.08,
+      "time_s": 341.7,
+      "tasks": {
+        "niah_single_1": 100.0,
+        "niah_single_2": 100.0,
+        "niah_single_3": 100.0,
+        "niah_multikey_1": 90.0,
+        "niah_multikey_2": 40.0,
+        "niah_multikey_3": 0.0,
+        "niah_multivalue": 82.5,
+        "niah_multiquery": 52.5,
+        "vt": 82.0,
+        "fwe": 100.0,
+        "qa_1": 70.0,
+        "qa_2": 60.0
+      }
+    }
+  },
+  "131072": {
+    "Dense": {
+      "avg": 76.26,
+      "time_s": 863.2,
+      "tasks": {
+        "niah_single_1": 100.0,
+        "niah_single_2": 100.0,
+        "niah_single_3": 100.0,
+        "niah_multikey_1": 100.0,
+        "niah_multikey_2": 100.0,
+        "niah_multikey_3": 10.0,
+        "niah_multivalue": 70.0,
+        "niah_multiquery": 52.5,
+        "vt": 66.0,
+        "fwe": 96.67,
+        "qa_1": 70.0,
+        "qa_2": 50.0
+      }
+    },
+    "NoPE-Tree": {
+      "avg": 65.01,
+      "time_s": 665.2,
+      "tasks": {
+        "niah_single_1": 100.0,
+        "niah_single_2": 100.0,
+        "niah_single_3": 90.0,
+        "niah_multikey_1": 80.0,
+        "niah_multikey_2": 30.0,
+        "niah_multikey_3": 10.0,
+        "niah_multivalue": 60.0,
+        "niah_multiquery": 47.5,
+        "vt": 76.0,
+        "fwe": 96.67,
+        "qa_1": 60.0,
+        "qa_2": 30.0
+      }
+    }
+  }
+}

@@ -243,8 +243,13 @@ class HSSACpuOffloadKVBuffer:
             G = q.shape[1] // self.num_kv_heads
             k_exp = k_d.repeat_interleave(G, dim=1)
             v_exp = v_d.repeat_interleave(G, dim=1)
-            is_causal = (q.shape[2] == end) and (q_start_pos == 0)
-            return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=is_causal, scale=sm_scale)
+            if q.shape[2] == 1:
+                return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=False, scale=sm_scale)
+            if q.shape[2] == end and q_start_pos == 0:
+                return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=True, scale=sm_scale)
+            q_pos = torch.arange(q_start_pos, end, device=self.device)[:, None]
+            k_pos = torch.arange(end, device=self.device)[None, :]
+            return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, attn_mask=(k_pos <= q_pos), scale=sm_scale)
 
         # 3. Build / reuse GPU 2-level bounding-box tree and route selected blocks
         if L_new == 1 and self._cached_tree is not None and self._cached_tree[0] == num_leaf:
@@ -390,6 +395,7 @@ class Qwen3_5HSSAAttention(nn.Module):
                         key_states,
                         block_size=self.hssa_cfg.block_size,
                         branch_factor=self.hssa_cfg.branch_factor,
+                        min_root_nodes=self.hssa_cfg.min_root_nodes,
                     )
                     self._tree_cache = (cid, blk_count, tree)
             elif tree is None:
@@ -411,10 +417,22 @@ class Qwen3_5HSSAAttention(nn.Module):
             v_d = value_states.to(query_states.dtype)
             k_exp = k_d.repeat_interleave(self.num_key_value_groups, dim=1)
             v_exp = v_d.repeat_interleave(self.num_key_value_groups, dim=1)
-            is_causal = (L_q == L_k) and (q_start_pos == 0)
-            attn_output = torch.nn.functional.scaled_dot_product_attention(
-                query_states, k_exp, v_exp, is_causal=is_causal, scale=self.scaling
-            ).transpose(1, 2)
+            if L_q == 1:
+                attn_output = torch.nn.functional.scaled_dot_product_attention(
+                    query_states, k_exp, v_exp, is_causal=False, scale=self.scaling
+                ).transpose(1, 2)
+            elif L_q == L_k and q_start_pos == 0:
+                attn_output = torch.nn.functional.scaled_dot_product_attention(
+                    query_states, k_exp, v_exp, is_causal=True, scale=self.scaling
+                ).transpose(1, 2)
+            else:
+                # Exact causal mask for chunked prefill (L_q > 1, q_start_pos > 0)
+                q_pos = torch.arange(q_start_pos, L_k, device=query_states.device)[:, None]
+                k_pos = torch.arange(L_k, device=query_states.device)[None, :]
+                c_mask = k_pos <= q_pos
+                attn_output = torch.nn.functional.scaled_dot_product_attention(
+                    query_states, k_exp, v_exp, attn_mask=c_mask, scale=self.scaling
+                ).transpose(1, 2)
 
         attn_output = attn_output.reshape(*input_shape, -1).contiguous()
         attn_output = attn_output * torch.sigmoid(gate)

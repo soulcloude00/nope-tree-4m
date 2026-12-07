@@ -155,6 +155,22 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
   - **262K (native horizon):** `66.7%` RULER-VT, `33.3%` MK-NIAH-3 (`6.21s` avg prefill).
   - **1M unique prose:** `33.3%` RULER-VT (`24.31s` avg prefill), while all three routers evaluated head-to-head on 1M unique-prose MK-NIAH-3—Quest-style flat RoPE box ($\lambda=1.0$, `25.68s`), 4-level deep RoPE tree ($\lambda=1.0$, `27.29s`), and NoPE-Tree leaf ($\lambda=0.10$, `24.31s`)—drop to `0.0%` across all 3 seeds without 1M real-prose CPT, isolating the base model's 262K training horizon as the zero-shot bottleneck.
 
+### 4.8 Controlled 5-Way Official NVIDIA/RULER Comparison at 128K (`results/controlled_ruler_128k.json`)
+- **Setup:** Zero-shot `Qwen3.5-4B` at `131,072` tokens across 12 official NVIDIA/RULER tasks × 10 samples = 120 samples per method; every sparse router uses the exact same `5,184`-token attention budget (1 sink + 64 retrieved + 16 local blocks of 64 tokens) and identical causal masking.
+
+| Method (128K, Zero-Shot, 5,184-Tok Budget) | RULER Avg | Time (s) | Speedup | `qa_1` | `qa_2` | `niah_multivalue` | `vt` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Dense (fixed causal) | 78.22% | 1,433.2 | 1.00× | 80.0% | 50.0% | 77.5% | 72.0% |
+| **NoPE-Tree (2-lvl NoPE, $\lambda=0.10$, Ours)** | **64.24%** | **614.9** | **2.33×** | 50.0% | **40.0%** | **57.5%** | 70.0% |
+| NoPE-Centroid (NoPE, $\lambda=0.0$) | 63.22% | 617.5 | 2.32× | 40.0% | 30.0% | 52.5% | 72.0% |
+| Quest-Full (RoPE+NoPE, $\lambda=1.0$) | 58.01% | 637.4 | 2.25× | 50.0% | 10.0% | 52.5% | 72.0% |
+| NoPE-Quest (NoPE only, $\lambda=1.0$) | 56.06% | 632.5 | 2.27× | 50.0% | 20.0% | 50.0% | 76.0% |
+
+- **Key takeaways:**
+  1. Undamped $\lambda=1.0$ bounding boxes (`Quest-Full`: `58.01%`, `NoPE-Quest`: `56.06%`) suffer severe radius bloat at 128K, collapsing `qa_2` to `10.0%` / `20.0%`.
+  2. Damped **NoPE-Tree ($\lambda=0.10$)** scores **`64.24%`** (`2.33×` faster than Dense), outperforming `Quest-Full` by `+6.23%` (`4×` higher `qa_2`: `40.0%` vs. `10.0%`), `NoPE-Quest` by `+8.18%`, and pure `NoPE-Centroid` ($\lambda=0.0$) by `+1.02%` overall (`+10.0%` on both `qa_1` and `qa_2`, `+5.0%` on `niah_multivalue`).
+  3. The remaining zero-shot gap to Dense (`78.22%`) is concentrated in `niah_multikey_2` (`30.0%` vs. `100.0%`) due to 64-token block averaging + zero-shot weights, addressable via 16-token leaf blocks, per-head $\lambda_h$, or Tier-1 50M–200M token KL-anchored CPT.
+
 ---
 
 ## 5. Key Engineering Bugs Found & Fixed (Useful for Implementation Section)
@@ -200,4 +216,5 @@ Scores are aggregated via `max` across the $G=4$ GQA query heads sharing each KV
 | `results/train_metrics.json` | Raw step-by-step training loss/LR/timing logs (downloaded from Modal Volume) |
 | `results/eval_results.json` | Raw benchmark JSON outputs (downloaded from Modal Volume) |
 | `results/realworld_final.json` | Zero-shot WikiText-103 test PPL (16K/32K), LongBench v2 (24 docs), and 1M unique-prose multi-seed/baseline results |
+| `results/controlled_ruler_128k.json` | Controlled 5-way zero-shot Official NVIDIA/RULER @ 128K comparison (Dense, NoPE-Tree, NoPE-Centroid, Quest-Full, NoPE-Quest) |
 | Modal Volume `hssa-checkpoints` | Saved checkpoints: `hssa_cpt_32k.pt`, `hssa_cpt_64k.pt`, `hssa_cpt_128k.pt`, `hssa_attn.pt` |

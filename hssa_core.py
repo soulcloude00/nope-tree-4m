@@ -679,8 +679,13 @@ def hssa_attention(
             v_exp = v_d.repeat_interleave(H_q // H_kv, dim=1)
         else:
             k_exp, v_exp = k_d, v_d
-        is_causal = (L_q == L_k) and (q_start_pos == 0)
-        return F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=is_causal, scale=sm_scale)
+        if L_q == 1:
+            return F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=False, scale=sm_scale)
+        if L_q == L_k and q_start_pos == 0:
+            return F.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=True, scale=sm_scale)
+        q_pos = torch.arange(q_start_pos, L_k, device=q.device)[:, None]
+        k_pos = torch.arange(L_k, device=q.device)[None, :]
+        return F.scaled_dot_product_attention(q, k_exp, v_exp, attn_mask=(k_pos <= q_pos), scale=sm_scale)
 
     tree = precomputed_tree if precomputed_tree is not None else build_causal_tree(
         k, block_size=cfg.block_size, branch_factor=cfg.branch_factor, min_root_nodes=cfg.min_root_nodes

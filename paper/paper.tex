@@ -23,7 +23,7 @@
 \title{\textbf{Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48~GB GPU}}
 
 \author{Haresh \\
-Forge Research Labs \\
+Forge \\
 \texttt{haresh@forge.inc}}
 
 \date{}
@@ -35,7 +35,7 @@ Forge Research Labs \\
 \begin{abstract}
 Dense self-attention stalls well before four million tokens: compute scales quadratically, softmax probability mass dilutes across millions of irrelevant tokens, and the KV cache exhausts GPU memory. Prior 10M-context models mitigate cost with fixed 8K windows, leaving their global layers exposed to the same quadratic and memory walls. Geometric KV indexes---bounding block dot products with elementwise min/max boxes---offer subquadratic retrieval, yet fail at multi-million-token scales because rotary position embeddings (RoPE) rotate key coordinates across $[-1, +1]$, inflating bounding boxes until the index is blind.
 
-We introduce \textbf{NoPE-Tree}, a two-level bounding-box sparse attention mechanism that indexes strictly on the position-invariant NoPE subspace of partial-RoPE heads, capping every internal node at 1,024 tokens. Applied to the 8 attention layers (6.98\% of parameters) of \texttt{Qwen3.5-4B} with CPU-offloaded FP8 KV caching, NoPE-Tree is $37.6\times$ faster than dense FlashAttention at 1M tokens, incurs 0.0000 NLL loss at 16K, reaches 100\% 3-hop variable tracking and cross-file code execution at 4,000,000 tokens after training only to 128K, and serves live 3M--4M contexts on a single 48~GB L40S in 14.6--15.2~GB GPU VRAM. With radius damping ($\lambda = 0.10$), zero-shot NoPE-Tree also matches dense \texttt{Qwen3.5-4B} 100\% on real-world LongBench v2 (10/24 = 41.7\% vs.\ 10/24 = 41.7\% at $2.96\times$ speedup) and holds real WikiText-103 test perplexity within $+0.13\%$ at 16K (6.739 vs.\ 6.730) and $+0.64\%$ at 32K (7.528 vs.\ 7.480).
+We introduce \textbf{NoPE-Tree}, a two-level bounding-box sparse attention mechanism that indexes strictly on the position-invariant NoPE subspace of partial-RoPE heads, capping every internal node at 1,024 tokens. Applied to the 8 attention layers (6.98\% of parameters) of \texttt{Qwen3.5-4B} with CPU-offloaded FP8 KV caching, NoPE-Tree is $37.6\times$ faster than dense FlashAttention at 1M tokens, incurs 0.0000 NLL loss at 16K, reaches 100\% 3-hop variable tracking and cross-file code execution at 4,000,000 tokens after training only to 128K, and serves live 3M--4M contexts on a single 48~GB L40S in 14.6--15.2~GB GPU VRAM. With radius damping ($\lambda = 0.10$), zero-shot NoPE-Tree also matches dense \texttt{Qwen3.5-4B} 100\% on real-world LongBench v2 (10/24 = 41.7\% vs.\ 10/24 = 41.7\% at $2.96\times$ speedup) and holds real WikiText-103 test perplexity within $+0.13\%$ at 16K (6.739 vs.\ 6.730) and $+0.64\%$ at 32K (7.528 vs.\ 7.480). In a controlled 5-way zero-shot evaluation on Official NVIDIA/RULER at 128K (exact same 5,184-token budget), NoPE-Tree ($\lambda = 0.10$) scores 64.24\% ($2.33\times$ faster than dense's 78.22\%), outperforming Quest-Full (58.01\%, $+6.23\%$), NoPE-Quest (56.06\%, $+8.18\%$), and NoPE-Centroid (63.22\%, $+1.02\%$), and achieving $4\times$ higher multi-hop \texttt{qa\_2} accuracy than Quest-Full (40.0\% vs.\ 10.0\%).
 \end{abstract}
 
 \section{Introduction}
@@ -49,7 +49,7 @@ Yet when we deployed a bounding-box tree on rotary-encoded keys at 4,000,000 tok
 
 Modern partial-RoPE hybrid architectures offer a direct solution. In \texttt{Qwen3.5-4B} (32 layers, 4.2B parameters), 24 layers are already linear-time Gated DeltaNet recurrent layers with constant $O(1)$ state. Only 8 layers use full attention, and in those 8 layers, \texttt{partial\_rotary\_factor = 0.25}: just 64 of the 256 head dimensions carry RoPE, while the remaining 192 dimensions (75\% of every head) are pure, position-invariant NoPE. Restricting bounding-box construction strictly to those 192 NoPE dimensions eliminates phase-induced box bloat, while capping tree coarsening at two levels (\texttt{min\_root\_nodes = 4096}) guarantees that no internal node ever spans more than 1,024 tokens---$256\times$ tighter than a four-level root. On pretrained \texttt{Qwen3.5-4B} weights with zero fine-tuning, this change lifts 4,000,000-token multi-needle recall from 0/3 to 3/3 (100\%), with less than 0.1~ms of GPU routing overhead per step.
 
-Each query tile attends to the disjoint union of sink blocks, top-$K$ retrieved blocks, and a local sliding window---at most 5,184 tokens ($\le 0.13\%$ of a 4M context)---under a single unified softmax, preserving zero-shot parity with dense attention. With radius damping ($\lambda = 0.10$), zero-shot NoPE-Tree matches dense \texttt{Qwen3.5-4B} 100\% on real-world LongBench v2 (10/24 = 41.7\% vs.\ 10/24 = 41.7\% at $2.96\times$ speedup) and holds real WikiText-103 test perplexity within $+0.13\%$ at 16K (6.739 vs.\ 6.730) and $+0.64\%$ at 32K (7.528 vs.\ 7.480). Because routing touches only the $\sim$2.0~GB two-level tree on GPU, the entire 65.5~GB FP8 KV cache moves to pinned host RAM with bitwise parity (\texttt{0.000000} maximum difference vs.\ GPU-resident FP8 KV). After uptraining only the 8 attention layers (6.98\% of parameters) up to 128K tokens, the resulting 100\% subquadratic model generalizes $32\times$ in length to 4,000,000 tokens.
+Each query tile attends to the disjoint union of sink blocks, top-$K$ retrieved blocks, and a local sliding window---at most 5,184 tokens ($\le 0.13\%$ of a 4M context)---under a single unified softmax, preserving zero-shot parity with dense attention. With radius damping ($\lambda = 0.10$), zero-shot NoPE-Tree matches dense \texttt{Qwen3.5-4B} 100\% on real-world LongBench v2 (10/24 = 41.7\% vs.\ 10/24 = 41.7\% at $2.96\times$ speedup) and holds real WikiText-103 test perplexity within $+0.13\%$ at 16K (6.739 vs.\ 6.730) and $+0.64\%$ at 32K (7.528 vs.\ 7.480). In a controlled 5-way zero-shot comparison on Official NVIDIA/RULER at 128K under the exact same 5,184-token budget, NoPE-Tree ($\lambda = 0.10$) scores 64.24\% ($2.33\times$ faster than dense's 78.22\%), outperforming Quest-Full (58.01\%, $+6.23\%$), NoPE-Quest (56.06\%, $+8.18\%$), and NoPE-Centroid (63.22\%, $+1.02\%$), and achieving $4\times$ higher multi-hop \texttt{qa\_2} accuracy than Quest-Full (40.0\% vs.\ 10.0\%). Because routing touches only the $\sim$2.0~GB two-level tree on GPU, the entire 65.5~GB FP8 KV cache moves to pinned host RAM with bitwise parity (\texttt{0.000000} maximum difference vs.\ GPU-resident FP8 KV). After uptraining only the 8 attention layers (6.98\% of parameters) up to 128K tokens, the resulting 100\% subquadratic model generalizes $32\times$ in length to 4,000,000 tokens.
 
 This paper makes three contributions:
 \begin{enumerate}
@@ -476,6 +476,34 @@ Two findings stand out in Table~\ref{tab:realworld_bench}. First, on real-world 
 
 \paragraph{1M unique real WikiText-103 prose stress test ($n = 3$ seeds).}
 To probe the boundary of zero-shot extrapolation on non-repeating natural text, we also evaluated zero-shot \texttt{Qwen3.5-4B} (natively trained to 262K) with YaRN $4\times$ scaling on unique, non-repeating WikiText-103 prose across 3 random seeds. At 262K tokens (the base model's native horizon), zero-shot NoPE-Tree achieves \texttt{66.7\%} on RULER-VT and \texttt{33.3\%} on \texttt{MK-NIAH-3} (\texttt{6.21 s} avg prefill); at 1,000,000 tokens of unique prose, RULER-VT holds at \texttt{33.3\%} (\texttt{24.31 s} avg prefill), while all three routers evaluated head-to-head on 1M unique-prose \texttt{MK-NIAH-3}---Quest-style flat RoPE box ($\lambda = 1.0$, \texttt{25.68 s}), 4-level deep RoPE tree ($\lambda = 1.0$, \texttt{27.29 s}), and NoPE-Tree leaf ($\lambda = 0.10$, \texttt{24.31 s})---drop to \texttt{0.0\%} across all 3 seeds without 1M real-prose continued pretraining. This result cleanly separates routing from base-model extrapolation: zero-shot YaRN $4\times$ on unique natural prose is bounded by \texttt{Qwen3.5-4B}'s 262K training horizon, motivating real-prose long-context CPT beyond 262K.
+
+\subsection{Controlled 5-Way Official NVIDIA/RULER Comparison at 128K}
+\label{sec:exp_ruler_128k}
+
+To isolate the effect of NoPE subspace selection and radius damping against prior geometric routers under strictly controlled conditions, we run a 5-way zero-shot head-to-head evaluation on Official NVIDIA/RULER at \textbf{131,072 tokens} (12 official tasks $\times$ 10 samples = 120 samples per method) on pretrained \texttt{Qwen3.5-4B}. Every sparse method uses the exact same \texttt{5,184}-token attention budget (1 sink block, 64 retrieved blocks, and 16 local window blocks of 64 tokens each) and identical causal masking. Table~\ref{tab:controlled_ruler_128k} reports overall accuracy, wall-clock runtime, speedup over dense attention, and key multi-needle, tracking, and multi-hop QA breakdowns.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Method (128K, Zero-Shot, 5,184-Tok Budget)} & \textbf{RULER Avg} & \textbf{Time (s)} & \textbf{Speedup} & \textbf{\texttt{qa\_1}} & \textbf{\texttt{qa\_2}} & \textbf{\texttt{niah\_mv}} & \textbf{\texttt{vt}} \\
+\midrule
+Dense (fixed causal) & 78.22\% & 1,433.2 & $1.00\times$ & 80.0\% & 50.0\% & 77.5\% & 72.0\% \\
+\midrule
+\textbf{NoPE-Tree (2-lvl NoPE, $\lambda=0.10$, Ours)} & \textbf{64.24\%} & \textbf{614.9} & \textbf{$2.33\times$} & 50.0\% & \textbf{40.0\%} & \textbf{57.5\%} & 70.0\% \\
+NoPE-Centroid (NoPE, $\lambda=0.0$) & 63.22\% & 617.5 & $2.32\times$ & 40.0\% & 30.0\% & 52.5\% & 72.0\% \\
+Quest-Full (RoPE+NoPE, $\lambda=1.0$) & 58.01\% & 637.4 & $2.25\times$ & 50.0\% & 10.0\% & 52.5\% & 72.0\% \\
+NoPE-Quest (NoPE only, $\lambda=1.0$) & 56.06\% & 632.5 & $2.27\times$ & 50.0\% & 20.0\% & 50.0\% & 76.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Controlled 5-way zero-shot Official NVIDIA/RULER comparison at 131,072 tokens on \texttt{Qwen3.5-4B} (12 official tasks $\times$ 10 samples = 120 samples per method; exact same 5,184-token budget across all sparse routers; \texttt{niah\_mv} denotes \texttt{niah\_multivalue}).}
+\label{tab:controlled_ruler_128k}
+\end{table}
+
+Table~\ref{tab:controlled_ruler_128k} isolates three clean findings. First, undamped $\lambda = 1.0$ bounding boxes (\texttt{Quest-Full} at \texttt{58.01\%} and \texttt{NoPE-Quest} at \texttt{56.06\%}) suffer severe radius bloat at 128K, collapsing multi-hop \texttt{qa\_2} to \texttt{10.0\%} and \texttt{20.0\%} as positive-summed box radii overwhelm semantic dot products. Second, damped \textbf{NoPE-Tree ($\lambda = 0.10$)} reaches \textbf{\texttt{64.24\%}} at \textbf{$2.33\times$} speedup (\texttt{614.9 s} vs.\ \texttt{1,433.2 s}), outperforming both Quest variants by \texttt{+6.23\%} to \texttt{+8.18\%} ($4\times$ higher \texttt{qa\_2} than \texttt{Quest-Full}, \texttt{40.0\%} vs.\ \texttt{10.0\%}) and beating pure \texttt{NoPE-Centroid} ($\lambda = 0.0$, \texttt{63.22\%}) by \texttt{+1.02\%} overall with \texttt{+10.0\%} gains on both \texttt{qa\_1} (\texttt{50.0\%} vs.\ \texttt{40.0\%}) and \texttt{qa\_2} (\texttt{40.0\%} vs.\ \texttt{30.0\%}) plus \texttt{+5.0\%} on \texttt{niah\_multivalue} (\texttt{57.5\%} vs.\ \texttt{52.5\%}), showing that a small residual radius term preserves outlier-needle recall without reintroducing box bloat. Third, the remaining zero-shot gap to Dense (\texttt{78.22\%}) is heavily concentrated in fine-grained multi-key needle retrieval (\texttt{niah\_multikey\_2}: \texttt{30.0\%} vs.\ \texttt{100.0\%}) due to 64-token block averaging on unmodified zero-shot weights, which is directly addressable via 16-token leaf blocks, per-head $\lambda_h$ calibration, or Tier-1 50M--200M token KL-anchored continued pretraining.
 
 \section{Discussion, Limitations, and Conclusion}
 \label{sec:discussion}

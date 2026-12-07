@@ -1,0 +1,92 @@
+{
+  "Dense (fixed causal)": {
+    "avg": 78.22,
+    "time_s": 1433.2,
+    "tasks": {
+      "niah_single_1": 100.0,
+      "niah_single_2": 100.0,
+      "niah_single_3": 100.0,
+      "niah_multikey_1": 100.0,
+      "niah_multikey_2": 100.0,
+      "niah_multikey_3": 10.0,
+      "niah_multivalue": 77.5,
+      "niah_multiquery": 52.5,
+      "vt": 72.0,
+      "fwe": 96.67,
+      "qa_1": 80.0,
+      "qa_2": 50.0
+    }
+  },
+  "Quest-Full (RoPE+NoPE, \u03bb=1.0)": {
+    "avg": 58.01,
+    "time_s": 637.4,
+    "tasks": {
+      "niah_single_1": 100.0,
+      "niah_single_2": 90.0,
+      "niah_single_3": 90.0,
+      "niah_multikey_1": 70.0,
+      "niah_multikey_2": 20.0,
+      "niah_multikey_3": 0.0,
+      "niah_multivalue": 52.5,
+      "niah_multiquery": 45.0,
+      "vt": 72.0,
+      "fwe": 96.67,
+      "qa_1": 50.0,
+      "qa_2": 10.0
+    }
+  },
+  "NoPE-Quest (NoPE only, \u03bb=1.0)": {
+    "avg": 56.06,
+    "time_s": 632.5,
+    "tasks": {
+      "niah_single_1": 100.0,
+      "niah_single_2": 70.0,
+      "niah_single_3": 90.0,
+      "niah_multikey_1": 50.0,
+      "niah_multikey_2": 30.0,
+      "niah_multikey_3": 10.0,
+      "niah_multivalue": 50.0,
+      "niah_multiquery": 30.0,
+      "vt": 76.0,
+      "fwe": 96.67,
+      "qa_1": 50.0,
+      "qa_2": 20.0
+    }
+  },
+  "NoPE-Tree (NoPE 2-lvl, \u03bb=0.1)": {
+    "avg": 64.24,
+    "time_s": 614.9,
+    "tasks": {
+      "niah_single_1": 100.0,
+      "niah_single_2": 100.0,
+      "niah_single_3": 90.0,
+      "niah_multikey_1": 80.0,
+      "niah_multikey_2": 30.0,
+      "niah_multikey_3": 10.0,
+      "niah_multivalue": 57.5,
+      "niah_multiquery": 50.0,
+      "vt": 70.0,
+      "fwe": 93.33,
+      "qa_1": 50.0,
+      "qa_2": 40.0
+    }
+  },
+  "NoPE-Centroid (NoPE, \u03bb=0.0)": {
+    "avg": 63.22,
+    "time_s": 617.5,
+    "tasks": {
+      "niah_single_1": 100.0,
+      "niah_single_2": 100.0,
+      "niah_single_3": 100.0,
+      "niah_multikey_1": 80.0,
+      "niah_multikey_2": 40.0,
+      "niah_multikey_3": 0.0,
+      "niah_multivalue": 52.5,
+      "niah_multiquery": 47.5,
+      "vt": 72.0,
+      "fwe": 96.67,
+      "qa_1": 40.0,
+      "qa_2": 30.0
+    }
+  }
+}
