@@ -277,6 +277,9 @@ tokens. This is a separate workload from the model processing the entire archive
 
 [Mapped archive transfers](TRANSFER.md) reduced paired mean processing time from
 39.12 s to 30.94 s for 131,072 tokens, matching logits at all eight sampled points.
+On one identical 4M-token conversation they cut initial processing from 60m 37s
+to 31m 29s across separate H100 allocations. All 25 generated answers matched
+across paths. The fastest cached mode still missed four out of five questions.
 
 ### Learned leaf ranking
 
