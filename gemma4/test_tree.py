@@ -319,6 +319,11 @@ def test_stream_reuses_only_the_exact_prefix_and_handles_edits_and_cancellation(
     it.close()
     assert list(session.stream(original, 2, stop={first})) == []
     assert list(session.stream(original, 1)) == [first]
+    before = list(session.stream(original, 4))
+    captured = session.decoders.copy()
+    session.clear(keep_graphs=True)
+    assert session.decoders == captured and not session.prefix
+    assert list(session.stream(original, 4)) == before and session.reused == 0
     session.clear()
     assert not session.decoders and not session.ctx.cache and not session.prefix
     assert list(session.stream(original, 1)) == [first] and session.reused == 0
@@ -327,3 +332,36 @@ def test_stream_reuses_only_the_exact_prefix_and_handles_edits_and_cancellation(
             list(session.stream(request, limit))
     with pytest.raises(ValueError):
         session.prepare(49)
+
+
+@torch.inference_mode()
+def test_resident_readout_after_sparse_history_and_during_generation(monkeypatch):
+    from .runner import Context
+    from . import tree
+
+    def selected(q, k, v, pages, start, cfg, scale):
+        pos = torch.arange(k.size(2))
+        masks = []
+        for h in range(k.size(1)):
+            masks.append(torch.stack([(pos <= start+i) & torch.isin(pos//cfg.block, pages[h,i//cfg.tile])
+                                      for i in range(q.size(2))]))
+        return torch.nn.functional.scaled_dot_product_attention(
+            q, k, v, attn_mask=torch.stack(masks).repeat_interleave(2, 0)[None],
+            scale=scale, enable_gqa=True).transpose(1,2)
+
+    monkeypatch.setattr(tree, "fused_attention", selected)
+    m = model()
+    ids = torch.randint(3, 90, (103,))
+    logits = m(ids[None], use_cache=False).logits[0]
+    ctx = Context(m, 120, replace(CFG, fused=True))
+    ctx.step(ids[:52])
+    ctx.step(ids[52:70], route_tile=1)
+    ctx.readout = True
+    with pytest.raises(ValueError):
+        ctx.step(ids[70:71],route_tile=1)
+    # The last global layer receives identical keys from the sliding layer.
+    for a,b in ((70,87),(87,88),(88,89),(89,97)):
+        result = ctx.step(ids[a:b], logits=True)
+        torch.testing.assert_close(result, logits[b-1], atol=1e-5, rtol=1e-5)
+    ctx.readout = False
+    assert torch.isfinite(ctx.step(ids[97:], logits=True, route_tile=1)).all()

@@ -120,27 +120,27 @@ def branch(ctx, tok, length, prefix, suffix, mode, limit):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
     begin = time.perf_counter()
-    if mode == "serial":
-        logits = ctx.finish_prompt(x, x.numel())
-    elif mode == "dense":
-        logits = ctx.step(x, logits=True)
-    elif mode == "full":
-        ctx.readout = True
-        try:
+    previous = ctx.readout
+    try:
+        ctx.readout = mode in ("full", "through")
+        if mode == "serial":
+            logits = ctx.finish_prompt(x, x.numel())
+        elif mode in ("dense", "full", "through"):
             logits = ctx.step(x, logits=True)
-        finally:
-            ctx.readout = False
-    else:
-        logits = ctx.step(x, route_tile=int(mode), logits=True)
-    token = logits.argmax().item()
-    first = time.perf_counter()
-    output = []
-    for j in range(limit):
-        if token in (1, 106, tok.eos_token_id):
-            break
-        output.append(token)
-        if j+1 < limit:
-            token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
+        else:
+            logits = ctx.step(x, route_tile=int(mode), logits=True)
+        token = logits.argmax().item()
+        first = time.perf_counter()
+        ctx.readout = mode == "through"
+        output = []
+        for j in range(limit):
+            if token in (1, 106, tok.eos_token_id):
+                break
+            output.append(token)
+            if j+1 < limit:
+                token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
+    finally:
+        ctx.readout = previous
     end = time.perf_counter()
     answer = tok.decode(output, skip_special_tokens=True).strip()
     return answer, dict(first_s=round(first-begin, 5), total_s=round(end-begin, 5),

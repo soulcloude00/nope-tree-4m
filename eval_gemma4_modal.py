@@ -64,10 +64,11 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
     from gemma4.runner import load
 
     path = Path("/weights") / model
-    if experiment == "answers":
+    if experiment in ("answers", "references"):
         import json
         from gemma4.answers import evaluate
-        return evaluate(path, json.loads(Path("/root/gemma4_calibration.json").read_text())["weights"])
+        weights = json.loads(Path("/root/gemma4_calibration.json").read_text())["weights"]
+        return evaluate(path, weights, references=experiment == "references")
     if experiment == "sampling":
         import json
         from gemma4.correction import validate_sampling
@@ -102,7 +103,7 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
         for value in (73, 227, 661):
             probes.probe_index(tower, length, value)
     else:
-        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, calibrate, sampling, answers, long, fast, fused, staged, individual, tune, tail or index")
+        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, calibrate, sampling, answers, references, long, fast, fused, staged, individual, tune, tail or index")
 
 
 @app.function(image=image, volumes={"/weights": volume}, cpu=8, memory=16384,

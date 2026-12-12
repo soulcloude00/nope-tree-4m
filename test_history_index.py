@@ -138,3 +138,43 @@ def test_nearby_boundaries_and_odd_width():
         index.nearby("middle", width=15)
     with pytest.raises(ValueError):
         index.nearby("middle", count=33)
+
+
+def test_reference_search_resolves_single_word_calls_in_common_prose():
+    from history_index import WordHistory
+    prose = "The total and final quantities rose as packages were mailed on time. " * 300
+    notes = ["MAX_ORDER = 12", "async def mailed(n):\n    return n + 5",
+             "def final():\n    return mailed(MAX_ORDER)"]
+    text = prose+("\n"+prose+"\n").join(["",*notes])
+    index = WordHistory(text)
+    before, size = index.nearby("Evaluate final()"), index.nbytes
+    index.prepare_symbols()
+    assert index.nbytes > size and index.nearby("Evaluate final()") == before
+    results = index.nearby("Evaluate final()", count=3, references=True)
+    assert len(results) == 3
+    assert all(note in text[a:b] for note,(a,b) in zip(notes, results))
+    assert len(index.nearby("Evaluate final()", count=1, references=True)) == 1
+    assert index._declarations("What is the final number?", 44, 3) == []
+
+
+def test_reference_search_prefers_distinct_names_and_respects_budget():
+    from history_index import WordHistory
+    notes = ["Merlin left a number on file."] + ["Heron left a number on file."]*8
+    notes += ["The number Sandpiper provided was 338."]
+    text = ("\n"+"filler "*100+"\n").join(notes)
+    index = WordHistory(text).prepare_symbols()
+    q = "Whose number is on file for Merlin, Heron and Sandpiper?"
+    result = index.nearby(q, count=6, references=True)
+    assert 3 <= len(result) <= 6
+    assert all(b <= c for (a,b),(c,d) in zip(result,result[1:]))
+    assert all(any(name in text[a:b] for a,b in result) for name in ("Merlin","Heron","Sandpiper"))
+
+
+def test_reference_search_handles_cycles_and_long_identifier_chains():
+    from history_index import WordHistory
+    notes = ["def alpha():\n    return bravo()", "def bravo():\n    return charlie()",
+             "def charlie():\n    return alpha()"]
+    text = ("\n"+"filler "*100+"\n").join(notes)
+    index = WordHistory(text).prepare_symbols()
+    assert len(index._declarations("alpha()", 44, 8)) == 3
+    assert len(index._declarations("alpha()", 44, 2)) == 2

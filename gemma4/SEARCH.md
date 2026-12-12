@@ -117,3 +117,55 @@ time was 9.42 ms. Tokenizing a history took 5.68 s and building the
 115 MB index took 2.82 s at the median. Model loading, graph preparation
 and these one-time costs are separate. Reproduce with the `answers`
 command in [the routing report](ROUTING.md).
+
+## Following references
+
+The [paired follow-up](../results/gemma4_reference_check.json) tested a change
+motivated by the missed functions above. The optional symbol index finds Python
+function declarations and assignments in text. It follows a name for up to two
+additional steps and selects at most the last two declarations per name.
+It never executes the text. Search also prioritizes distinct capitalized query
+terms before returning multiple matches for the same name. Both methods use
+up to eight 44-word excerpts, the same recent text and a 40-token output cap.
+
+The first four archive digests match the previous experiment. The baseline
+reproduced every answer hash, prompt length and evidence indicator on these
+20 questions. A second panel used four new 4M backgrounds with new names,
+phrasing, record formats, distractors and arithmetic. Both panels use synthetic
+records in WikiText-103. Each history contributes five questions.
+
+| Panel | Search | Exact | Required records | Complete evidence |
+| --- | --- | ---: | ---: | ---: |
+| Original | Nearby | 15/20 | 39/44 | 11/16 |
+| Original | References | 19/20 | 43/44 | 15/16 |
+| Fresh | Nearby | 10/20 | 27/44 | 7/16 |
+| Fresh | References | 15/20 | 41/44 | 13/16 |
+
+Across both panels, reference search gained ten answers and lost one (34/40
+vs 25/40). The biggest difference was calculation across files, 7/8 vs 0/8.
+Both methods answered all eight absence questions. Four errors lacked a complete
+record. One chain and one calculation failed even with all records present.
+These are small, related trials. They establish neither open-domain accuracy
+nor native four-million-token model recall.
+
+| Median over 40 turns | Prompt tokens | Search and assembly | First token | Finish |
+| --- | ---: | ---: | ---: | ---: |
+| Nearby | 858 | 12.2 ms | 149 ms | 219 ms |
+| References | 861.5 | 11.7 ms | 150 ms | 222 ms |
+
+Timings include search. The trial alternated order, cleared the prefix between
+turns and reused prepared CUDA graphs. Across eight histories the median
+tokenization time was 6.90 s, the word index took 3.46 s and scanning for
+declarations took another 91 ms. Both indexes used about 115 MB by the array
+and object size estimate. These one-time costs, graph capture and model loading
+are separate. All four million tokens were available to search. The largest
+prompt sent to the model contained 932 tokens.
+
+The following billable H100 run includes the [65K paired readout](ROUTING.md#reusing-the-sparse-prefix-and-reading-all-keys-at-answer-time).
+Set the volume and checkpoint variables as described above.
+
+```sh
+python -m pytest -q test_history_index.py gemma4/test_answers.py
+export MODEL_VOLUME
+GEMMA_TIMEOUT=540 GEMMA_CPUS=4 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/references.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment references
+```

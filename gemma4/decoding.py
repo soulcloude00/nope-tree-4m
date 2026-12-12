@@ -109,14 +109,15 @@ class ChatSession:
         self.busy = False
         self.clear()
 
-    def clear(self):
-        """Release the prefix and all captured slots."""
+    def clear(self, *, keep_graphs=False):
+        """Discard the prefix. Optionally reuse captured slots in this session."""
         if self.busy:
             raise RuntimeError("Finish or close the current stream first")
         self.ctx.cache.clear()
         self.ctx.offset = self.reused = 0
         self.prefix, self.first = (), None
-        self.decoders.clear()
+        if not keep_graphs:
+            self.decoders.clear()
 
     def _bucket(self, end):
         return min(self.ctx.capacity, max(8, 1 << (end-1).bit_length()))

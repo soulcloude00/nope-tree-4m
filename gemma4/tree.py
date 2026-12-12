@@ -266,12 +266,20 @@ class PageIndex:
 
 def fused_attention(q, k, v, pages, start, cfg, scale):
     """Use the resident K/V cache without copying the physical pages."""
-    from hssa_core import HSSAConfig, hssa_block_sparse_triton
+    from hssa_core import HSSAConfig, hssa_block_sparse_triton, hssa_block_sparse_triton_staged
 
     count = (pages >= 0).sum(-1).int()
     ids = pages.masked_fill(pages < 0, k.size(2)).sort(-1).values.int()
     options = HSSAConfig(block_size=cfg.block, q_block_size=cfg.tile)
-    out = hssa_block_sparse_triton(q, k, v, ids[None], count[None], scale, options, start)
+    if cfg.tile < 16:
+        # The short-tile kernel packs query heads and masks spare rows.
+        # For resident KV the physical and logical page addresses coincide.
+        group = q.size(1)//k.size(1)
+        options.heads_per_program = min(group, 32//cfg.tile)
+        out = hssa_block_sparse_triton_staged(q, k, v, ids[None], ids[None], count[None],
+                                               k.size(2), scale, options, start)
+    else:
+        out = hssa_block_sparse_triton(q, k, v, ids[None], count[None], scale, options, start)
     return out.transpose(1, 2)
 
 
@@ -359,20 +367,20 @@ class TreeAttention(torch.nn.Module):
         if end <= c.dense or resident:
             k = apply_rotary_pos_emb(layer.k_norm(raw), *position_embeddings, unsqueeze_dim=2)
             k, v = past_key_values.update(k.transpose(1, 2), layer.v_norm(raw).transpose(1, 2), layer.layer_idx)
-        if getattr(past_key_values, "readout", False):
-            if resident:
-                raise ValueError("Full-history readout requires a raw projection archive")
+        readout = getattr(past_key_values, "readout", False)
+        if readout and not resident:
             from .readout import full_read
             out = full_read(self.index, q[0], start, layer, self.rotary)
             return layer.o_proj(out.reshape(1, hidden_states.size(1), -1)), None
         if resident:
             lo, hi = start // c.block, end // c.block
             self.index.close(lo, hi, k[0, :, lo*c.block:hi*c.block])
-        if end <= c.dense:
+        if end <= c.dense or readout:
             out, _ = sdpa_attention_forward(layer, q, k, v, attention_mask, scaling=layer.scaling)
         elif resident:
-            pages = self.index.route(q[0], start)
-            out = fused_attention(q, k, v, pages, start, c, layer.scaling)
+            tile = past_key_values.route_tile or c.tile
+            pages = self.index.route(q[0], start, tile=tile)
+            out = fused_attention(q, k, v, pages, start, replace(c, tile=tile), layer.scaling)
         else:
             out = sparse_attention(self.index, q[0], start, layer, self.rotary, tile=past_key_values.route_tile)
         return layer.o_proj(out.reshape(1, hidden_states.size(1), -1)), None

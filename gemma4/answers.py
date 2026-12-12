@@ -16,7 +16,7 @@ from .runner import Context, load
 from .tree import TreeConfig
 
 
-def questions(tok, length, seed, background):
+def questions(tok, length, seed, background, *, alternate=False):
     """Fresh tasks. Record order and answer values depend only on seed."""
     rng = random.Random(seed)
     labels = rng.sample(["Gannet", "Curlew", "Sandpiper", "Plover", "Skylark", "Wren"], 3)
@@ -54,6 +54,32 @@ def questions(tok, length, seed, background):
         ("code", "Evaluate shipment_size() using the modules in my notes. Respond with the integer only.", str(x*y-z)),
         ("absent", "What serial number did you record for Redshank VX-775? If absent, reply UNKNOWN.", "UNKNOWN"),
     ]
+    if alternate:
+        # New vocabulary, distractors and arithmetic for the follow-up.
+        entry, helper, units = rng.sample(["counted", "reserve", "final", "supply", "estimate", "available"], 3)
+        units = units.upper()
+        labels = rng.sample(["Junco", "Robin", "Kestrel", "Linnet", "Grouse", "Swift"], 3)
+        notes[0] = f"Record {serial[0]} belongs to {labels[0]}."
+        notes[5] = f"The record for {labels[1]} Plus is {serial[3]}."
+        notes[7] = f"The record for {labels[1]} is {serial[1]}."
+        notes[10] = f"Record {serial[2]} belongs to {labels[2]}."
+        notes[2] = f"# supplier.py\n{units} = {x}"
+        notes[8] = f"# parts.py\ndef {helper}(qty):\n    return qty + {z}"
+        notes[13] = f"# invoice.py\ndef {entry}():\n    return {y} * {helper}({units})"
+        notes[3] = f"{guest} was reassigned to ship {route}."
+        notes[4] = f"Boarding card CN-{key} covers all travellers on ship {route}."
+        notes[6] = f"Boarding card CN-{key+1} specifies arrival in {towns[1]}."
+        notes[11] = f"Boarding card CN-{key} specifies arrival in {towns[2]}."
+        notes[15] = f"The Jade ship uses boarding card CN-{key+1}."
+        prompts = [
+            ("bindings", f"Write the record numbers for {labels[1]}, {labels[0]} and {labels[2]} in order. "
+             "Ignore Plus versions. Separate numbers with spaces and write nothing else.",
+             f"{serial[1]} {serial[0]} {serial[2]}"),
+            ("tracking", f"Where does {guest} arrive according to the boarding card? Output only the city.", towns[2]),
+            ("update", f"After the amendment, in what city does the {show} show open? Only the city.", towns[3]),
+            ("code", f"Looking at these Python files, what does {entry}() return? Write only a number.", str(y*(x+z))),
+            ("absent", "Give the record number of Peregrine T-532 or UNKNOWN if never stated.", "UNKNOWN"),
+        ]
     records = [(p/100, note) for p,note in zip(depth, notes)]
     groups = ((0,7,10), (3,4,11), (1,12), (2,8,13), ())
     return render_cases(tok, length, background, records, prompts, groups)
@@ -97,6 +123,32 @@ def matched(model, tok, ids, turns, seed, trial, weights, env, rows):
     return elapsed
 
 
+def resident(model, tok, ids, turns, seed, trial, env, rows):
+    """Reuse one sparse prefill. Read all cached keys for one branch of each turn."""
+    cfg = TreeConfig(fused=True, sliding_kernel=True, offload_after=131072)
+    ctx = Context(model, len(ids)+256, cfg)
+    if ctx.global_length != ctx.capacity:
+        raise ValueError("Resident comparison exceeds the uncompressed context")
+    x = torch.tensor(ids, device=model.device)
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    for pos in range(0, len(ids), env["chunk"]):
+        ctx.step(x[pos:pos+env["chunk"]])
+    torch.cuda.synchronize()
+    elapsed = time.perf_counter()-start
+    prefix = ctx.cache.copy()
+    for mode in ("1", "through"):
+        branch(ctx, tok, len(ids), prefix, turns[0][1][:5], mode, 2)
+    for i, (kind, suffix, expected) in enumerate(turns):
+        methods = [("resident_sparse","1"), ("resident_full","through")]
+        if (trial+i) % 2:
+            methods.reverse()
+        for name, mode in methods:
+            answer, stats = branch(ctx, tok, len(ids), prefix, suffix, mode, env["limit"])
+            record(rows, seed, len(ids), kind, name, expected, answer, new=len(suffix), **stats)
+    return dict(shared_sparse=round(elapsed, 5))
+
+
 def archive(session, tok, ids, turns, bounds, support, seed, trial, env, rows):
     from history_index import WordHistory
 
@@ -105,15 +157,22 @@ def archive(session, tok, ids, turns, bounds, support, seed, trial, env, rows):
     start = time.perf_counter()
     index = WordHistory(tok.decode(ids[lo:pos], skip_special_tokens=False))
     info = dict(index_s=round(time.perf_counter()-start, 5), bytes=index.nbytes)
+    methods = ("recent", "nearby")
+    if env.get("references"):
+        start = time.perf_counter()
+        index.prepare_symbols()
+        info.update(symbols_s=round(time.perf_counter()-start, 5), with_symbols_bytes=index.nbytes)
+        methods = ("nearby", "references")
     stop = {1, 106, tok.eos_token_id}
     for i, (kind, suffix, expected) in enumerate(turns):
         # Annotated evidence is only used after the answer and never passed to search.
-        methods = ("recent", "nearby")
         for method in methods[::(-1 if (trial+i)%2 else 1)]:
+            session.clear(keep_graphs=True)
             torch.cuda.synchronize()
             start = time.perf_counter()
             spans = [] if method == "recent" else index.nearby(
-                tok.decode(suffix, skip_special_tokens=True), count=env["passages"], width=env["width"])
+                tok.decode(suffix, skip_special_tokens=True), count=env["passages"], width=env["width"],
+                references=method == "references")
             prompt = excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, words=True)
             search = time.perf_counter()-start
             tokens = session.stream(prompt, env["limit"], stop)
@@ -127,12 +186,12 @@ def archive(session, tok, ids, turns, bounds, support, seed, trial, env, rows):
             covered = [any(t in index.text[a:b] for a,b in spans) for t in support[kind]]
             record(rows, seed, len(ids), kind, method, expected, answer, prompt=len(prompt), output=len(output),
                    search_s=round(search, 6), first_s=round(first-start, 5), total_s=round(end-start, 5),
-                   covered=covered, answer_digest=hashlib.sha256(answer.encode()).hexdigest())
+                   covered=covered, prompt_digest=history_digest(prompt), answer_digest=hashlib.sha256(answer.encode()).hexdigest())
     return info
 
 
 @torch.inference_mode()
-def evaluate(path, weights):
+def evaluate(path, weights, *, references=False):
     from datasets import load_dataset
 
     model, tok = load(path)
@@ -142,7 +201,11 @@ def evaluate(path, weights):
                passages=8, width=44, chunk=2048, matched_length=65536, archive_length=4000000)
     source = iter(corpus.skip(env["skip_rows"]))
     rows, archives = [], []
-    for trial, seed in enumerate((509,613,877,1129)):
+    seeds = (509, 613, 877, 1129)
+    if references:
+        env["references"] = True
+        seeds += (1303, 1409, 1511, 1621)
+    for trial, seed in enumerate(seeds):
         background = []
         start = time.perf_counter()
         while len(background) < env["archive_length"]:
@@ -150,14 +213,19 @@ def evaluate(path, weights):
             if len(text.strip()) > 80:
                 background.extend(tok.encode(text+"\n\n", add_special_tokens=False))
         history = dict(seed=seed, dataset_and_tokenize_s=round(time.perf_counter()-start, 5))
-        ids, turns, _, _ = questions(tok, env["matched_length"], seed, background)
-        case = questions(tok, env["archive_length"], seed, background)
+        alternate = trial >= 4
+        ids, turns, _, _ = questions(tok, env["matched_length"], seed, background, alternate=alternate)
+        case = questions(tok, env["archive_length"], seed, background, alternate=alternate)
         if turns != case[1]:
             raise ValueError("Mismatched questions")
         del background
         archives.append(case)
         history.update(matched_digest=history_digest(ids), archive_digest=history_digest(case[0]))
-        history["prefill_s"] = matched(model, tok, ids, turns, seed, trial, weights, env, rows)
+        if references:
+            history["alternate"] = alternate
+            history["prefill_s"] = resident(model, tok, ids, turns, seed, trial, env, rows)
+        else:
+            history["prefill_s"] = matched(model, tok, ids, turns, seed, trial, weights, env, rows)
         print("MATCHED", json.dumps(history), flush=True)
         env["history"].append(history)
 

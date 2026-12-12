@@ -33,6 +33,7 @@ class Context:
         self.model, self.capacity, self.cfg = model, capacity, cfg
         self.cache = {}
         self.offset = 0
+        self.readout = False
         self.window = model.config.sliding_window
         self.positions = torch.arange(capacity, device=model.device)
         self.global_length = capacity
@@ -91,9 +92,9 @@ class Context:
             self.step(ids[:n])
             return self.step(ids[n:], logits=logits)
         if route_tile is not None and (not self.cfg or start < self.cfg.dense or
-                self.global_length == self.capacity or route_tile not in (1, 2, 4, 8, 16, 32)
+                self.readout or route_tile not in (1, 2, 4, 8, 16, 32)
                 or ids.numel() > 64 * route_tile):
-            raise ValueError("Expected a bounded turn on an initialized raw projection archive")
+            raise ValueError("Expected a bounded sparse turn on an initialized index")
         self.route_tile = route_tile
         self.start = start
         pos = self.positions[start:end]
@@ -102,7 +103,7 @@ class Context:
             local = self.positions[max(0, start + 1 - self.window):end]
             delta = pos[:, None] - local
             masks["sliding_attention"] = ((delta >= 0) & (delta < self.window))[None, None]
-        if start and (self.cfg is None or end <= self.cfg.dense):
+        if start and (self.cfg is None or end <= self.cfg.dense or (self.readout and self.global_length == self.capacity)):
             masks["full_attention"] = (pos[:, None] >= self.positions[:end])[None, None]
         args = dict(input_ids=ids[None], position_ids=pos[None], attention_mask=masks,
                     use_cache=True, past_key_values=self)

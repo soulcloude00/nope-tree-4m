@@ -180,3 +180,36 @@ python -m pytest -q gemma4/test_answers.py
 export MODEL_VOLUME
 GEMMA_TIMEOUT=780 GEMMA_CPUS=4 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/answers.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment answers
 ```
+
+## Reusing the sparse prefix and reading all keys at answer time
+
+In the [paired follow-up](../results/gemma4_reference_check.json), each 65,536-token
+history ran **once** through the same sparse model with 2,048-token chunks. We kept
+the uncompressed BF16 keys and values on the H100. Both branches inherited the same
+prefix. One selected remote pages independently for each question token and used
+sparse decode. The other read every cached key in the ten global layers for every
+question and generated token. The 50 local layers kept their sliding windows.
+Both used greedy decoding with a 40-token cap. The trial alternated branch order.
+
+| Readout | Original 20 | Fresh 20 | All exact | Median first | Median finish | Peak GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse | 9 | 11 | 20/40 | 68 ms | 201 ms | 65.50 |
+| Full through answer | 17 | 14 | 31/40 | 174 ms | 385 ms | 69.50 |
+
+The full read gained twelve answers and lost one. It recovered 7/8 ordered
+bindings versus 2/8, 4/8 chains versus 3/8, 8/8 updates versus 6/8, 4/8 calculations
+versus 1/8 and the same 8/8 absent records. **All four fresh calculations still
+failed.** Across four new histories, the net gain was three answers.
+
+The first prefill took 17.40 seconds. The next seven had a median of 12.02 seconds.
+Answer times start with the tokenized question already on the device and exclude
+building the prefix. Peak PyTorch allocation includes the model and prefix.
+The first four prefix digests match the previous test. That test measured 19/20
+for fully dense execution and used a different storage path for the sparse
+comparisons. Here even the full read inherits approximate prefix representations.
+No dense reference was collected for the fresh panel.
+
+This path needs resident KV and no position compression. It gives no estimate
+of the time to read all four million keys from a host archive. The same job ran
+a separate [text search experiment](SEARCH.md#following-references) and the
+command there reproduces both comparisons.

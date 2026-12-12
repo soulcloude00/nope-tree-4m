@@ -22,12 +22,12 @@ class Text:
         return "".join(m["content"]+"|" for m in messages)
 
 
-@pytest.mark.parametrize("seed", [509, 613, 877, 1129])
+@pytest.mark.parametrize("seed", [509, 613, 877, 1129, 1303, 1409, 1511, 1621])
 def test_new_questions_keep_answers_and_exclude_evidence_from_recent(seed):
     tok = Text()
     old = None
     for n in (16384,65536):
-        ids, cases, (lo,hi), support = questions(tok, n, seed, [32]*n)
+        ids, cases, (lo,hi), support = questions(tok, n, seed, [32]*n, alternate=seed>=1303)
         assert len(ids) == n
         assert len(cases) == 5 and len(set(t[2] for t in cases)) == 5
         if old:
@@ -88,3 +88,52 @@ def test_matched_questions_outputs_and_evidence_are_paired():
                 answers[r["method"]] += r["exact"]
     assert len(report["rows"]) == 120
     assert answers == dict(dense=19,original=10,weighted=6,learned_weighted=10,recent=4,nearby=15)
+
+
+def test_followup_pairs_resident_and_archive_readouts_on_both_panels():
+    import json
+    from collections import Counter
+    from hashlib import sha256
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "results"
+    before = json.loads((root / "gemma4_answer_validation.json").read_text())
+    report = json.loads((root / "gemma4_reference_check.json").read_text())
+    env, rows = report["env"], report["rows"]
+    history = env["history"]
+    assert len(rows) == 160 and len(history) == 8 and env["references"]
+    assert len({h[k] for h in history for k in ("matched_digest", "archive_digest")}) == 16
+    for h, original in zip(history, before["env"]["history"]):
+        for k in ("seed", "matched_digest", "archive_digest"):
+            assert h[k] == original[k]
+    control = {(r["seed"], r["task"]):r for r in before["rows"] if r["method"] == "nearby"}
+    scores, evidence = Counter(), Counter()
+    for i, h in enumerate(history):
+        fresh = i >= 4
+        assert h["alternate"] == fresh and h["prefill_s"]["shared_sparse"] > 0
+        assert h["with_symbols_bytes"] >= h["bytes"] and h["symbols_s"] > 0
+        cases = questions(Text(), 16384, h["seed"], [32]*16384, alternate=fresh)[1]
+        for task, _, expected in cases:
+            group = [r for r in rows if (r["seed"],r["task"]) == (h["seed"],task)]
+            assert len(group) == 4 and {r["method"] for r in group} == {
+                "resident_sparse", "resident_full", "nearby", "references"}
+            for r in group:
+                method = r["method"]
+                assert r["expected"] == expected
+                assert r["exact"] == (r["answer_digest"] == sha256(expected.encode()).hexdigest())
+                assert 0 < r["first_s"] <= r["total_s"] and 0 <= r["output"] <= env["limit"]
+                scores[fresh, method] += r["exact"]
+                if method.startswith("resident_"):
+                    assert r["length"] == 65536 and r["peak_gib"] > 0
+                    continue
+                assert r["length"] == 4000000 and 0 < r["prompt"] <= 4096 - env["limit"]
+                assert len(r["covered"]) == {"absent":0, "update":2}.get(task,3)
+                evidence[fresh, method] += sum(r["covered"])
+                if not fresh and method == "nearby":
+                    original = control[h["seed"], task]
+                    assert all(r[k] == original[k] for k in ("prompt", "answer_digest", "covered"))
+    for method, counts in (("resident_sparse",(9,11)), ("resident_full",(17,14)),
+                           ("nearby",(15,10)), ("references",(19,15))):
+        assert (scores[False, method], scores[True, method]) == counts
+    assert evidence == {(False,"nearby"):39, (True,"nearby"):27,
+                        (False,"references"):43, (True,"references"):41}

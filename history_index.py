@@ -118,8 +118,11 @@ class WordHistory:
     def nbytes(self):
         """Resident arrays, text and dictionary. Excludes allocator overhead."""
         import sys
+        symbols = getattr(self, "symbols", None)
+        extra = 0 if symbols is None else (sys.getsizeof(symbols) +
+                sum(sys.getsizeof(k)+sys.getsizeof(v)+sum(map(sys.getsizeof, v)) for k,v in symbols.items()))
         return (self.index.nbytes + self.starts.nbytes + sys.getsizeof(self.text) + sys.getsizeof(self.words)
-                + sum(sys.getsizeof(k)+sys.getsizeof(v) for k,v in self.words.items()))
+                + sum(sys.getsizeof(k)+sys.getsizeof(v) for k,v in self.words.items()) + extra)
 
     def find(self, question, *, width=56, count=8, hops=2):
         tokens = [self.words.get(m.group().casefold(), 2**20-1) for m in self.pattern.finditer(question)]
@@ -161,7 +164,7 @@ class WordHistory:
                 continue
             a = int(self.index.offsets[word-1]) if word else 0
             b = int(self.index.offsets[word])
-            if linked < b-a <= max_freq:
+            if linked < b-a <= (2048 if not linked and word in names else max_freq):
                 starts.append(self.index.single[a:b])
                 boost = 4.0 if word in names and word not in query else 1.0
                 values.append(np.full(b-a, boost*np.log1p(max_freq/(b-a))))
@@ -198,7 +201,52 @@ class WordHistory:
         compounds = self._compounds(ids, self.starts[a:b], self.text)
         return ids, names, compounds
 
-    def nearby(self, question, *, width=44, count=8):
+    def prepare_symbols(self):
+        """Optionally index Python declarations once. Never execute archived code."""
+        import re
+        declaration = re.compile(
+            r"(?m)^[ \t]*(?:(?:async[ \t]+)?def[ \t]+([^\W\d]\w*)[ \t]*\(|([^\W\d]\w*)[ \t]*=(?!=))")
+        self.symbols = {}
+        for match in declaration.finditer(self.text):
+            name = match.group(1) or match.group(2)
+            at = match.start(match.lastindex)
+            self.symbols.setdefault(name, []).append(at)
+        return self
+
+    def _declarations(self, question, width, count):
+        """Resolve named code references and up to two levels of dependencies."""
+        import re
+        table = getattr(self, "symbols", {})
+        if not table:
+            return []
+        identifier = re.compile(r"\b[^\W\d]\w*\b")
+        texts, selected, seen = [question], [], set()
+        for depth in range(3):
+            pending = []
+            for text in texts:
+                for m in identifier.finditer(text):
+                    name = m.group()
+                    if name in seen or name not in table:
+                        continue
+                    if depth == 0 and "_" not in name and not name.isupper() and not text[m.end():].lstrip().startswith("("):
+                        continue
+                    seen.add(name)
+                    # Bound ambiguous references and prefer recent declarations.
+                    for at in reversed(table[name][-2:]):
+                        pos = int(self.starts.searchsorted(np.uint32(at)))
+                        if any(abs(pos-p) < width for p in selected):
+                            continue
+                        selected.append(pos)
+                        if len(selected) == count:
+                            return selected
+                        hi = self.text.find("\n", at, at+512)
+                        while hi >= 0 and self.text[hi+1:hi+2] in (" ", "\t"):
+                            hi = self.text.find("\n", hi+1, at+512)
+                        pending.append(self.text[at:hi if hi >= 0 else at+512])
+            texts = pending
+        return selected
+
+    def nearby(self, question, *, width=44, count=8, references=False):
         """Expand compact phrase matches through at most two local links."""
         matches = list(self.pattern.finditer(question))
         terms = [m.group().casefold() for m in matches]
@@ -218,12 +266,16 @@ class WordHistory:
         for variant in variants:
             tokens = np.asarray([self.words.get(t, 2**20-1) for t in variant], dtype=np.uint32)
             frontier.append((tokens, set(), self._compounds(tokens, starts, question), 1.))
-        selected = []
+        selected = self._declarations(question, width, count) if references else []
+        names_in_question = {self.words[t] for m,t in zip(matches,terms)
+                             if references and m.group().istitle() and t in self.words and self.words[t] in query}
         base = {}
         for depth in range(3):
+            if len(selected) == count:
+                break
             votes = {}
             for context, names, compounds, strength in frontier:
-                for p, score in self._candidates(context, int(depth>0), names, compounds, query):
+                for p, score in self._candidates(context, int(depth>0), names if depth else names_in_question, compounds, query):
                     if any(abs(p-anchor) < width for anchor in selected):
                         continue
                     votes[p] = max(votes.get(p, 0.), score*strength)
@@ -241,7 +293,21 @@ class WordHistory:
                 budget = (budget+1)//2
             frontier = []
             start_count = len(selected)
-            for p in sorted(votes, key=votes.get, reverse=True):
+            ranked = sorted(votes, key=votes.get, reverse=True)
+            if depth == 0 and len(names_in_question) > 1:
+                # Cover each distinct name before repeatedly matching one of them.
+                priority = []
+                for p in ranked:
+                    if any(abs(p-other) < width for other in priority):
+                        continue
+                    nearby = self.index.ids[max(0,p-6):p+7].tolist()
+                    if names_in_question.intersection(nearby):
+                        priority.append(p)
+                        names_in_question.difference_update(nearby)
+                        if not names_in_question or len(priority) == budget:
+                            break
+                ranked = priority + ranked
+            for p in ranked:
                 if any(abs(p-other) < width for other in selected):
                     continue
                 selected.append(p)
