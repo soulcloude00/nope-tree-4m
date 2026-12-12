@@ -63,6 +63,9 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
     from gemma4.runner import load
 
     path = Path("/weights") / model
+    if experiment == "calibrate":
+        from gemma4.calibrate import run as calibrate
+        return calibrate(path)
     if experiment == "transfer":
         return probes.compare_transfer(path, length, seed, chunk)
     if experiment in ("cached", "mapped"):
@@ -90,7 +93,7 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
         for value in (73, 227, 661):
             probes.probe_index(tower, length, value)
     else:
-        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, long, fast, fused, staged, individual, tune, tail or index")
+        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, calibrate, long, fast, fused, staged, individual, tune, tail or index")
 
 
 @app.function(image=image, volumes={"/weights": volume}, cpu=8, memory=16384,

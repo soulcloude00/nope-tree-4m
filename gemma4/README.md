@@ -277,3 +277,9 @@ tokens. This is a separate workload from the model processing the entire archive
 
 [Mapped archive transfers](TRANSFER.md) reduced paired mean processing time from
 39.12 s to 30.94 s for 131,072 tokens, matching logits at all eight sampled points.
+
+### Learned leaf ranking
+
+[The frozen-model training experiment](ROUTING.md) tests whether fitting 240
+router coefficients improves both attention coverage and next-token prediction.
+The 64-page router selected more teacher mass but lost prediction quality.

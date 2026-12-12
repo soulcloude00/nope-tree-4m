@@ -56,6 +56,7 @@ class PageIndex:
         self.archive = None if resident else torch.empty((heads, pages, cfg.block, dim), device=device,
                                                         dtype=raw.dtype, pin_memory=cfg.mapped)
         self.previous = None
+        self.calibration = None
         self.levels = []
         while True:
             self.levels.append(raw.new_empty((heads, pages, 2 + int(cfg.votes), dims.numel())))
@@ -144,6 +145,21 @@ class PageIndex:
                 scores = (q.flatten(1, 2) @ bounds[:, 0].transpose(-1, -2)).unflatten(1, (tiles, groups))
             else:
                 scores = q @ bounds.transpose(-1, -2)
+            if self.calibration is not None and depth == 0:
+                from .routing import page_features, calibrated_scores
+
+                if not c.votes:
+                    raise ValueError("Learned leaf scores require the signed mean summary")
+                if parents is None:
+                    vote = sign.flatten(1, 2) @ boxes[:, 0, :, 2, :].transpose(-1, -2)
+                    vote = vote.unflatten(1, (tiles, groups))
+                else:
+                    vote = sign @ boxes[..., 2, :].transpose(-1, -2)
+                feats = page_features(scores, vote, ids, valid, first // c.block)
+                rank = calibrated_scores(feats, self.calibration).masked_fill(~valid, -torch.inf)
+                chosen = rank.topk(min(c.retrieve, ids.size(-1)), dim=-1).indices
+                parents = ids.gather(-1, chosen).masked_fill(~valid.gather(-1, chosen), -1)
+                continue
             scores.masked_fill_(~valid.unsqueeze(2), -torch.inf)
             if c.balance:
                 # A high-magnitude query head should not monopolize a shared GQA budget.
@@ -296,6 +312,7 @@ class TreeAttention(torch.nn.Module):
         self.max_len = max_len
         self.cfg = cfg
         self.index = None
+        self.calibration = None
 
     def forward(self, hidden_states, position_embeddings, attention_mask, past_key_values=None, **kwargs):
         from transformers.integrations.sdpa_attention import sdpa_attention_forward
@@ -313,6 +330,7 @@ class TreeAttention(torch.nn.Module):
         x = raw[0].transpose(0, 1)
         if self.index is None:
             self.index = PageIndex(c, self.max_len, x, self.dims, resident=resident)
+        self.index.calibration = self.calibration
         if not resident:
             self.index.append(start, x, layer.k_norm)
 
