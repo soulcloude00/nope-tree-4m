@@ -1,0 +1,11 @@
+{
+  "seed": 82,
+  "tokens": 4000000,
+  "expected": "251750 906769 613694",
+  "answer": "251750 906769 613694",
+  "individual": 32,
+  "prefill_s": 4276.619,
+  "peak_gib": 65.606,
+  "exact": true,
+  "found": 3
+}

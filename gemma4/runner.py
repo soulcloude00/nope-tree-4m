@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 from .tree import TreeAttention, invariant_dims
+from .window import Sliding
 
 
 def load(path):
@@ -42,9 +43,11 @@ class Context:
             raise ValueError("Cross-layer KV sharing is unsupported")
         for block in model.model.layers:
             attn = block.self_attn
-            if isinstance(attn, TreeAttention):
+            if isinstance(attn, (TreeAttention, Sliding)):
                 attn = attn.layer
-            if not attn.is_sliding and cfg:
+            if attn.is_sliding and cfg and cfg.sliding_kernel:
+                attn = Sliding(attn)
+            elif not attn.is_sliding and cfg:
                 if attn.v_proj is not None or not attn.is_causal:
                     raise ValueError("Requires causal global layers with tied K/V projections")
                 dims = invariant_dims(rotary.full_attention_inv_freq)
@@ -89,10 +92,11 @@ class Context:
             return self.step(ids[n:], logits=logits)
         self.start = start
         pos = self.positions[start:end]
-        local = self.positions[max(0, start + 1 - self.window):end]
-        delta = pos[:, None] - local
-        masks = {"sliding_attention": ((delta >= 0) & (delta < self.window))[None, None],
-                 "full_attention": None}
+        masks = {"sliding_attention": None, "full_attention": None}
+        if not self.cfg or not self.cfg.sliding_kernel:
+            local = self.positions[max(0, start + 1 - self.window):end]
+            delta = pos[:, None] - local
+            masks["sliding_attention"] = ((delta >= 0) & (delta < self.window))[None, None]
         if start and (self.cfg is None or end <= self.cfg.dense):
             masks["full_attention"] = (pos[:, None] >= self.positions[:end])[None, None]
         args = dict(input_ids=ids[None], position_ids=pos[None], attention_mask=masks,

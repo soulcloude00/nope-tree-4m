@@ -1,0 +1,101 @@
+[
+  {
+    "prompt": "update",
+    "expected": "Oslo",
+    "tokens": 32768,
+    "base": {
+      "prefill_s": 16.1825,
+      "decode_ms": 74.1191,
+      "peak_gib": 59.4,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "batch": {
+      "prefill_s": 10.64409,
+      "decode_ms": 72.2728,
+      "peak_gib": 61.27,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "local": {
+      "prefill_s": 9.9987,
+      "decode_ms": 74.4405,
+      "peak_gib": 61.257,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "large": {
+      "prefill_s": 9.79991,
+      "decode_ms": 73.9134,
+      "peak_gib": 63.541,
+      "answer": "Oslo",
+      "correct": true
+    }
+  },
+  {
+    "prompt": "chain",
+    "expected": "Kyoto",
+    "tokens": 32768,
+    "batch": {
+      "prefill_s": 10.62863,
+      "decode_ms": 73.9711,
+      "peak_gib": 61.263,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "local": {
+      "prefill_s": 9.98563,
+      "decode_ms": 73.0095,
+      "peak_gib": 61.249,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "large": {
+      "prefill_s": 9.78311,
+      "decode_ms": 72.3331,
+      "peak_gib": 63.566,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "base": {
+      "prefill_s": 15.5785,
+      "decode_ms": 76.6483,
+      "peak_gib": 59.4,
+      "answer": "Kyoto",
+      "correct": true
+    }
+  },
+  {
+    "prompt": "lookup",
+    "expected": "Falcon",
+    "tokens": 32768,
+    "local": {
+      "prefill_s": 10.50871,
+      "decode_ms": 95.5827,
+      "peak_gib": 61.234,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "large": {
+      "prefill_s": 10.02009,
+      "decode_ms": 77.0004,
+      "peak_gib": 63.57,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "base": {
+      "prefill_s": 16.47912,
+      "decode_ms": 83.5792,
+      "peak_gib": 59.392,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "batch": {
+      "prefill_s": 10.90273,
+      "decode_ms": 77.3143,
+      "peak_gib": 61.252,
+      "answer": "Falcon",
+      "correct": true
+    }
+  }
+]

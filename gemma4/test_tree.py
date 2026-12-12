@@ -153,3 +153,65 @@ def test_staged_reuse_excludes_partial_and_stale_pages():
         expected = idx.gather(pages)
         keep = (pages[..., None] * 4 + torch.arange(4)).flatten(2) < end
         torch.testing.assert_close(actual[keep], expected[keep], atol=0, rtol=0)
+
+
+@pytest.mark.parametrize("queries,keys,window", [(1, 1024, 1024), (70, 126, 37), (2048, 3071, 1024),
+                                                (200, 200, 1024), (127, 255, 1), (32, 158, 64)])
+def test_local_page_union(queries, keys, window):
+    from .window import window_pages
+
+    ids, counts = window_pages(torch.device("cpu"), 2, queries, keys, window)
+    for i in range(counts.size(-1)):
+        lo = max(0, keys - queries + i*32 + 1 - window)
+        hi = min(keys, keys - queries + (i+1)*32)
+        ref = list(range(lo//64, (hi-1)//64+1))
+        for h in (0, 1):
+            assert counts[0, h, i].item() == len(ref)
+            assert ids[0, h, i, :len(ref)].tolist() == ref
+
+
+@pytest.mark.parametrize("max_pos", [32, 1024])
+@torch.inference_mode()
+def test_streamed_readout_matches_all_causal_keys(max_pos):
+    from .readout import full_read
+
+    m = model()
+    attention = m.model.layers[1].self_attn
+    attention.config.max_position_embeddings = max_pos
+    rotary = m.model.rotary_emb
+    raw = torch.randn(2, 189, 32)
+    q = torch.randn(4, 23, 32)
+    start = raw.size(1) - q.size(1)
+    idx = PageIndex(CFG, 205, raw, invariant_dims(rotary.full_attention_inv_freq))
+    idx.append(0, raw, attention.k_norm)
+    pos = torch.arange(raw.size(1))
+    excess = (start-pos-max_pos//2).clamp_min(0).float()
+    shifted = pos + (excess.square()/(max_pos//2+excess)).long()
+    cs = rotary(raw, shifted[None], "full_attention")
+    k = apply_rotary_pos_emb(attention.k_norm(raw)[None], *cs)[0]
+    v = attention.v_norm(raw)
+    ref = torch.nn.functional.scaled_dot_product_attention(
+        q, k.repeat_interleave(2, 0), v.repeat_interleave(2, 0),
+        attn_mask=pos[None, :] <= pos[start:, None], scale=attention.scaling)
+    for batch in (12, 73, 500):
+        got = full_read(idx, q, start, attention, rotary, batch=batch)
+        torch.testing.assert_close(got[0].transpose(0, 1), ref, rtol=1e-5, atol=1e-5)
+
+
+@torch.inference_mode()
+def test_suffix_can_read_entire_archive_then_resume_sparse():
+    from .runner import Context
+
+    m = model()
+    ids = torch.randint(3, 90, (71,))
+    ref = m(ids[None], use_cache=False).logits[0, -1]
+    # A single final global layer makes its archived inputs identical to
+    # dense keys even if earlier output positions used a restricted support.
+    ctx = Context(m, 80, replace(CFG, offload_after=0))
+    for lo in range(0, 64, 8):
+        ctx.step(ids[lo:lo+8])
+    ctx.readout = True
+    actual = ctx.step(ids[64:], logits=True)
+    torch.testing.assert_close(actual, ref, atol=1e-5, rtol=1e-5)
+    ctx.readout = False
+    assert torch.isfinite(ctx.step(ids[:1], logits=True)).all()

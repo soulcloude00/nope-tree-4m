@@ -20,6 +20,7 @@ class TreeConfig:
     votes: bool = True
     offload_after: int = 65536
     fused: bool = False
+    sliding_kernel: bool = False
 
     def __post_init__(self):
         if min(self.block, self.tile, self.local, self.retrieve, self.roots, self.beam) < 1 or self.branch < 2:
@@ -132,7 +133,12 @@ class PageIndex:
             valid = (ids >= 0) & (ids < count[None, :, None]) & ((ids + 1) * stride > c.sinks)
             low, high = boxes[..., 0, :], boxes[..., 1, :]
             bounds = torch.cat(((low + high) * 0.5, (high - low) * 0.5), -1)
-            scores = q @ bounds.transpose(-1, -2)
+            # At the root every query uses the same boxes. Flatten the tiles
+            # into rows so batched matmul cannot expand the root once per tile.
+            if parents is None:
+                scores = (q.flatten(1, 2) @ bounds[:, 0].transpose(-1, -2)).unflatten(1, (tiles, groups))
+            else:
+                scores = q @ bounds.transpose(-1, -2)
             scores.masked_fill_(~valid.unsqueeze(2), -torch.inf)
             if c.balance:
                 # A high-magnitude query head should not monopolize a shared GQA budget.
@@ -143,7 +149,11 @@ class PageIndex:
             if c.votes and k >= 4:
                 # Repeated directions may never affect a node's min or max.
                 # Reserve a quarter of the same beam for signed mean similarity.
-                vote = (sign @ boxes[..., 2, :].transpose(-1, -2)).amax(2)
+                if parents is None:
+                    vote = sign.flatten(1, 2) @ boxes[:, 0, :, 2, :].transpose(-1, -2)
+                    vote = vote.unflatten(1, (tiles, groups)).amax(2)
+                else:
+                    vote = (sign @ boxes[..., 2, :].transpose(-1, -2)).amax(2)
                 keep = vote.masked_fill(~valid, -torch.inf).topk(k // 4, dim=-1).indices
                 scores.scatter_(-1, keep, torch.inf)
                 scores.masked_fill_(~valid, -torch.inf)
@@ -177,7 +187,12 @@ class PageIndex:
             incoming = archive.index_select(0, unique[miss]).to(pages.device)
             bank.index_copy_(0, miss.to(pages.device), incoming)
         closed = (unique % stride) < (end // self.cfg.block)
-        if closed.all():
+        if unique.numel() > 4096:
+            # Bound reuse memory to 256 MiB per global layer on the 31B model.
+            # The complete current bank still participates in this attention.
+            keep = closed.nonzero().flatten()[-4096:]
+            self.previous = (unique[keep], bank.index_select(0, keep.to(pages.device))) if keep.numel() else None
+        elif closed.all():
             self.previous = unique, bank
         elif closed.any():
             self.previous = unique[closed], bank.index_select(0, closed.nonzero().flatten().to(pages.device))
@@ -292,6 +307,12 @@ class TreeAttention(torch.nn.Module):
         if end <= c.dense or resident:
             k = apply_rotary_pos_emb(layer.k_norm(raw), *position_embeddings, unsqueeze_dim=2)
             k, v = past_key_values.update(k.transpose(1, 2), layer.v_norm(raw).transpose(1, 2), layer.layer_idx)
+        if getattr(past_key_values, "readout", False):
+            if resident:
+                raise ValueError("Full-history readout requires a raw projection archive")
+            from .readout import full_read
+            out = full_read(self.index, q[0], start, layer, self.rotary)
+            return layer.o_proj(out.reshape(1, hidden_states.size(1), -1)), None
         if resident:
             lo, hi = start // c.block, end // c.block
             self.index.close(lo, hi, k[0, :, lo*c.block:hi*c.block])

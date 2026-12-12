@@ -355,6 +355,7 @@ if HAS_TRITON:
         BLOCK_N: tl.constexpr,
         HEAD_DIM: tl.constexpr,
         PACK: tl.constexpr,
+        WINDOW: tl.constexpr,
     ):
         pid_m = tl.program_id(0).to(tl.int64)
         pid_h = tl.program_id(1).to(tl.int64) * PACK
@@ -397,6 +398,8 @@ if HAS_TRITON:
 
             qk = tl.dot(q, k) * qk_scale
             causal_mask = (offs_n[None, :] <= q_abs_pos[:, None]) & mask_n[None, :]
+            if WINDOW > 0:
+                causal_mask &= offs_n[None, :] > q_abs_pos[:, None] - WINDOW
             qk = tl.where(causal_mask, qk, float("-inf"))
 
             m_ij = tl.maximum(m_i, tl.max(qk, axis=1))
@@ -404,6 +407,9 @@ if HAS_TRITON:
             p = tl.where(causal_mask, p, 0.0)
 
             alpha = tl.math.exp2(m_i - m_ij)
+            if WINDOW > 0:
+                # A later row in a sliding tile may skip the entire first page.
+                alpha = tl.where(m_ij == float("-inf"), 1.0, alpha)
             l_i = l_i * alpha + tl.sum(p, axis=1)
             acc = acc * alpha[:, None]
 
@@ -426,6 +432,7 @@ def hssa_block_sparse_triton(
     sm_scale: float,
     cfg: HSSAConfig,
     q_start_pos: int = 0,
+    window: int = 0,
 ) -> torch.Tensor:
     """Launch fused Triton block-sparse FlashAttention."""
     assert HAS_TRITON, "Triton is required for hssa_block_sparse_triton"
@@ -465,6 +472,7 @@ def hssa_block_sparse_triton(
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
         PACK=pack,
+        WINDOW=window,
         num_warps=8 if D == 512 or pack == 4 else 4,
         num_stages=1 if D == 512 else 2,
     )
