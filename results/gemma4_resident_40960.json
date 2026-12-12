@@ -1,0 +1,134 @@
+[
+  {
+    "trial": 0,
+    "prompt": "update",
+    "expected": "Oslo",
+    "tokens": 40960,
+    "first_kl": 1.6266557167909923e-07,
+    "first_match": true,
+    "dense": {
+      "prefill_s": 19.19296,
+      "decode_ms": 86.9227,
+      "peak_gib": 63.887,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "fused": {
+      "prefill_s": 12.41549,
+      "decode_ms": 60.5549,
+      "peak_gib": 61.732,
+      "answer": "Oslo",
+      "correct": true
+    }
+  },
+  {
+    "trial": 1,
+    "prompt": "chain",
+    "expected": "Kyoto",
+    "tokens": 40960,
+    "first_kl": 2.818329960518895e-07,
+    "first_match": true,
+    "fused": {
+      "prefill_s": 12.33368,
+      "decode_ms": 59.6072,
+      "peak_gib": 61.732,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "dense": {
+      "prefill_s": 17.93947,
+      "decode_ms": 81.9029,
+      "peak_gib": 63.889,
+      "answer": "Kyoto",
+      "correct": true
+    }
+  },
+  {
+    "trial": 2,
+    "prompt": "lookup",
+    "expected": "Falcon",
+    "tokens": 40960,
+    "first_kl": 8.780127245699987e-06,
+    "first_match": true,
+    "dense": {
+      "prefill_s": 17.95092,
+      "decode_ms": 81.9247,
+      "peak_gib": 63.888,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "fused": {
+      "prefill_s": 12.33115,
+      "decode_ms": 59.9946,
+      "peak_gib": 61.733,
+      "answer": "Falcon",
+      "correct": true
+    }
+  },
+  {
+    "trial": 3,
+    "prompt": "update",
+    "expected": "Oslo",
+    "tokens": 40960,
+    "first_kl": 1.6266557167909923e-07,
+    "first_match": true,
+    "fused": {
+      "prefill_s": 12.33282,
+      "decode_ms": 65.1653,
+      "peak_gib": 61.732,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "dense": {
+      "prefill_s": 17.92559,
+      "decode_ms": 81.9361,
+      "peak_gib": 63.889,
+      "answer": "Oslo",
+      "correct": true
+    }
+  },
+  {
+    "trial": 4,
+    "prompt": "chain",
+    "expected": "Kyoto",
+    "tokens": 40960,
+    "first_kl": 2.818329960518895e-07,
+    "first_match": true,
+    "dense": {
+      "prefill_s": 17.95356,
+      "decode_ms": 82.277,
+      "peak_gib": 63.888,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "fused": {
+      "prefill_s": 12.33113,
+      "decode_ms": 60.896,
+      "peak_gib": 61.733,
+      "answer": "Kyoto",
+      "correct": true
+    }
+  },
+  {
+    "trial": 5,
+    "prompt": "lookup",
+    "expected": "Falcon",
+    "tokens": 40960,
+    "first_kl": 8.780127245699987e-06,
+    "first_match": true,
+    "fused": {
+      "prefill_s": 12.33779,
+      "decode_ms": 66.3489,
+      "peak_gib": 61.732,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "dense": {
+      "prefill_s": 17.94567,
+      "decode_ms": 82.1349,
+      "peak_gib": 63.889,
+      "answer": "Falcon",
+      "correct": true
+    }
+  }
+]

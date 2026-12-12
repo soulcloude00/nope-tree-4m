@@ -419,8 +419,8 @@ def hssa_block_sparse_triton(
         BLOCK_M=cfg.q_block_size,
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
-        num_warps=4,
-        num_stages=2,
+        num_warps=8 if D == 512 else 4,
+        num_stages=1 if D == 512 else 2,
     )
     return out
 
@@ -549,8 +549,8 @@ def hssa_block_sparse_triton_staged(
         BLOCK_M=cfg.q_block_size,
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
-        num_warps=4,
-        num_stages=2,
+        num_warps=8 if D == 512 else 4,
+        num_stages=1 if D == 512 else 2,
     )
     return out
 # ---------------------------------------------------------------------------

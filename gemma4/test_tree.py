@@ -1,0 +1,155 @@
+"""CPU tests using the real Gemma attention code on tiny random weights."""
+from dataclasses import replace
+
+import pytest
+import torch
+from transformers import Gemma4ForCausalLM, Gemma4TextConfig
+from transformers.models.gemma4.modeling_gemma4 import apply_rotary_pos_emb
+
+from .tree import PageIndex, TreeConfig, invariant_dims, sparse_attention
+
+CFG = TreeConfig(block=4, tile=3, local=2, retrieve=2, beam=2, roots=3, branch=3)
+
+
+def model():
+    torch.manual_seed(14)
+    config = Gemma4TextConfig(vocab_size=97, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+                              num_attention_heads=4, num_key_value_heads=2, num_global_key_value_heads=2,
+                              head_dim=16, global_head_dim=32, attention_k_eq_v=True, sliding_window=8,
+                              layer_types=["sliding_attention", "full_attention"], hidden_size_per_layer_input=0)
+    return Gemma4ForCausalLM(config).eval()
+
+
+def test_nope_excludes_both_rotated_bands():
+    freq = torch.cat((torch.ones(64), torch.zeros(192)))
+    assert invariant_dims(freq).tolist() == list(range(64, 256)) + list(range(320, 512))
+    with pytest.raises(ValueError):
+        invariant_dims(torch.ones(128))
+
+
+def test_incremental_boxes_and_unfinished_parent():
+    torch.manual_seed(12)
+    raw = torch.randn(2, 217, 32)
+    dims = torch.arange(7, 31)
+    idx = PageIndex(CFG, 300, raw, dims)
+    for start, end in [(0, 1), (1, 29), (29, 35), (35, 72), (72, 217)]:
+        idx.append(start, raw[:, start:end], torch.nn.Identity())
+    for depth, level in enumerate(idx.levels):
+        span = CFG.block * CFG.branch**depth
+        n = raw.size(1) // span
+        if n:
+            keys = raw[:, :n*span, dims].unflatten(1, (n, span))
+            torch.testing.assert_close(level[:, :n, 0], keys.amin(2))
+            torch.testing.assert_close(level[:, :n, 1], keys.amax(2))
+    # The last distant leaf (49) is in an incomplete parent. It must stay reachable.
+    raw[:, 196:200] = 1000
+    idx.append(0, raw, torch.nn.Identity())
+    selected = idx.route(torch.ones(4, 1, 32), 210)
+    for row in selected[:, 0]:
+        pages = row[row >= 0].tolist()
+        assert {0, 49, 50, 51, 52} <= set(pages)
+        assert len(pages) == len(set(pages))
+
+
+@torch.inference_mode()
+def test_sparse_matches_explicit_selected_softmax_and_is_causal():
+    m = model()
+    layer = m.model.layers[1].self_attn
+    rope = m.model.rotary_emb
+    raw = torch.randn(2, 207, 32)
+    q = torch.randn(4, 14, 32)
+    idx = PageIndex(CFG, 300, raw, invariant_dims(rope.full_attention_inv_freq))
+    idx.append(0, raw, layer.k_norm)
+    pages = idx.route(q, 193)
+    result = sparse_attention(idx, q, 193, layer, rope)
+    positions = torch.arange(207)
+    cs = rope(raw, positions[None], "full_attention")
+    k = apply_rotary_pos_emb(layer.k_norm(raw)[None], *cs)[0]
+    v = layer.v_norm(raw)
+    for t in range(q.size(1)):
+        for h in range(4):
+            selected = pages[h//2, t//CFG.tile]
+            valid = (positions <= 193+t) & torch.isin(positions//CFG.block, selected)
+            scores = k[h//2, valid] @ q[h, t]
+            ref = (scores * layer.scaling).softmax(0) @ v[h//2, valid]
+            torch.testing.assert_close(result[0, t, h], ref, atol=1e-5, rtol=1e-5)
+    # Perturb every key and query after the first row in the second tile.
+    raw[:, 197:] = 100 * torch.randn_like(raw[:, 197:])
+    q[:, 4:] *= -100
+    idx.append(0, raw, layer.k_norm)
+    changed = sparse_attention(idx, q, 193, layer, rope)
+    torch.testing.assert_close(changed[:, :4], result[:, :4], atol=0, rtol=0)
+
+
+def test_group_balance_preserves_weaker_head():
+    # The first query head would otherwise take both slots, losing the second head's best page.
+    raw = torch.zeros(1, 36, 2)
+    raw[:, 4:8, 0], raw[:, 8:12, 0], raw[:, 12:16, 1] = 9, 7, 2
+    q = torch.eye(2)[:, None]
+    for balance in [False, True]:
+        idx = PageIndex(replace(CFG, balance=balance, roots=32), 36, raw, torch.arange(2))
+        idx.append(0, raw, torch.nn.Identity())
+        ids = idx.route(q, 35).flatten().tolist()
+        assert 1 in ids and (3 in ids) == balance
+
+
+def test_sign_summary_protects_repetition_at_fixed_budget():
+    cfg = replace(CFG, block=8, retrieve=4, beam=4, roots=64)
+    raw = torch.ones(1, 96, 4)
+    # Four positive midpoints with mostly negative observations.
+    for i in range(1, 5):
+        raw[:, i*8:i*8+7] = -2
+        raw[:, i*8+7] = 5
+    # One repeated direction with an outlier that spoils its bounding box.
+    raw[:, 40] = -20
+    raw[:, 48:] = -1
+    query = torch.ones(1, 1, 4)
+    for votes in (False, True):
+        idx = PageIndex(replace(cfg, votes=votes), 96, raw, torch.arange(4))
+        idx.append(0, raw, torch.nn.Identity())
+        pages = idx.route(query, 95).flatten()
+        remote = pages[(pages > 0) & (pages < 9)]
+        assert len(remote) == 4
+        assert (5 in remote) == votes
+
+
+@torch.inference_mode()
+def test_prefill_decode_reset_and_replacement():
+    from .runner import Context
+
+    m = model()
+    ids = torch.randint(3, 90, (113,))
+    ref = m(ids[:20][None], use_cache=False).logits[0, -1]
+    for opt in (None, CFG, None):
+        ctx = Context(m, 120, opt)
+        ctx.step(ids[:11])
+        actual = ctx.step(ids[11:20], logits=True)
+        torch.testing.assert_close(actual, ref, rtol=1e-5, atol=1e-5)
+    m.config.max_position_embeddings = 48
+    ctx = Context(m, 256, replace(CFG, offload_after=0))
+    for i in range(0, len(ids), 7):
+        assert torch.isfinite(ctx.step(ids[i:i+7], logits=True)).all()
+    assert ctx.cache[0][0].size(2) == 7
+    assert ctx.cache[1].size(3) == CFG.dense
+    ctx.offset = 0
+    actual = ctx.finish_prompt(ids[1:35], 5)
+    fresh = Context(m, 256, replace(CFG, offload_after=0))
+    fresh.step(ids[1:30])
+    for t in range(30, 35):
+        result = fresh.step(ids[t:t+1], logits=True)
+    torch.testing.assert_close(actual, result, atol=0, rtol=0)
+    with pytest.raises(ValueError):
+        fresh.step(ids[:0])
+
+
+def test_staged_reuse_excludes_partial_and_stale_pages():
+    idx = PageIndex(CFG, 32, torch.zeros(2, 1, 3), torch.arange(3))
+    pages = torch.tensor([[[0, 2, 3], [0, 1, 3]], [[1, 2, 3], [0, 1, 3]]])
+    norm = torch.nn.Identity()
+    for start, end in [(0, 13), (13, 14), (14, 16), (16, 19), (0, 15)]:
+        idx.append(start, torch.randn(2, end-start, 3), norm)
+        bank, inverse = idx.stage(pages, end)
+        actual = bank[inverse].flatten(2, 3)
+        expected = idx.gather(pages)
+        keep = (pages[..., None] * 4 + torch.arange(4)).flatten(2) < end
+        torch.testing.assert_close(actual[keep], expected[keep], atol=0, rtol=0)

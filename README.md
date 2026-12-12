@@ -99,6 +99,12 @@ last two stages. [The revised paper](paper/paper.pdf) describes these limitation
 
 ---
 
+## Gemma 4 research
+
+The [Gemma 4 31B adapter](gemma4/README.md) includes matched dense controls, host offload,
+a partial-RoPE reconstruction kernel and an ablation on final-query routing. Its measurements
+are separate from the Qwen paper.
+
 ## Quickstart (Modal)
 
 ```bash

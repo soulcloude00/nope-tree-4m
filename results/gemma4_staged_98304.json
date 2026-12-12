@@ -1,0 +1,134 @@
+[
+  {
+    "trial": 0,
+    "prompt": "update",
+    "expected": "Oslo",
+    "tokens": 98304,
+    "first_kl": 0.000275418977253139,
+    "first_match": true,
+    "dense": {
+      "prefill_s": 72.9242,
+      "decode_ms": 134.008,
+      "peak_gib": 71.804,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "staged": {
+      "prefill_s": 43.73488,
+      "decode_ms": 137.1794,
+      "peak_gib": 59.597,
+      "answer": "Oslo",
+      "correct": true
+    }
+  },
+  {
+    "trial": 1,
+    "prompt": "chain",
+    "expected": "Kyoto",
+    "tokens": 98304,
+    "first_kl": 2.4942524433135986,
+    "first_match": false,
+    "staged": {
+      "prefill_s": 45.18432,
+      "decode_ms": 78.085,
+      "peak_gib": 59.586,
+      "answer": "The provided notes do not mention which city Rowan",
+      "correct": false
+    },
+    "dense": {
+      "prefill_s": 69.4596,
+      "decode_ms": 132.9026,
+      "peak_gib": 71.807,
+      "answer": "Kyoto",
+      "correct": true
+    }
+  },
+  {
+    "trial": 2,
+    "prompt": "lookup",
+    "expected": "Falcon",
+    "tokens": 98304,
+    "first_kl": 1.598570088390261e-05,
+    "first_match": true,
+    "dense": {
+      "prefill_s": 69.2979,
+      "decode_ms": 132.7982,
+      "peak_gib": 71.805,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "staged": {
+      "prefill_s": 44.75977,
+      "decode_ms": 75.4385,
+      "peak_gib": 59.583,
+      "answer": "Falcon",
+      "correct": true
+    }
+  },
+  {
+    "trial": 3,
+    "prompt": "update",
+    "expected": "Oslo",
+    "tokens": 98304,
+    "first_kl": 0.000275418977253139,
+    "first_match": true,
+    "staged": {
+      "prefill_s": 44.00548,
+      "decode_ms": 76.2357,
+      "peak_gib": 59.598,
+      "answer": "Oslo",
+      "correct": true
+    },
+    "dense": {
+      "prefill_s": 69.30215,
+      "decode_ms": 133.2111,
+      "peak_gib": 71.806,
+      "answer": "Oslo",
+      "correct": true
+    }
+  },
+  {
+    "trial": 4,
+    "prompt": "chain",
+    "expected": "Kyoto",
+    "tokens": 98304,
+    "first_kl": 2.4942524433135986,
+    "first_match": false,
+    "dense": {
+      "prefill_s": 69.2789,
+      "decode_ms": 132.8264,
+      "peak_gib": 71.805,
+      "answer": "Kyoto",
+      "correct": true
+    },
+    "staged": {
+      "prefill_s": 44.19771,
+      "decode_ms": 73.5543,
+      "peak_gib": 59.588,
+      "answer": "The provided notes do not mention which city Rowan",
+      "correct": false
+    }
+  },
+  {
+    "trial": 5,
+    "prompt": "lookup",
+    "expected": "Falcon",
+    "tokens": 98304,
+    "first_kl": 1.598570088390261e-05,
+    "first_match": true,
+    "staged": {
+      "prefill_s": 43.55491,
+      "decode_ms": 76.7518,
+      "peak_gib": 59.582,
+      "answer": "Falcon",
+      "correct": true
+    },
+    "dense": {
+      "prefill_s": 69.26546,
+      "decode_ms": 132.8319,
+      "peak_gib": 71.806,
+      "answer": "Falcon",
+      "correct": true
+    }
+  }
+]

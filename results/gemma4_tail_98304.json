@@ -1,0 +1,56 @@
+[
+  {
+    "case": "update",
+    "length": 98304,
+    "tile": 32,
+    "last_256_s": 0.2538,
+    "expected": "Oslo",
+    "answer": "Oslo",
+    "correct": true
+  },
+  {
+    "case": "update",
+    "length": 98304,
+    "tile": 1,
+    "last_256_s": 3.7405,
+    "expected": "Oslo",
+    "answer": "Oslo",
+    "correct": true
+  },
+  {
+    "case": "chain",
+    "length": 98304,
+    "tile": 32,
+    "last_256_s": 0.2324,
+    "expected": "Kyoto",
+    "answer": "The provided notes do not mention which city Rowan",
+    "correct": false
+  },
+  {
+    "case": "chain",
+    "length": 98304,
+    "tile": 1,
+    "last_256_s": 3.0255,
+    "expected": "Kyoto",
+    "answer": "Kyoto",
+    "correct": true
+  },
+  {
+    "case": "lookup",
+    "length": 98304,
+    "tile": 32,
+    "last_256_s": 0.2458,
+    "expected": "Falcon",
+    "answer": "Falcon",
+    "correct": true
+  },
+  {
+    "case": "lookup",
+    "length": 98304,
+    "tile": 1,
+    "last_256_s": 3.0237,
+    "expected": "Falcon",
+    "answer": "Falcon",
+    "correct": true
+  }
+]
