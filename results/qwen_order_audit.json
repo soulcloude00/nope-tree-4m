@@ -1,0 +1,3433 @@
+{
+  "env": {
+    "model": "Qwen/Qwen3.5-4B",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "device": "NVIDIA L40S",
+    "yarn": 16,
+    "config": {
+      "block_size": 64,
+      "q_block_size": 32,
+      "branch_factor": 16,
+      "top_k_blocks": 64,
+      "local_window_blocks": 16,
+      "sink_blocks": 1,
+      "beam_width": 64,
+      "min_root_nodes": 4096,
+      "radius_weight": 0.1,
+      "routing_mode": "nope",
+      "nope_start_dim": 64,
+      "dense_fallback_len": 2048,
+      "route_tile_chunk": 1024,
+      "strict_causal": true,
+      "fused_children": true,
+      "heads_per_program": 2,
+      "coverage_blocks": 0
+    },
+    "length": 32768,
+    "chunk": 16384,
+    "limit": 48,
+    "kv": "E4M3",
+    "weights": "BF16",
+    "metadata": {
+      "hssa_cpt_64k": {
+        "sha256": "19ba0bd4b34b7f006d807c86ea684a50d15f0b66f629587787eec6285121348f",
+        "step": 40,
+        "polish": null,
+        "recorded_steps": 0,
+        "yarn": 16.0
+      },
+      "hssa_cpt_128k": {
+        "sha256": "86c078a163885244324d5ae664ef06ee82574a684f48605e5883478ea39e7996",
+        "step": 70,
+        "polish": null,
+        "recorded_steps": 0,
+        "yarn": 16.0
+      },
+      "hssa_attn": {
+        "sha256": "002400cd354bf52c1aa173404bca38e5d7db74ad74567b56fab4240b7a785c95",
+        "step": 70,
+        "polish": null,
+        "recorded_steps": 0,
+        "yarn": 16.0
+      },
+      "hssa_cpt_32k": {
+        "sha256": "8c85a8a694f5aa02bb0c353cbdbbe3c2df1e04ee893ea4ff0b8ecdd851faf34a",
+        "step": 80,
+        "polish": null,
+        "recorded_steps": 0,
+        "yarn": 16.0
+      },
+      "nope_tree_final": {
+        "sha256": "d9406a5d65fd925f25f6be345f5acf51a8c73e9ca90695c745343eedf56effcd",
+        "step": null,
+        "polish": 30,
+        "recorded_steps": 0,
+        "yarn": 16.0
+      }
+    },
+    "same_final": true
+  },
+  "rows": [
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": false,
+      "exact": false
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA = APEX-1296, KEY_BETA = PULSE-5550, KEY_GAMMA = FLUENT-7412",
+      "finish": "stop",
+      "output": 37,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": false
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_dense",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": false,
+      "exact": false
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "base_sparse",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 37,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 2,
+      "complete": false,
+      "ordered": false,
+      "exact": false
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_cpt_32k",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 37,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 2,
+      "complete": false,
+      "ordered": false,
+      "exact": false
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "hssa_attn",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": false,
+      "exact": false
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "1990da14053fb38fc27ae117b038a200ecba81f115c3ca7645cd3772456220fc",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628, KEY_GAMMA=VECTOR-5006",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_BETA=KINETIC-2522, KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_ALPHA=PULSE-4628, KEY_BETA=KINETIC-2522",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 3317,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "PULSE-4628",
+        "KEY_BETA": "KINETIC-2522",
+        "KEY_GAMMA": "VECTOR-5006"
+      },
+      "answer": "KEY_GAMMA=VECTOR-5006, KEY_BETA=KINETIC-2522, KEY_ALPHA=PULSE-4628",
+      "finish": "stop",
+      "output": 34,
+      "prefix_digest": "f9341f66a521cc340e776c0348a2451ffaa1913eb0622befeb71baf3fb3bf0e9",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        0,
+        1,
+        2
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "d0f59795708027a85c1ea1585dce0f60e4f2c49914e95b3f04e57155781f1e37",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        1,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "147bab08d7da76aa5260048b4b3f91625dc57d79a1f014e7df8165707790c62c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        0,
+        2,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "5d72d63294f4ceacd3a459a4fdb866edfd583eaf221493cfc210d9a71627ef8b",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        0,
+        2
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296, KEY_GAMMA=FLUENT-7412",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "6b292887bc037e713a9460d3f07b825f3c2c64f2e83a307567e17d2d34bb15e6",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        1,
+        2,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_BETA=PULSE-5550, KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "fe751cf946e3aa607e71f7bb2f7cf6f082cf6ba33d3a07106bfe3170ec6cba8c",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        0,
+        1
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_ALPHA=APEX-1296, KEY_BETA=PULSE-5550",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "0eab586edc9c2f6b674ed6dcd4abd8ddaa05b4babd1833df725d3a058a1244af",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    },
+    {
+      "method": "nope_tree_final",
+      "seed": 5119,
+      "placement": [
+        2,
+        0,
+        1
+      ],
+      "order": [
+        2,
+        1,
+        0
+      ],
+      "truth": {
+        "KEY_ALPHA": "APEX-1296",
+        "KEY_BETA": "PULSE-5550",
+        "KEY_GAMMA": "FLUENT-7412"
+      },
+      "answer": "KEY_GAMMA=FLUENT-7412, KEY_BETA=PULSE-5550, KEY_ALPHA=APEX-1296",
+      "finish": "stop",
+      "output": 35,
+      "prefix_digest": "c7170459e3e0a9fce453d3385566994f26c953c0ef217c34f1fa334bb9798931",
+      "query_digest": "b26ebe48fa2aee6645c458d6a7ba1c0a37d5c85544ba218c911d09ee1e45406d",
+      "hits": 3,
+      "complete": true,
+      "ordered": true,
+      "exact": true
+    }
+  ]
+}

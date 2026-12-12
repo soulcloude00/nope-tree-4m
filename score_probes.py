@@ -15,6 +15,17 @@ def bindings(answer, expected):
     return hits
 
 
+def assignment_score(answer, expected, order):
+    """Separate content, ordering and exact format on the three-key permutation panel."""
+    keys = list(expected)
+    wanted = [keys[i] for i in order]
+    canonical = ", ".join(f"{k}={expected[k]}" for k in wanted)
+    observed = re.findall(r"(?<!\w)(?:"+"|".join(map(re.escape, keys))+r")(?!\w)", answer)
+    hits = sum(bindings(answer, expected))
+    return dict(hits=hits, complete=hits == len(keys), ordered=hits == len(keys) and observed == wanted,
+                exact=answer.strip() == canonical)
+
+
 def score(task, answer, expected):
     if task == "MK-NIAH-3":
         return bindings(answer, dict(zip(("KEY_ALPHA", "KEY_BETA", "KEY_GAMMA"), expected, strict=True)))

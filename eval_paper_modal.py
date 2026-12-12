@@ -7,10 +7,10 @@ and benchmarks:
   3. Multi-Hop Variable Tracking (RULER VT, 3-hop chain) across 256K -> 1M -> 2M -> 4M
   4. Cross-File Codebase Reasoning across 1M -> 4M
 
-Saves JSON results to `/checkpoints/qwen35-4b-hssa-4m/eval_results.json`.
+Saves eval_results_bindings.json alongside the selected checkpoint.
 
 Run:
-  modal run /Users/hareshk/dev/myllm/hssa/eval_paper_modal.py
+  modal run eval_paper_modal.py
 """
 from pathlib import Path
 
@@ -33,6 +33,8 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
+    .add_local_file(root / "incremental_tree.py", "/root/incremental_tree.py")
+    .add_local_file(root / "qwen_training.py", "/root/qwen_training.py")
     .add_local_file(root / "score_probes.py", "/root/score_probes.py")
     .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
     .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
@@ -67,7 +69,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
     print(f"GPU: {torch.cuda.get_device_name(0)}, VRAM: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
 
     ckpt_path = f"/checkpoints/{ckpt_name}"
-    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     yarn_factor = ckpt.get("yarn_factor", 16.0)
     print(f"Loaded checkpoint: {ckpt_path} (global_step={ckpt.get('global_step')}, yarn={yarn_factor}x)")
 
@@ -85,7 +87,11 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
     from qwen35_hssa import cached_forward
     forward = cached_forward(model)
 
+    # Older checkpoints used pooled routing. New weights record the causal setting.
+    saved = ckpt.get("hssa_cfg", {})
     hssa_cfg = HSSAConfig(
+        strict_causal=saved.get("strict_causal", False),
+        radius_weight=saved.get("radius_weight", 1.0),
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -169,7 +175,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
                 cache_pos = torch.arange(start, end, device=device, dtype=torch.long)
                 out = forward(input_ids=input_ids[:, start:end], cache_position=cache_pos, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
-                cache.get_seq_length = lambda layer_idx=None: first_fp8_buf.seq_len
+                cache.get_seq_length = lambda *args, **kwargs: first_fp8_buf.seq_len
                 del out
             t_prefill = time.perf_counter() - t0
             next_tok = input_ids[:, -1:]
@@ -261,3 +267,86 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
 @app.local_entrypoint()
 def main(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
     run_paper_eval.remote(ckpt_name=ckpt_name)
+
+
+@app.function(image=image, gpu="L40S", cpu=2, memory=20480,
+              volumes={"/cache": hf_cache, "/checkpoints": ckpt_vol}, timeout=510)
+def order_audit():
+    """Compare the original attention checkpoints on identical prefixes and query permutations."""
+    import hashlib
+    import json
+    import time
+    from array import array
+
+    import torch
+    import transformers
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+    from qwen_training import order_panel
+    from qwen35_hssa import (OffloadedSession, enable_cpu_offload_kv_cache, get_qwen35_layers,
+                             offload_config, patch_qwen35_with_hssa)
+    from score_probes import assignment_score
+
+    def digest(tokens):
+        return hashlib.sha256(array("I", tokens)).hexdigest()
+
+    torch.manual_seed(47)
+    cfg = AutoConfig.from_pretrained(BASE_ID)
+    text = getattr(cfg, "text_config", cfg)
+    text.rope_parameters.update(rope_type="yarn", factor=16., original_max_position_embeddings=262144)
+    text.max_position_embeddings = 4194304
+    tok = AutoTokenizer.from_pretrained(BASE_ID)
+    model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16,
+                                                device_map={"":0}).eval()
+    routing = offload_config()
+    patched = patch_qwen35_with_hssa(model, routing)
+    enable_cpu_offload_kv_cache(model, 34816, incremental=True, mapped=True)
+    session = OffloadedSession(model)
+    layers = get_qwen35_layers(model)
+    env = dict(model=BASE_ID, torch=torch.__version__, transformers=transformers.__version__,
+               device=torch.cuda.get_device_name(), yarn=16, config=vars(routing).copy(),
+               length=32768, chunk=session.chunk, limit=48, kv="E4M3", weights="BF16", metadata={})
+    root = Path("/checkpoints/qwen35-4b-hssa-4m")
+    def load(name):
+        src = root / (name + ".pt")
+        state = torch.load(src, map_location="cpu", weights_only=True)
+        if set(map(int, state["state_dict"])) != set(patched):
+            raise ValueError("Incomplete attention weights")
+        with src.open("rb") as f:
+            env["metadata"][name] = dict(sha256=hashlib.file_digest(f,"sha256").hexdigest(),
+                step=state.get("global_step"), polish=state.get("polish_steps"),
+                recorded_steps=len(state.get("history", [])), yarn=state.get("yarn_factor"))
+        return {int(i):sd for i,sd in state["state_dict"].items()}
+
+    load("hssa_cpt_64k")
+    last, final = load("hssa_cpt_128k"), load("hssa_attn")
+    env["same_final"] = all(last[i].keys()==final[i].keys() and
+                            all(torch.equal(x,final[i][k]) for k,x in last[i].items()) for i in patched)
+    del last, final
+    print("CHECK", json.dumps(env), flush=True)
+    rows = []
+    start = time.perf_counter()
+    with torch.inference_mode():
+        for method in ("base_dense","base_sparse","hssa_cpt_32k","hssa_attn","nope_tree_final"):
+            # Dense control keeps the same quantization and reads the entire cache on every row.
+            routing.dense_fallback_len = 34816 if method == "base_dense" else 2048
+            if not method.startswith("base"):
+                for idx, state in load(method).items():
+                    layers[idx].self_attn.load_state_dict(state)
+            for seed in (3317,5119):
+                for placement in ((0,1,2), (2,0,1)):
+                    prefix, truth, questions = order_panel(tok, seed, placement)
+                    session.remember(torch.tensor([prefix], device="cuda"))
+                    history = digest(prefix)
+                    for order, suffix in questions:
+                        ids, reason, _, _ = session.generate(torch.tensor([suffix],device="cuda"),
+                            stop={tok.eos_token_id, tok.pad_token_id}, max_new=env["limit"])
+                        answer = tok.decode(ids, skip_special_tokens=True).strip()
+                        rows.append(dict(method=method, seed=seed, placement=placement, order=order,
+                            truth=truth, answer=answer, finish=reason, output=len(ids),
+                            prefix_digest=history, query_digest=digest(suffix),
+                            **assignment_score(answer,truth,order)))
+                    session.clear()
+                    print("PANEL", method, seed, placement, len(rows), round(time.perf_counter()-start,2),
+                          sum(r["ordered"] for r in rows[-6:]), flush=True)
+    return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"

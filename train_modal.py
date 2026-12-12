@@ -1,21 +1,18 @@
-"""Staged Long-Context Uptraining Pipeline for Qwen3.5-4B + H-SSA (4M YaRN) on Modal H200.
+"""Staged training of the eight Qwen3.5-4B global attention layers on one H200.
 
-Trains the 8 H-SSA attention layers (293.6M params = 6.98% of model) while keeping
-the 24 linear Gated DeltaNet layers and all MLPs frozen to preserve base reasoning quality.
+The 16K stage matches logits to a frozen dense teacher. The 32K, 64K and
+128K stages supervise answers on four synthetic tasks. YaRN changes the
+position scale. Generalization to longer inputs needs separate tests.
 
-Curriculum (SubQ-inspired):
-  - Stage 1 (KL Alignment, 16K): Anchor H-SSA logits to dense teacher.
-  - Stage 2 (Long-Context CPT, 32K): 4-task mix (Multi-Needle, Multi-Hop VT,
-    Cross-File Code Reasoning, Log Aggregation) with YaRN factor=16.0 & NoPE routing.
-  - Stage 3 (Extended CPT, 64K -> 128K): Push retrieval & reasoning across ultra-long
-    distances so position-invariant NoPE routing generalizes out to 2M-4M tokens.
-
-Saves checkpoint + JSON training log to Modal Volume `hssa-checkpoints`.
-
-Run:
-  modal run /Users/hareshk/dev/myllm/hssa/train_modal.py
+New runs save in qwen35-4b-hssa-strict on the hssa-checkpoints volume.
+A warm start restores weights, recorded metrics and the sample generator
+when available. AdamW and the learning-rate schedule restart.
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -32,110 +29,10 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "qwen_training.py", "/root/qwen_training.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
-
-
-# ---------------------------------------------------------------------------
-# 4-Task Long-Context Curriculum Generators (RULER + Code + Multi-Needle)
-# ---------------------------------------------------------------------------
-
-_FILLERS = [
-    "Distributed worker node synced checkpoint metadata across regional replicas without error. ",
-    "Background compaction job verified shard checksums and updated catalog timestamps. ",
-    "Telemetry aggregator flushed metric buffers to cold storage during the maintenance window. ",
-    "Routing daemon refreshed peer health probes and balanced ingress traffic across zones. ",
-    "Quarterly supply audits confirmed balanced inventory across eastern and western depots. ",
-    "Environmental monitoring stations reported steady barometric readings throughout the week. ",
-    "Storage controller completed background scrubbing on volume blocks with zero parity faults. ",
-    "Scheduler dispatched batch analytics jobs across idle compute pools under nominal load. ",
-]
-
-_WORDS = [
-    "ORBIT", "QUARTZ", "COBALT", "PRISM", "NOVA", "VORTEX", "PULSE", "ZENITH",
-    "AMBER", "CIPHER", "SOLAR", "VECTOR", "APEX", "TITAN", "FLUENT", "KINETIC",
-]
-
-
-def _build_haystack_with_inserts(tok, target_len: int, prefix_ids: list[int], q_ids: list[int], mid_ids: list[int], a_ids: list[int], inserts: list[tuple[float, list[int]]], rng):
-    shuffled = list(_FILLERS)
-    rng.shuffle(shuffled)
-    unit = tok.encode("".join(shuffled), add_special_tokens=False)
-    n_ins = sum(len(t) for _, t in inserts)
-    n_fill = max(64, target_len - len(prefix_ids) - len(q_ids) - len(mid_ids) - len(a_ids) - n_ins)
-    haystack = (unit * ((n_fill // len(unit)) + 1))[:n_fill]
-    for depth, itoks in sorted(inserts, key=lambda x: x[0], reverse=True):
-        pos = int(len(haystack) * depth)
-        haystack[pos:pos] = itoks
-    prompt = prefix_ids + haystack + q_ids + mid_ids
-    full = (prompt + a_ids)[:target_len]
-    return full, min(len(prompt), len(full) - 1)
-
-
-def sample_task(tok, seq_len: int, rng) -> tuple[str, list[int], int]:
-    prefix = tok.encode("<|im_start|>user\n", add_special_tokens=False)
-    mid = tok.encode("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n", add_special_tokens=False)
-    task_kind = rng.choice(["mk_niah", "multihop_vt", "code_trace", "agg_audit"])
-
-    if task_kind == "mk_niah":
-        n_keys = rng.randint(3, 4)
-        names = [f"KEY_{chr(65 + i)}_{rng.randint(10, 99)}" for i in range(n_keys)]
-        vals = [f"{rng.choice(_WORDS)}-{rng.randint(1000, 9999)}" for _ in range(n_keys)]
-        depths = sorted([rng.uniform(0.05, 0.92) for _ in range(n_keys)])
-        inserts = [
-            (d, tok.encode(f"\n[VAULT RECORD] {k} = {v}\n", add_special_tokens=False))
-            for d, k, v in zip(depths, names, vals)
-        ]
-        q_text = "\n\nRetrieve the exact values for " + ", ".join(names) + " from the log above."
-        a_text = ", ".join(f"{k}={v}" for k, v in zip(names, vals))
-
-    elif task_kind == "multihop_vt":
-        hops = rng.randint(3, 4)
-        code = f"{rng.choice(_WORDS)}-{rng.randint(1000, 9999)}"
-        vnames = [f"VAR_{rng.randint(100, 999)}" for _ in range(hops)]
-        facts = [f"\n[ASSIGN] {vnames[0]} = {code}\n"] + [
-            f"\n[ASSIGN] {vnames[i]} = {vnames[i-1]}\n" for i in range(1, hops)
-        ]
-        depths = sorted([rng.uniform(0.05, 0.92) for _ in range(hops)])
-        rng.shuffle(depths)  # arbitrary order!
-        inserts = [(d, tok.encode(f, add_special_tokens=False)) for d, f in zip(depths, facts)]
-        q_text = f"\n\nTrace the chain of assignments above. What is the resolved value of {vnames[-1]}?"
-        chain = " = ".join(reversed(vnames)) + f" = {code}"
-        a_text = chain
-
-    elif task_kind == "code_trace":
-        base_val = rng.randint(10, 95)
-        mult = rng.randint(2, 9)
-        offset = rng.randint(1, 40)
-        res = base_val * mult + offset
-        svc = f"svc_{rng.randint(10, 99)}"
-        snippets = [
-            f"\n# file: config_{svc}.py\nBASE_RATE_{svc.upper()} = {base_val}\n",
-            f"\n# file: calc_{svc}.py\ndef compute_{svc}(x):\n    return x * {mult} + {offset}\n",
-            f"\n# file: endpoint_{svc}.py\ndef run_{svc}():\n    return compute_{svc}(BASE_RATE_{svc.upper()})\n",
-        ]
-        depths = sorted([rng.uniform(0.06, 0.30), rng.uniform(0.38, 0.65), rng.uniform(0.72, 0.93)])
-        inserts = [(d, tok.encode(s, add_special_tokens=False)) for d, s in zip(depths, snippets)]
-        q_text = f"\n\nAcross the files above, what integer value does run_{svc}() return?"
-        a_text = f"run_{svc}() calls compute_{svc}({base_val}) = {base_val} * {mult} + {offset} = {res}."
-
-    else:  # agg_audit
-        tag = f"ERR_{rng.choice(_WORDS)}_{rng.randint(10, 99)}"
-        n_occ = rng.randint(3, 5)
-        depths = sorted([rng.uniform(0.05, 0.92) for _ in range(n_occ)])
-        node_ids = [f"node-{rng.randint(10, 99)}" for _ in range(n_occ)]
-        inserts = [
-            (d, tok.encode(f"\n[CRITICAL ALERT] code={tag} host={nid}\n", add_special_tokens=False))
-            for d, nid in zip(depths, node_ids)
-        ]
-        q_text = f"\n\nHow many times did critical alert {tag} occur, and on which hosts?"
-        a_text = f"{tag} occurred {n_occ} times on hosts: " + ", ".join(node_ids) + "."
-
-    q_ids = tok.encode(q_text, add_special_tokens=False)
-    a_ids = tok.encode(a_text + "<|im_end|>", add_special_tokens=False)
-    full, prompt_len = _build_haystack_with_inserts(tok, seq_len, prefix, q_ids, mid, a_ids, inserts, rng)
-    return task_kind, full, prompt_len
 
 
 @app.function(
@@ -152,7 +49,7 @@ def run_staged_training(
     grad_accum: int = 2,
     lr: float = 2e-5,
     yarn_factor: float = 16.0,
-    save_name: str = "qwen35-4b-hssa-4m",
+    save_name: str = "qwen35-4b-hssa-strict",
     resume_from: str = "",
 ):
     import json
@@ -164,6 +61,7 @@ def run_staged_training(
     import torch.nn.functional as F
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     from hssa_core import HSSAConfig
+    from qwen_training import inherited_steps, sample_task
     from qwen35_hssa import get_qwen35_layers, patch_qwen35_with_hssa, set_hssa_enabled
 
     device = torch.device("cuda")
@@ -185,6 +83,8 @@ def run_staged_training(
     model.gradient_checkpointing_enable()
 
     hssa_cfg = HSSAConfig(
+        strict_causal=True,
+        radius_weight=0.10,
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -207,12 +107,25 @@ def run_staged_training(
         for p in layers[idx].self_attn.parameters():
             p.requires_grad = True
             trainable_params.append(p)
+    # The teacher must keep base attention even when initializing a trained student.
+    teacher_attn_sd = {
+        idx: {k: v.detach().cpu().clone() for k, v in layers[idx].self_attn.state_dict().items()}
+        for idx in patched
+    } if kl_steps else {}
+    start_step, history = 0, []
     if resume_from:
         rpath = f"/checkpoints/{resume_from}"
-        rckpt = torch.load(rpath, map_location="cpu", weights_only=False)
+        rckpt = torch.load(rpath, map_location="cpu", weights_only=True)
+        if rckpt.get("base_model") != BASE_ID or set(map(int, rckpt["state_dict"])) != set(patched):
+            raise ValueError("Unexpected base model or attention layers")
+        start_step, history = inherited_steps(rckpt)
+        if "sample_state" in rckpt:
+            rng.setstate(rckpt["sample_state"])
         for idx, sd in rckpt["state_dict"].items():
             layers[int(idx)].self_attn.load_state_dict(sd)
-        print(f"Resumed H-SSA attention weights from {rpath} (step={rckpt.get('global_step')})")
+        print(f"Warm start at step {start_step} with {len(history)} saved metrics. Optimizer and LR restart.")
+        del rckpt
+    global_step = start_step
     n_train = sum(p.numel() for p in trainable_params)
     print(f"Patched {len(patched)} layers | Trainable: {n_train / 1e6:.2f}M params | YaRN={yarn_factor}x (4M)")
 
@@ -226,15 +139,6 @@ def run_staged_training(
         prog = (step_idx - warmup) / max(1, total_opt_steps - warmup)
         return lr * (0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * prog)))
 
-    history = []
-    global_step = 0
-
-    # Snapshot initial attention weights on CPU for zero-VRAM dense teacher in Stage 1
-    teacher_attn_sd = {
-        idx: {k: v.detach().cpu().clone() for k, v in layers[idx].self_attn.state_dict().items()}
-        for idx in patched
-    }
-
     def save_ckpt(tag: str):
         save_dir = f"/checkpoints/{save_name}"
         os.makedirs(save_dir, exist_ok=True)
@@ -246,6 +150,11 @@ def run_staged_training(
                 "hssa_cfg": hssa_cfg.__dict__,
                 "yarn_factor": yarn_factor,
                 "global_step": global_step,
+                "history": history,
+                "sample_state": rng.getstate(),
+                "warm_start": resume_from,
+                "optimizer_start_step": start_step,
+                "curriculum": "permuted_bindings_v1",
                 "state_dict": {idx: layers[idx].self_attn.state_dict() for idx in patched},
             },
             ckpt_path,
@@ -263,7 +172,7 @@ def run_staged_training(
         model.train()
         for s in range(1, kl_steps + 1):
             global_step += 1
-            cur_lr = get_lr(global_step)
+            cur_lr = get_lr(global_step-start_step)
             for pg in optimizer.param_groups:
                 pg["lr"] = cur_lr
             t0 = time.perf_counter()
@@ -293,6 +202,7 @@ def run_staged_training(
             if s % 5 == 0 or s == 1:
                 print(f"  [KL 16K {s:3d}/{kl_steps}] task={kind:11s} kl={kl.item():.5f} gn={gn:.2f} lr={cur_lr:.2e} {dt:.2f}s", flush=True)
         del teacher_attn_sd
+        save_ckpt("hssa_kl_16k")
 
     # -------------------------------------------------------------------------
     # Stages 2-4: Staged Long-Context CPT (32K -> 64K -> 128K)
@@ -309,10 +219,9 @@ def run_staged_training(
         if n_steps <= 0:
             continue
         print(f"\n=== Stage {stage_name} ({n_steps} steps x accum={grad_accum} @ {cur_len:,d} tokens) ===", flush=True)
-        running_loss = 0.0
         for s in range(1, n_steps + 1):
             global_step += 1
-            cur_lr = get_lr(global_step)
+            cur_lr = get_lr(global_step-start_step)
             for pg in optimizer.param_groups:
                 pg["lr"] = cur_lr
 
@@ -332,7 +241,7 @@ def run_staged_training(
                 shift_logits = logits[:, :-1, :]
                 shift_labels = x[:, -keep_k + 1 :].clone()
                 n_prompt_in_slice = max(0, (keep_k - 1) - ans_len)
-                # Weight answer tokens 1.0, and keep 0.1 weight on trailing prompt tokens for fluency
+                # Weight answer tokens 1.0, and keep 0.05 weight on trailing prompt tokens for fluency
                 ce_all = F.cross_entropy(
                     shift_logits.reshape(-1, shift_logits.size(-1)),
                     shift_labels.reshape(-1),
@@ -349,12 +258,8 @@ def run_staged_training(
             gn = torch.nn.utils.clip_grad_norm_(trainable_params, 1.0).item()
             optimizer.step()
             dt = time.perf_counter() - t0
-            running_loss += step_loss
             history.append({"stage": stage_name, "step": global_step, "seq_len": cur_len, "tasks": tasks_used, "loss": step_loss, "lr": cur_lr, "dt": dt})
             if s % 5 == 0 or s == 1 or s == n_steps:
-                avg = running_loss / (s if s < 5 else 5)
-                if s >= 5:
-                    running_loss = 0.0
                 print(f"  [{stage_name:8s} {s:3d}/{n_steps}] loss={step_loss:.4f} gn={gn:.2f} lr={cur_lr:.2e} {dt:.2f}s ({','.join(tasks_used)})", flush=True)
             torch.cuda.empty_cache()
 
@@ -371,6 +276,7 @@ def main(
     s64k_steps: int = 40,
     s128k_steps: int = 30,
     lr: float = 2e-5,
+    save_name: str = "qwen35-4b-hssa-strict",
     resume_from: str = "",
 ):
     run_staged_training.remote(
@@ -380,4 +286,5 @@ def main(
         s128k_steps=s128k_steps,
         lr=lr,
         resume_from=resume_from,
+        save_name=save_name,
     )

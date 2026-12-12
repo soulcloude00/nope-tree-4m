@@ -1,6 +1,8 @@
 # Full-model Qwen3.5-4B experiments
 
-These runs use the original weights, one request at a time, and no training. The matched 4M experiment
+The inference comparisons use the original weights, one request at a time. A separate
+[checkpoint audit](#what-did-the-earlier-training-change) tests the original training runs.
+The matched 4M experiment
 times transformer computation from a tokenized prompt already on the device to the first greedy
 prediction. Total time includes greedy decoding through the stop token. Model load, first-run
 compilation, tokenization and service overhead are excluded. Times use wall clocks synchronized
@@ -387,4 +389,158 @@ two of four answers were correct. These small counts cannot isolate the cause.
 
 ```sh
 modal run --detach --write-result /tmp/prose4m.json eval_realworld_modal.py::prose --length 4000000 --seeds 293,647,971 --variants readout512,linked --incremental --skip-rows 500000
+```
+
+## Host cache and repeated turns
+
+[The adapter](qwen35_hssa.py) uses the same strict, incremental index for both
+KV placements. On the host path, one physical address combines the KV head
+and page ID. A GPU kernel reads unique pages directly from pinned host memory
+into a compact GPU buffer. One query tile skips the deduplication sort.
+The control gathers the same bytes with CPU indexing before copying to the GPU.
+Both use the same staged attention kernel, logical page IDs and causal mask.
+
+### Single layer on an L4
+
+[Six warm trials](results/qwen_offload_l4.json) measured one global attention
+layer with synthetic BF16 inputs, FP8 cache, 16 query heads, four KV heads,
+width 256, 64 remote pages and 16 preceding local pages. The 131,072-token
+run used eight chunks of 16,384 and a 16-step decode. We rotated the order
+of all three methods. At 4M we populated keys and values for all four million
+positions and alternated the two transfer methods on identical 16-step
+continuations. No 4M prefix attention was timed on the L4.
+
+| Median | Resident GPU | Host gather and copy | Mapped host reads | Host speedup |
+| --- | ---: | ---: | ---: | ---: |
+| 131,072 prefill | 336 ms | 857 ms | 506 ms | 1.69× |
+| 131,072 decode per step | 1.75 ms | 6.11 ms | 3.46 ms | 1.77× |
+| 4M decode per step | — | 7.04 ms | 4.15 ms | 1.70× |
+
+Every measured output tensor matched the resident FP8 control exactly.
+Resident KV plus a duplicate host copy coexisted for this single-layer test.
+It excludes model projections and the other 31 layers.
+
+### All 32 layers on one L40S
+
+[Full-model trial](results/qwen_offloaded_chat.json) on one L40S with 96 GiB of host
+RAM, the base BF16 model, E4M3 KV, 16× YaRN, strict routing and 16,384-token
+chunks. PyTorch 2.15.0+cu132 and Transformers 5.26.0. The routing budget matches
+the layer test. Each measurement starts from device input IDs and includes all
+model layers. Both methods generated the correct 20-token response on each
+repeated-background probe. The order was reversed on the second prompt.
+
+| 131,072 tokens | Staged first | Mapped first | Staged finish | Mapped finish |
+| --- | ---: | ---: | ---: | ---: |
+| Seed 82 | 9.951 s | 9.566 s | 14.853 s | 10.751 s |
+| Seed 311 | 10.068 s | 9.599 s | 11.371 s | 10.770 s |
+| Mean | 10.010 s | 9.582 s | 13.112 s | 10.760 s |
+
+The ratios of sums are 1.04× to the first token and 1.22× through the
+answer. The initial warmup used mapped reads on a shorter prefix. The first
+staged decode was unusually slow. The second pair alone gives 1.06× through
+the answer. These two prompts do not estimate steady-state throughput.
+
+### One 4M conversation on that L40S
+
+A fresh WikiText-103 background after skipping 650,000 rows contained synthetic
+records and distractors from [the alternate conversation generator](long_probe.py),
+seed 1723. The **same token-identical 4,000,000-token prefix** supported all
+five questions. With mapped reads, prefill alone took **473.96 seconds** and
+peaked at **12.97 GB** in PyTorch GPU allocations. The eight host KV buffers
+used 65.57 GB and the GPU boxes used 1.63 GB, including 2,048 spare positions.
+The older L40S report gave 326.39 s and 15.24 GB on a different prompt
+and software path. There is no paired transfer speedup at 4M.
+
+Each branch restores the recurrent state and unfinished index nodes and reuses
+the completed pages. A second pass over the first question reproduced the
+first sparse answer hash after all other turns. The full scan visits every
+cached key on the question, one global layer at a time, then decodes sparsely.
+An FP8 suffix check against BF16 attention on 2,051 keys and 65 query rows
+gave 0.00322 relative L2 error.
+
+| Method | Correct | Median first | Median finish | Peak GPU GB | Correct tasks |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Sparse, 32 rows per tile | 1/5 | 94 ms | 214 ms | 10.21 | Absent |
+| Independent question rows | 1/5 | 201 ms | 264 ms | 10.43 | Absent |
+| Full scan of question | 1/5 | 5,175 ms | 6,361 ms | 18.71 | Absent |
+| Sparse prefix with excerpt replay | 1/5 | 189 ms | 313 ms | 10.37 | Tracking |
+| Short prompt with excerpts | 3/5 | 101 ms | 198 ms | 10.22 | Bindings, tracking, update |
+
+The three unchanged prompts per task shared identical suffix hashes. The
+two excerpt methods changed the input. They used up to eight 44-word
+passages, including all 11 annotated records across the four answerable
+questions. The short prompts used 863 tokens at the median, including 256
+recent tokens. The table adds measured search and prompt assembly times
+to the two excerpt rows. Tokenization of the background took 9.74 s.
+The separate 113 MB search index took 3.33 s to build.
+
+All responses used greedy decoding with a cap of 40 tokens. The medians
+include errors and early stops. The slowest first token for ordinary sparse
+routing took 1.84 s, so 94 ms is not a latency guarantee. The short prompts
+were tested first, with the same long-context cache allocation in place.
+A larger test with more histories is needed to establish generalization.
+
+### Reproduction and access
+
+The Modal runs below are billable. The local tests check shapes, address
+mapping, prefix isolation, capacity, sequence state and all archived answer
+hashes. Neither command deploys a server.
+
+```sh
+python -m pytest -q test_offload.py test_qwen_cache.py test_incremental_tree.py
+modal run --detach --write-result /tmp/layer.json diag_cpu_kv.py::diag
+modal run --detach --write-result /tmp/chat.json eval_realworld_modal.py::offloaded_chat
+```
+
+For an existing single-user model, patch once with `offload_config()` and call
+`enable_cpu_offload_kv_cache(model, max_len, incremental=True, mapped=True)`.
+Create `OffloadedSession(model)`, call `remember(prefix_ids)` and pass **only
+the new suffix** to `generate(ids, max_new=40, stop={tok.eos_token_id})`.
+Both tensors are shaped `[1, tokens]`. Calling `generate` multiple times
+branches from the same saved history. It never promotes answers into the
+prefix. The session must exclusively own the buffers. The [experimental
+HTTP server](serve_modal.py) starts a new session on every request and has
+no built-in authentication. It reports whether the historical checkpoint
+was present. A deployed server with that checkpoint uses different weights
+from these base-model trials.
+
+## What did the earlier training change?
+
+The original training examples placed the records in the same order as the expected
+answers. A model could return the values in document order without following the
+requested order. In the [32K audit](results/qwen_order_audit.json), two sets of three
+named values each appeared at 15%, 50% and 85% depth in two different arrangements.
+We saved these four prefixes and asked for all six orders of the three records.
+Each row below uses the same 24 questions, with only two independent sets of values.
+
+| Weights | Attention | Pairs correct | All three pairs | Requested order | Literal exact |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Base | Dense | 72/72 | 24/24 | 23/24 | 22/24 |
+| Base | Sparse | 72/72 | 24/24 | 23/24 | 23/24 |
+| 32K checkpoint | Sparse | 71/72 | 23/24 | 23/24 | 23/24 |
+| Final 128K checkpoint | Sparse | 71/72 | 23/24 | 23/24 | 23/24 |
+| 30-step KL polish | Sparse | 72/72 | 24/24 | 23/24 | 23/24 |
+
+Every method followed the requested order on all four questions matching document
+order and on 19 of the other 20. Training showed no gain on this test. These short,
+repeated-background prompts tell us little about recall at four million tokens.
+We used BF16 weights, E4M3 KV, 16× YaRN, greedy decoding and a 48-token cap on
+one L40S. Sparse runs used the same strict 64-page router with 16 preceding pages.
+The audit verifies that the final and 128K files hold identical attention tensors.
+The older checkpoint step counters restart between jobs. They cannot be summed
+as if each file represented an independent training run.
+
+The [new sampler](qwen_training.py) independently permutes the requested order
+and record placement, inserts complete records and draws unique variable names.
+New training runs use the strict router and save under `qwen35-4b-hssa-strict`.
+Warm starts preserve available metrics and sampler state, restart the optimizer
+and schedule, and keep the base attention weights for the teacher. None of the
+checkpoints above were trained with this revised sampler.
+
+The audit requires the historical attention checkpoints on the training volume.
+It evaluates existing weights and incurs GPU charges.
+
+```sh
+python -m pytest -q test_qwen_training.py test_score_probes.py
+modal run --detach --write-result /tmp/order.json eval_paper_modal.py::order_audit
 ```

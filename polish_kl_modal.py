@@ -1,12 +1,16 @@
-"""KL-anchored multi-format polish for NoPE-Tree (eliminates MK-NIAH format overfitting).
+"""KL-anchored multi-format polish for NoPE-Tree.
 
 Starts from a 50/50 WiSE-FT blend of base Qwen3.5-4B + hssa_attn.pt and runs
 30 steps @ 32K on Modal H200 with:
   - Continuous KL-distillation anchor (0.5 * KL(dense_teacher || nope_tree))
   - Diverse prompt templates across MK-NIAH, RULER-VT, Code-Trace, and real WikiText prose
-Saves `/checkpoints/qwen35-4b-hssa-4m/nope_tree_final.pt`.
+Saves `/checkpoints/qwen35-4b-hssa-strict/nope_tree_final.pt`.
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -24,8 +28,9 @@ image = (
         "datasets",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "qwen_training.py", "/root/qwen_training.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 _WORDS = [
@@ -46,7 +51,8 @@ _KEY_STYLES = [
     volumes={"/cache": hf_cache, "/checkpoints": ckpt_vol},
     timeout=3600,
 )
-def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
+def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6,
+           save_name: str = "qwen35-4b-hssa-strict"):
     import os
     import random
     import time
@@ -55,6 +61,7 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
     from datasets import load_dataset
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
     from hssa_core import HSSAConfig
+    from qwen_training import bindings, pack_sample
     from qwen35_hssa import get_qwen35_layers, patch_qwen35_with_hssa, set_hssa_enabled
 
     device = torch.device("cuda")
@@ -79,6 +86,8 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
     model.gradient_checkpointing_enable()
 
     hssa_cfg = HSSAConfig(
+        strict_causal=True,
+        radius_weight=0.10,
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -101,7 +110,7 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
     }
 
     # Initialize student from 50/50 WiSE-FT blend of base + trained hssa_attn.pt
-    prev_ckpt = torch.load("/checkpoints/qwen35-4b-hssa-4m/hssa_attn.pt", map_location="cpu", weights_only=False)
+    prev_ckpt = torch.load(f"/checkpoints/{save_name}/hssa_attn.pt", map_location="cpu", weights_only=True)
     with torch.no_grad():
         for idx, sd in prev_ckpt["state_dict"].items():
             idx = int(idx)
@@ -134,11 +143,9 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
         kind = rng.choice(["mk_niah", "mk_niah", "multihop_vt", "code_trace"])
         if kind == "mk_niah":
             knames = list(rng.choice(_KEY_STYLES))
-            vals = [f"{rng.choice(_WORDS)}-{rng.randint(1000, 9999)}" for _ in knames]
-            depths = sorted([rng.uniform(0.08, 0.28), rng.uniform(0.40, 0.62), rng.uniform(0.74, 0.92)])
-            inserts = [(d, tok.encode(f"\n[VAULT RECORD] {k} = {v}\n", add_special_tokens=False)) for d, k, v in zip(depths, knames, vals)]
-            q_txt = f"\n\nRetrieve the exact values for {knames[0]}, {knames[1]}, and {knames[2]} from the document above."
-            a_txt = f"{knames[0]}={vals[0]}, {knames[1]}={vals[1]}, {knames[2]}={vals[2]}"
+            vals = [f"{rng.choice(_WORDS)}-{n}" for n in rng.sample(range(1000, 10000), len(knames))]
+            depths = [rng.uniform(0.08, 0.28), rng.uniform(0.40, 0.62), rng.uniform(0.74, 0.92)]
+            inserts, q_txt, a_txt = bindings(tok, knames, vals, depths, rng)
         elif kind == "multihop_vt":
             code = f"{rng.choice(_WORDS)}-{rng.randint(1000, 9999)}"
             v1, v2, v3 = f"VAR_{rng.randint(100,399)}", f"VAR_{rng.randint(400,699)}", f"VAR_{rng.randint(700,999)}"
@@ -164,17 +171,12 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
 
         q_ids = tok.encode(q_txt, add_special_tokens=False)
         a_ids = tok.encode(a_txt + "<|im_end|>", add_special_tokens=False)
-        n_fill = seq_len - len(prefix) - len(q_ids) - len(mid) - len(a_ids) - sum(len(t) for _, t in inserts)
-        hay = make_real_haystack(max(256, n_fill))
-        for d, it in sorted(inserts, key=lambda x: x[0], reverse=True):
-            pos = int(len(hay) * d)
-            hay[pos:pos] = it
-        prompt = prefix + hay + q_ids + mid
-        full = (prompt + a_ids)[:seq_len]
-        return kind, full, min(len(prompt), len(full) - 1)
+        full, prompt_len = pack_sample(seq_len, prefix, q_ids, mid, a_ids, inserts, make_real_haystack)
+        return kind, full, prompt_len
 
     model.train()
     print(f"\n=== KL-Anchored Multi-Format Polish ({steps} steps @ {seq_len:,d} real-prose tokens) ===", flush=True)
+    metrics = []
     for step in range(1, steps + 1):
         t0 = time.perf_counter()
         kind, ids, prompt_len = make_sample()
@@ -213,12 +215,13 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
         gn = torch.nn.utils.clip_grad_norm_(trainable, 1.0).item()
         opt.step()
         dt = time.perf_counter() - t0
+        metrics.append(dict(step=step, kind=kind, ce=ce.item(), kl=kl.item(), grad_norm=gn, dt=dt))
         if step % 5 == 0 or step == 1 or step == steps:
             print(f"  [Polish {step:2d}/{steps}] task={kind:11s} ce={ce.item():.4f} kl={kl.item():.4f} gn={gn:.2f} {dt:.2f}s", flush=True)
         del x, s_logits, t_logits
         torch.cuda.empty_cache()
 
-    out_path = "/checkpoints/qwen35-4b-hssa-4m/nope_tree_final.pt"
+    out_path = f"/checkpoints/{save_name}/nope_tree_final.pt"
     torch.save(
         {
             "base_model": BASE_ID,
@@ -226,6 +229,8 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
             "hssa_cfg": hssa_cfg.__dict__,
             "yarn_factor": 16.0,
             "polish_steps": steps,
+            "polish_history": metrics,
+            "curriculum": "permuted_bindings_v1",
             "state_dict": {idx: layers[idx].self_attn.state_dict() for idx in patched},
         },
         out_path,
@@ -235,5 +240,5 @@ def polish(steps: int = 30, seq_len: int = 32768, lr: float = 8e-6):
 
 
 @app.local_entrypoint()
-def main():
-    polish.remote()
+def main(save_name: str = "qwen35-4b-hssa-strict"):
+    polish.remote(save_name=save_name)
