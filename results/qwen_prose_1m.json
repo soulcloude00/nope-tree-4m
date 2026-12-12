@@ -1,0 +1,369 @@
+{
+  "env": {
+    "model": "Qwen/Qwen3.5-4B",
+    "gpu": "NVIDIA H200",
+    "torch": "2.15.0+cu132",
+    "factor": 4.0,
+    "length": 1000000,
+    "choices": [
+      "individual32",
+      "readout512",
+      "reduced16"
+    ],
+    "fingerprint": "7dabb830ac9ebb0d",
+    "kernels": {
+      "mlp": {
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "rms": {
+        "relative_l2": 1.1257987353019416e-05,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 149,
+      "task": "bindings",
+      "depths": [
+        0.11066612612244586,
+        0.46027531907226255,
+        0.7708091186010109
+      ],
+      "expected": "ORBIT-1643 CIPHER-7555 COBALT-1770",
+      "digest": "00ece6150431548f64ececab89a816f82640f8c9153535bbbb337a360a7e8679",
+      "individual32": {
+        "exact": false,
+        "generated": 9,
+        "matched": 0,
+        "answer_hash": "f7fe5fb366f84fea49b665b1afd70888d158873d81c571158bb08f9f97bc76bd",
+        "prefill_s": 23.2734,
+        "total_s": 23.6419,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": true,
+        "generated": 22,
+        "matched": 3,
+        "answer_hash": "39aa79bb5c916ea6fdcf67a4a48f582a056cfc9f129bd75114cf8a3ffff8faed",
+        "prefill_s": 20.0079,
+        "total_s": 22.0022,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": false,
+        "generated": 22,
+        "matched": 0,
+        "answer_hash": "3573ea2dd969b614556c9b46fe3ca3c255fa613a2902a552d6a43471ed9eabb5",
+        "prefill_s": 18.3479,
+        "total_s": 19.0205,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 149,
+      "task": "tracking",
+      "depths": [
+        0.11066612612244586,
+        0.46027531907226255,
+        0.7708091186010109
+      ],
+      "expected": "297119",
+      "digest": "bd31e0e2f97d0f7d02b0b1b2cb35a570ac2d27b6bb597dcc8ae3274e9d23fb5b",
+      "readout512": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "eae7eb4022da0e074441ecfab6e04d9105fb5b23807c8ca09dc36f95226a9935",
+        "prefill_s": 20.1155,
+        "total_s": 20.2981,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "eae7eb4022da0e074441ecfab6e04d9105fb5b23807c8ca09dc36f95226a9935",
+        "prefill_s": 18.4184,
+        "total_s": 18.6029,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 4,
+        "matched": 0,
+        "answer_hash": "4a81bf42d193fd4acbb683cbe880ee6f84b124f700be1b3c1452c694917be2de",
+        "prefill_s": 21.1836,
+        "total_s": 21.3495,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 149,
+      "task": "code",
+      "depths": [
+        0.11066612612244586,
+        0.46027531907226255,
+        0.7708091186010109
+      ],
+      "expected": "309",
+      "digest": "b73dcaf9b51885f55f5b7d8e08e61c57ecebfcbfda1e28048fe76ba2634850e7",
+      "reduced16": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "f369cb89fc627e668987007d121ed1eacdc01db9e28f8bb26f358b7d8c4f08ac",
+        "prefill_s": 18.427,
+        "total_s": 18.4887,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 1,
+        "matched": 0,
+        "answer_hash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "prefill_s": 21.1898,
+        "total_s": 21.2327,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "f369cb89fc627e668987007d121ed1eacdc01db9e28f8bb26f358b7d8c4f08ac",
+        "prefill_s": 20.18,
+        "total_s": 20.2432,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 503,
+      "task": "bindings",
+      "depths": [
+        0.1256447782573322,
+        0.4766326328784911,
+        0.7788194768624352
+      ],
+      "expected": "NOVA-1673 COBALT-7912 ORBIT-3027",
+      "digest": "f4299a85c6d4483bec84a58ca597543275c8f5246426d152163d5b821415bfec",
+      "individual32": {
+        "exact": false,
+        "generated": 9,
+        "matched": 0,
+        "answer_hash": "f7fe5fb366f84fea49b665b1afd70888d158873d81c571158bb08f9f97bc76bd",
+        "prefill_s": 21.1637,
+        "total_s": 21.5281,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 24,
+        "matched": 1,
+        "answer_hash": "df24d01486fa2bfaa2bc762dcef9666dea2412addcb9a286900da1b546345bfb",
+        "prefill_s": 20.1883,
+        "total_s": 20.914,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": false,
+        "generated": 24,
+        "matched": 1,
+        "answer_hash": "df24d01486fa2bfaa2bc762dcef9666dea2412addcb9a286900da1b546345bfb",
+        "prefill_s": 18.4533,
+        "total_s": 19.1796,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 503,
+      "task": "tracking",
+      "depths": [
+        0.1256447782573322,
+        0.4766326328784911,
+        0.7788194768624352
+      ],
+      "expected": "540577",
+      "digest": "b5a3289fe350dc3d1457440d9e3a9b5ce1211c931d3d7093a02bb4895ba42631",
+      "readout512": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "3b7bf0e7748d1b6f7f9ae07a02396e29e8f68eede322ded8e6cc89c6e6e4f5f9",
+        "prefill_s": 20.1946,
+        "total_s": 20.3771,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "3b7bf0e7748d1b6f7f9ae07a02396e29e8f68eede322ded8e6cc89c6e6e4f5f9",
+        "prefill_s": 18.4873,
+        "total_s": 18.6668,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 1,
+        "matched": 0,
+        "answer_hash": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "prefill_s": 21.2438,
+        "total_s": 21.2871,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 503,
+      "task": "code",
+      "depths": [
+        0.1256447782573322,
+        0.4766326328784911,
+        0.7788194768624352
+      ],
+      "expected": "86",
+      "digest": "2bd5ad8e18f9f0c6315e687d675fa04f8bac93b5f9b23dda143dbbeaadac7220",
+      "reduced16": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9",
+        "prefill_s": 18.4619,
+        "total_s": 18.5247,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 1,
+        "matched": 0,
+        "answer_hash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "prefill_s": 21.2237,
+        "total_s": 21.2669,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9",
+        "prefill_s": 20.1917,
+        "total_s": 20.2551,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 881,
+      "task": "bindings",
+      "depths": [
+        0.2004234615583937,
+        0.4473019466655392,
+        0.8171380214180063
+      ],
+      "expected": "COBALT-5704 AMBER-1073 PULSE-3281",
+      "digest": "b210fa6b67e53fff469c3d56ba9b6b0c49b95cf0fdf344930db65a8875540cd5",
+      "individual32": {
+        "exact": false,
+        "generated": 9,
+        "matched": 0,
+        "answer_hash": "f7fe5fb366f84fea49b665b1afd70888d158873d81c571158bb08f9f97bc76bd",
+        "prefill_s": 21.2202,
+        "total_s": 21.5976,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": true,
+        "generated": 22,
+        "matched": 3,
+        "answer_hash": "782094ae4683833a2d952680e5190be9c4d4eb53d0622c05a536c9b96025d290",
+        "prefill_s": 20.2105,
+        "total_s": 20.8852,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": false,
+        "generated": 24,
+        "matched": 1,
+        "answer_hash": "4de3bee8a69dc8dca92efd80262a878a9640d4b3aa57b73d3979be6aa169e54a",
+        "prefill_s": 18.4739,
+        "total_s": 19.2223,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 881,
+      "task": "tracking",
+      "depths": [
+        0.2004234615583937,
+        0.4473019466655392,
+        0.8171380214180063
+      ],
+      "expected": "931394",
+      "digest": "7414698c34c74f6ddb777c66ff3b087e098ea54265a0016bd11e927dff9dbf75",
+      "readout512": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "e9fe0a8deef0b3db187a04af52f0f77bff4a6f91526a47c5fcb13acc69c95700",
+        "prefill_s": 20.2123,
+        "total_s": 20.4011,
+        "peak_gb": 29.858
+      },
+      "reduced16": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "e9fe0a8deef0b3db187a04af52f0f77bff4a6f91526a47c5fcb13acc69c95700",
+        "prefill_s": 18.4802,
+        "total_s": 18.6639,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 4,
+        "matched": 0,
+        "answer_hash": "2cca79c8bea8c45fd000683f547dc282156b38391b9b05e8552d51ce1af3b902",
+        "prefill_s": 21.3002,
+        "total_s": 21.4673,
+        "peak_gb": 29.858
+      }
+    },
+    {
+      "seed": 881,
+      "task": "code",
+      "depths": [
+        0.2004234615583937,
+        0.4473019466655392,
+        0.8171380214180063
+      ],
+      "expected": "183",
+      "digest": "d44fc0a4bc9ecd1d3b280c5ece817fab7d60947904c1b928892b3e5a2ed2c96a",
+      "reduced16": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
+        "prefill_s": 18.4573,
+        "total_s": 18.5214,
+        "peak_gb": 29.858
+      },
+      "individual32": {
+        "exact": false,
+        "generated": 1,
+        "matched": 0,
+        "answer_hash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "prefill_s": 21.3569,
+        "total_s": 21.4043,
+        "peak_gb": 29.858
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
+        "prefill_s": 20.185,
+        "total_s": 20.2499,
+        "peak_gb": 29.858
+      }
+    }
+  ]
+}

@@ -42,6 +42,7 @@ class HSSAConfig:
     strict_causal: bool = False    # opt in to prefix-only routing, leaving published runs reproducible
     fused_children: bool = False   # score indexed child boxes in registers on BF16 CUDA
     heads_per_program: int = 1     # pack query heads that share an identical routed KV list
+    coverage_blocks: int = 0       # optional uniformly spaced distant pages in strict mode
 
 
 # ---------------------------------------------------------------------------
@@ -324,9 +325,23 @@ def route_blocks_hierarchical(
         local_ids = torch.where(local_ids <= max_causal_c[:, None], local_ids, torch.full_like(local_ids, -1))
         local_ids = local_ids[None, None, :, :].expand(B, H_kv, -1, -1)
 
+        if cfg.coverage_blocks:
+            if not cfg.strict_causal or cfg.coverage_blocks < 0:
+                raise ValueError("Coverage pages require strict routing and a positive count")
+            # Choose the midpoint of each equal-width stratum in the distant
+            # region. Compact duplicates after merging with the semantic beam.
+            j = torch.arange(cfg.coverage_blocks, device=device)
+            span = (local_start_c[:, None] - cfg.sink_blocks).clamp_min(0)
+            uniform = cfg.sink_blocks + (span * (2*j+1)) // (2*cfg.coverage_blocks)
+            uniform.masked_fill_(span == 0, -1)
+            retrieved = torch.cat((retrieved, uniform[None,None].expand(B, H_kv, -1, -1)), -1)
         all_blocks = torch.cat([sink_ids, retrieved, local_ids], dim=-1).to(torch.int32)
         sortable = torch.where(all_blocks >= 0, all_blocks, torch.full_like(all_blocks, sentinel))
         sorted_blocks, _ = torch.sort(sortable, dim=-1)
+        if cfg.coverage_blocks:
+            duplicate = sorted_blocks[..., 1:] == sorted_blocks[..., :-1]
+            sorted_blocks[..., 1:].masked_fill_(duplicate, sentinel)
+            sorted_blocks = sorted_blocks.sort(-1).values
         valid_mask = sorted_blocks < sentinel
         out_block_indices.append(torch.where(valid_mask, sorted_blocks, torch.full_like(sorted_blocks, -1)))
         out_num_blocks.append(valid_mask.sum(dim=-1).to(torch.int32))
@@ -497,6 +512,8 @@ if HAS_TRITON:
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         HEAD_DIM: tl.constexpr,
+        TILE: tl.constexpr,
+        PACK: tl.constexpr,
     ):
         """Fused block-sparse FlashAttention over a GPU scratchpad staged from CPU RAM.
 
@@ -504,15 +521,19 @@ if HAS_TRITON:
         logical sequence block index for exact causal masking & L_k bounds.
         """
         pid_m = tl.program_id(0).to(tl.int64)
-        pid_h = tl.program_id(1).to(tl.int64)
+        pid_h = tl.program_id(1).to(tl.int64) * PACK
         pid_b = tl.program_id(2).to(tl.int64)
         pid_kv = pid_h // G
 
-        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M).to(tl.int64)
+        # Short suffixes may use one support per row. Pack heads sharing a KV
+        # list to fill the matrix multiply, and mask extra rows in the last tile.
+        row = tl.arange(0, BLOCK_M).to(tl.int64)
+        offs_m = pid_m * TILE + row % TILE
+        offs_h = pid_h + row // TILE
         offs_d = tl.arange(0, HEAD_DIM).to(tl.int64)
-        mask_m = offs_m < L_q
+        mask_m = (offs_m < L_q) & (row < TILE * PACK)
 
-        q_ptrs = Q + pid_b * stride_qb + pid_h * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
+        q_ptrs = Q + pid_b * stride_qb + offs_h[:, None] * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
         q = tl.load(q_ptrs, mask=mask_m[:, None], other=0.0)
 
         m_i = tl.full([BLOCK_M], float("-inf"), dtype=tl.float32)
@@ -558,7 +579,7 @@ if HAS_TRITON:
             m_i = m_ij
 
         acc = acc / tl.maximum(l_i[:, None], 1e-6)
-        o_ptrs = Out + pid_b * stride_ob + pid_h * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
+        o_ptrs = Out + pid_b * stride_ob + offs_h[:, None] * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
         tl.store(o_ptrs, acc.to(Out.dtype.element_ty), mask=mask_m[:, None])
 
 
@@ -587,7 +608,11 @@ def hssa_block_sparse_triton_staged(
     out = torch.empty_like(q)
 
     N_q_tiles = (L_q + cfg.q_block_size - 1) // cfg.q_block_size
-    grid = (N_q_tiles, H_q, B)
+    pack = cfg.heads_per_program
+    if (pack < 1 or G % pack or H_q % H_kv or cfg.q_block_size < 1
+            or cfg.q_block_size * pack > 64):
+        raise ValueError("Packed rows must fit a tile and share a KV head")
+    grid = (N_q_tiles, H_q // pack, B)
 
     _hssa_fwd_staged_kernel[grid](
         q, k_stage, v_stage, out,
@@ -601,7 +626,9 @@ def hssa_block_sparse_triton_staged(
         L_q, L_k, q_start_pos,
         sm_scale,
         G=G,
-        BLOCK_M=cfg.q_block_size,
+        BLOCK_M=max(16, triton.next_power_of_2(cfg.q_block_size * pack)),
+        TILE=cfg.q_block_size,
+        PACK=pack,
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
         num_warps=8 if D == 512 else 4,

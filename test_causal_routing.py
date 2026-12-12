@@ -100,3 +100,24 @@ def test_omitted_softmax_mass_bounds_one_head(rotary):
         epsilon = (z_missing - z_kept).sigmoid()
         assert epsilon <= (z_bound - z_kept).sigmoid() + 1.e-10
         assert (dense-sparse).norm() <= 2*epsilon*v.norm(dim=-1).amax() + 1.e-10
+
+
+def test_uniform_pages_are_causal_disjoint_and_repeat_free():
+    cfg = replace(CFG, block_size=2, q_block_size=1, strict_causal=True, coverage_blocks=8,
+                  local_window_blocks=2, top_k_blocks=2, sink_blocks=1, min_root_nodes=6)
+    k = torch.randn(2, 2, 177, 8)
+    q = torch.randn(2, 4, 177, 8)
+    levels = build_causal_tree(k, cfg.block_size, cfg.branch_factor, cfg.min_root_nodes)
+    ids, counts = route_blocks_hierarchical(q, levels, cfg)
+    for i in range(177):
+        end = i//2
+        span = max(0, end-3)
+        expected = set(range(max(0, end-2), end+1)) | {0}
+        if span:
+            expected.update(1+(span*(2*j+1))//16 for j in range(8))
+        row = ids[0, 0, i, :counts[0,0,i]].tolist()
+        assert expected <= set(row)
+        assert row == sorted(set(row)) and max(row) == end
+        assert len(row) <= 14
+    with pytest.raises(ValueError):
+        route_blocks_hierarchical(q, levels, replace(cfg, strict_causal=False))

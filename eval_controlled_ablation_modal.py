@@ -1,4 +1,7 @@
-"""Controlled 5-Way Head-to-Head Official NVIDIA/RULER @ 128K Comparison on Modal H200.
+"""NVIDIA RULER experiments on Modal H200.
+
+Use --readout --prefixed for 13 tasks with the upstream answer continuation.
+The original five-way evaluation and three-way pilot omit this continuation.
 
 Tests all 5 methods on Qwen/Qwen3.5-4B (zero-shot, native 262K RoPE) with matched
 sparse budgets (64 retrieved + 16 previous local + 1 sink, plus the current block),
@@ -7,7 +10,7 @@ with both the chunked-prefill causal-mask bug and decode min_root_nodes bug FIXE
   1. Dense (fixed causal mask)
   2. Quest-Full        (full 256 RoPE+NoPE dims, flat 64-tok boxes, λ=1.0)
   3. NoPE-Quest        (192 NoPE dims only, flat 64-tok boxes, λ=1.0)
-  4. NoPE-Tree (λ=0.1) (192 NoPE dims only, 2-level tree, λ=0.10)
+  4. NoPE-Tree (λ=0.1) (192 NoPE dims only, flat at 128K, λ=0.10)
   5. NoPE-Centroid     (192 NoPE dims only, flat 64-tok centroids, λ=0.0)
 
 Saves JSON to `/checkpoints/qwen35-4b-hssa-4m/controlled_ruler_128k.json`.
@@ -50,6 +53,7 @@ image = (
         "cd /opt/RULER/scripts/data/synthetic/json && python download_paulgraham_essay.py && bash download_qa_dataset.sh",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
+    .add_local_file(root / "incremental_tree.py", "/root/incremental_tree.py")
     .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
     .add_local_file(root / "qwen_readout.py", "/root/qwen_readout.py")
     .add_local_file(root / "qwen_kernels.py", "/root/qwen_kernels.py")
@@ -64,40 +68,39 @@ RULER_TASKS = [
 ]
 
 
-@app.function(
-    image=image,
-    gpu="H200",
-    volumes={"/cache": hf_cache, "/checkpoints": ckpt_vol},
-    timeout=7200,
-)
-def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: bool = False,
-                        readout: bool = False, seed: int = 42):
+def resolve_words():
+    """A shallow checkout without git-lfs can contain the pointer instead of the vocabulary."""
+    import hashlib
+    import json
+    import subprocess
+    from urllib.request import urlopen
+
+    repo = Path("/opt/RULER")
+    name = "scripts/data/synthetic/json/english_words.json"
+    path = repo / name
+    data = path.read_bytes()
+    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+        oid = next(line.split(":")[1] for line in data.decode().splitlines() if line.startswith("oid sha256:"))
+        with urlopen(f"https://media.githubusercontent.com/media/NVIDIA/RULER/{sha}/{name}", timeout=90) as source:
+            data = source.read(32*1024*1024)
+        if hashlib.sha256(data).hexdigest() != oid:
+            raise ValueError("Word list checksum mismatch")
+        path.write_bytes(data)
+    if not data.lstrip().startswith(b"{") or not isinstance(json.loads(data), dict):
+        raise ValueError(f"Missing upstream word data ({len(data)} bytes, header {data[:42]!r})")
+
+
+def prepare_tasks(selected, seq_len, num_samples, seed):
     import json
     import os
     import subprocess
-    import sys
-    import time
-    from pathlib import Path
-    import torch
-    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
-    from hssa_core import HSSAConfig
-    from qwen35_hssa import get_qwen35_layers, patch_qwen35_with_hssa, set_hssa_enabled
 
-    sys.path.insert(0, "/opt/RULER/scripts/eval/synthetic")
-    from constants import string_match_all, string_match_part
-
-    device = torch.device("cuda")
-    if audit and readout:
-        raise ValueError("Select one experiment")
-    if readout and (not 8192 <= seq_len <= 262144 or not 1 <= num_samples <= 100):
-        raise ValueError("Use a native context length and 1 to 100 samples")
-    label = "Readout" if readout else "Three-way audit" if audit else "Controlled five-way"
-    selected = RULER_TASKS + (["cwe"] if readout else [])
-    print(f"GPU: {torch.cuda.get_device_name(0)} | {label} NVIDIA/RULER @ {seq_len:,d}", flush=True)
-
-    # 1. Prepare official RULER 128K tasks once
-    save_dir = f"/tmp/ruler_{seq_len}"
+    if "cwe" in selected:
+        resolve_words()
+    save_dir = f"/tmp/ruler_{seq_len}_{seed}_{num_samples}"
     os.makedirs(save_dir, exist_ok=True)
+    task_files = {}
     for task in selected:
         tdir = os.path.join(save_dir, task)
         os.makedirs(tdir, exist_ok=True)
@@ -115,11 +118,8 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: boo
             "--random_seed", str(seed),
         ]
         process = subprocess.run(cmd, cwd="/opt/RULER/scripts/data", capture_output=True, text=True)
-        if process.returncode:
-            raise RuntimeError(f"{task} generation failed: {process.stderr[-600:]}")
-
-    task_files = {}
-    for task in selected:
+        if process.returncode or "Error output:" in process.stdout:
+            raise RuntimeError(f"{task} generation failed: {process.stdout[-950:]} {process.stderr[-450:]}")
         cands = list(Path(save_dir, task).rglob("*.jsonl"))
         if len(cands) != 1:
             raise ValueError(f"Expected one validation set for {task}, got {len(cands)}")
@@ -128,6 +128,61 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: boo
         if len(task_files[task]) != num_samples:
             raise ValueError(f"Wrong sample count for {task}")
     print(f"Prepared {len(task_files)} official RULER tasks @ {seq_len:,d} ({num_samples} samples each)", flush=True)
+
+    return task_files
+
+
+@app.function(image=image, volumes={"/cache": hf_cache}, timeout=900)
+def check_task(task: str = "cwe", seq_len: int = 131072, num_samples: int = 10, seed: int = 97):
+    """Check upstream task generation without reserving a GPU."""
+    import subprocess
+
+    if task not in RULER_TASKS + ["cwe"]:
+        raise ValueError("Unknown task")
+    print(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd="/opt/RULER", text=True))
+    prepare_tasks([task], seq_len, num_samples, seed)
+
+
+@app.function(
+    image=image,
+    gpu="H200",
+    volumes={"/cache": hf_cache, "/checkpoints": ckpt_vol},
+    timeout=7200,
+)
+def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: bool = False,
+                        readout: bool = False, seed: int = 42, prefixed: bool = False, coverage: str = ""):
+    import json
+    import sys
+    import time
+    import torch
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    from hssa_core import HSSAConfig
+    from qwen35_hssa import get_qwen35_layers, patch_qwen35_with_hssa, set_hssa_enabled
+
+    sys.path.insert(0, "/opt/RULER/scripts/eval/synthetic")
+    from constants import string_match_all, string_match_part
+
+    device = torch.device("cuda")
+    if prefixed and not readout:
+        raise ValueError("Use --readout for the prefixed protocol")
+    if audit and readout:
+        raise ValueError("Select one experiment")
+    if readout and (not 8192 <= seq_len <= 262144 or not 1 <= num_samples <= 100):
+        raise ValueError("Use a native context length and 1 to 100 samples")
+    label = "Readout" if readout else "Three-way audit" if audit else "Controlled five-way"
+    selected = RULER_TASKS + (["cwe"] if readout else [])
+    variants = ("dense", "final65", "readout512")
+    if coverage:
+        if not readout or not prefixed or coverage not in ("screen", "wide", "uniform", "local"):
+            raise ValueError("Coverage experiments require --readout --prefixed and a known variant")
+        if coverage == "screen":
+            selected = ["niah_multikey_2", "niah_multivalue", "qa_1", "cwe"]
+            variants = ("readout512", "wide", "uniform", "local")
+        else:
+            variants = ("dense", "readout512", coverage)
+    print(f"GPU: {torch.cuda.get_device_name(0)} | {label} NVIDIA/RULER @ {seq_len:,d}", flush=True)
+
+    task_files = prepare_tasks(selected, seq_len, num_samples, seed)
 
     cfg = AutoConfig.from_pretrained(BASE_ID)
     tok = AutoTokenizer.from_pretrained(BASE_ID)
@@ -192,14 +247,14 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: boo
         ("Dense (fixed causal)", False, "full", 65536, 1.0),
         ("Quest-Full (RoPE+NoPE, λ=1.0)", True, "full", 65536, 1.0),
         ("NoPE-Quest (NoPE only, λ=1.0)", True, "nope", 65536, 1.0),
-        ("NoPE-Tree (NoPE 2-lvl, λ=0.1)", True, "nope", 4096, 0.10),
+        ("NoPE-Tree (flat NoPE at 128K, λ=0.1)", True, "nope", 4096, 0.10),
         ("NoPE-Centroid (NoPE, λ=0.0)", True, "nope", 65536, 0.0),
     ]
 
     if readout:
         from qwen_readout import benchmark_readout
-        benchmark_readout(model, tok, task_files, patched, string_match_all, string_match_part, seed, seq_len)
-        return
+        return benchmark_readout(model, tok, task_files, patched, string_match_all, string_match_part,
+                                 seed, seq_len, prefixed=prefixed, variants=variants)
 
     if audit:
         # Fresh paired data. Never overwrite the original five-way results.

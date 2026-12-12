@@ -12,7 +12,11 @@ Evaluates zero-shot Qwen3.5-4B + NoPE-Box/NoPE-Tree (routing_mode='nope', lambda
 
 Saves JSON to `/checkpoints/qwen35-4b-hssa-4m/realworld_final.json`.
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -30,8 +34,14 @@ image = (
         "datasets",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "history_index.py", "/root/history_index.py")
+    .add_local_file(root / "lexical_pages.py", "/root/lexical_pages.py")
+    .add_local_file(root / "long_probe.py", "/root/long_probe.py")
+    .add_local_file(root / "qwen_readout.py", "/root/qwen_readout.py")
+    .add_local_file(root / "qwen_kernels.py", "/root/qwen_kernels.py")
+    .add_local_file(root / "incremental_tree.py", "/root/incremental_tree.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -301,3 +311,146 @@ def run_final_bench():
 @app.local_entrypoint()
 def main():
     run_final_bench.remote()
+
+
+@app.function(image=image, gpu="H200", volumes={"/cache": hf_cache}, timeout=14400, memory=32768)
+def longbench(length: int = 131072, start: int = 0, count: int = 503):
+    """Evaluate all rows in order with a declared head-tail cap. Save no document content."""
+    import json
+    from urllib.request import urlopen
+    import torch
+    from datasets import load_dataset
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from hssa_core import HSSAConfig
+    from long_probe import direct_answer, direct_ids
+    from qwen35_hssa import patch_qwen35_with_hssa
+    from qwen_kernels import check_kernels, fused_pointwise
+    from qwen_readout import make_runner
+
+    if not 8192 <= length <= 262144 or start < 0 or count < 1:
+        raise ValueError("Invalid length or row range")
+    revision = "2e00731f8d0bff23dc4325161044d0ed8af94c1e"
+    with urlopen(f"https://raw.githubusercontent.com/THUDM/LongBench/{revision}/prompts/0shot.txt", timeout=40) as f:
+        template = f.read().decode()
+    dataset = load_dataset("THUDM/LongBench-v2", split="train")
+    if start + count > len(dataset):
+        raise ValueError(f"Requested rows outside dataset of size {len(dataset)}")
+    torch.manual_seed(11)
+    tok = AutoTokenizer.from_pretrained(BASE_ID)
+    model = AutoModelForCausalLM.from_pretrained(BASE_ID, dtype=torch.bfloat16, device_map={"": 0}).eval()
+    config = HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64)
+    patched = patch_qwen35_with_hssa(model, config)
+    run = make_runner(model, tok, patched, length)
+    report = {"env": dict(dataset_size=len(dataset), fingerprint=dataset._fingerprint, cap=length,
+              template_revision=revision, torch=torch.__version__, gpu=torch.cuda.get_device_name(),
+              start=start, count=count, kernels=check_kernels(model)), "rows": []}
+    print("LB_ENV", json.dumps(report["env"]), flush=True)
+    with torch.inference_mode(), fused_pointwise(model):
+        for i in range(start, start+count):
+            row = dataset[i]
+            ids, full = direct_ids(tok, template, row, length)
+            x = torch.tensor([ids], device="cuda")
+            result = dict(index=i, id=row["_id"], domain=row["domain"], difficulty=row["difficulty"],
+                          length=row["length"], full=full, used=len(ids), expected=row["answer"].strip().upper())
+            order = ["dense", "readout512"]
+            if i == start:
+                for method in order:
+                    run(x, method, 2)
+            if i % 2:
+                order.reverse()
+            for method in order:
+                text, prefill, total, n = run(x, method, 128)
+                answer = direct_answer(text)
+                result[method] = dict(answer=answer, correct=answer == result["expected"], generated=n,
+                                      prefill_s=round(prefill, 4), total_s=round(total, 4))
+            report["rows"].append(result)
+            print("LB", json.dumps(result, allow_nan=False), flush=True)
+    return json.dumps(report, allow_nan=False, indent=2) + "\n"
+
+
+@app.function(image=image, gpu="H200", volumes={"/cache": hf_cache}, timeout=7200, memory=32768)
+def prose(length: int = 1000000, seeds: str = "149,503,881", variants: str = "individual32,readout512",
+          incremental: bool = False, skip_rows: int = 0):
+    """Zero-shot tests over sequential WikiText-103 prose without repeating a short filler."""
+    import hashlib
+    import json
+    import math
+    import time
+    from array import array
+
+    import torch
+    from datasets import load_dataset
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    from hssa_core import HSSAConfig
+    from long_probe import wiki_cases
+    from qwen35_hssa import patch_qwen35_with_hssa
+    from qwen_kernels import check_kernels, fused_pointwise
+    from qwen_readout import make_runner
+
+    choices = variants.split(",")
+    if not choices or len(set(choices)) != len(choices) or set(choices) - {"individual32", "readout512", "reduced16", "focus4", "focus8", "replay", "linked"}:
+        raise ValueError("Specify distinct sparse prefix methods")
+    if not 262144 <= length <= 4000000:
+        raise ValueError("Use 262144 to 4000000 tokens")
+    tok = AutoTokenizer.from_pretrained(BASE_ID)
+    corpus = load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train")
+    if not 0 <= skip_rows < len(corpus):
+        raise ValueError("Invalid corpus offset")
+    rows = iter(corpus.skip(skip_rows)) if skip_rows else iter(corpus)
+    torch.manual_seed(11)
+    cfg = AutoConfig.from_pretrained(BASE_ID)
+    text = getattr(cfg, "text_config", cfg)
+    factor = float(2**math.ceil(math.log2(length / 262144)))
+    text.rope_parameters.update(rope_type="yarn", factor=factor, original_max_position_embeddings=262144)
+    text.max_position_embeddings = max(length+256, int(262144*factor))
+    model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16, device_map={"": 0}).eval()
+    config = HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64)
+    patched = patch_qwen35_with_hssa(model, config)
+    run = make_runner(model, tok, patched, length, fp8=True, incremental=incremental)
+    result = dict(env=dict(model=BASE_ID, gpu=torch.cuda.get_device_name(), torch=torch.__version__,
+                           factor=factor, length=length, choices=choices, incremental=incremental,
+                           skip_rows=skip_rows, fingerprint=corpus._fingerprint,
+                           kernels=check_kernels(model)), rows=[])
+    if any(x.startswith("focus") for x in choices):
+        from qwen_kernels import check_hints
+        result["env"]["hint_relative_l2"] = check_hints()
+    with torch.inference_mode(), fused_pointwise(model):
+        for r, seed in enumerate(map(int, seeds.split(","))):
+            background = []
+            while len(background) < length:
+                s = next(rows)["text"]
+                if len(s.strip()) > 80:
+                    background.extend(tok.encode(s+"\n\n", add_special_tokens=False))
+            for j, (kind, ids, expected, depths, question_length) in enumerate(wiki_cases(tok, length, seed, background)):
+                x = torch.tensor([ids], device="cuda")
+                item = dict(seed=seed, task=kind, depths=depths, expected=expected,
+                            digest=hashlib.sha256(array("I", ids)).hexdigest())
+                shift = (3*r+j) % len(choices)
+                for method in choices[shift:] + choices[:shift]:
+                    config.top_k_blocks = config.beam_width = 16 if method == "reduced16" else 64
+                    bias = {"focus4": 4., "focus8": 8.}.get(method, 0.)
+                    path = "readout512" if method in ("reduced16", "replay", "linked") or bias else method
+                    if r == 0 and j == 0:
+                        run(x[:, :65536], path, 2, lexical=bias)
+                    torch.cuda.reset_peak_memory_stats()
+                    prompt = x
+                    extra = {}
+                    if method in ("replay", "linked"):
+                        from lexical_pages import replay
+                        torch.cuda.synchronize()
+                        before = time.perf_counter()
+                        augmented, spans = replay(ids, question_length, tok, linked=method=="linked")
+                        prompt = torch.tensor([augmented], device="cuda")
+                        torch.cuda.synchronize()
+                        extra = dict(added=len(augmented)-length, spans=spans,
+                                     retrieval_s=round(time.perf_counter()-before, 4),
+                                     augmented_digest=hashlib.sha256(array("I", augmented)).hexdigest())
+                    answer, prefill, total, n = run(prompt, path, 56, lexical=bias)
+                    item[method] = dict(exact=answer == expected, generated=n, **extra,
+                                        matched=sum(a == b for a,b in zip(answer.split(), expected.split())),
+                                        answer_hash=hashlib.sha256(answer.encode()).hexdigest(),
+                                        prefill_s=round(prefill, 4), total_s=round(total, 4),
+                                        peak_gb=round(torch.cuda.max_memory_allocated()/1e9, 3))
+                print("PROSE", json.dumps(item), flush=True)
+                result["rows"].append(item)
+    return json.dumps(result, indent=2, allow_nan=False) + "\n"

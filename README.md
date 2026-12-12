@@ -38,7 +38,13 @@ the accuracy gap observed on 128K RULER and a final-query read that reduces it.
 
 ## New full-model results
 
-[Qwen3.5-4B](QWEN.md) processed four million tokens through all 32 layers in **29.16 s on
+On two synthetic 4M prompts with a BF16 cache, the [matched full-model experiment](QWEN.md)
+averaged **35.42 seconds sparse vs 1,639.01 seconds dense** on three H200s. That is
+**46.27× faster prefill and 44.55× faster through each 20-token answer** by the ratio of
+summed times. Decoding alone was slower. With 130 shorter RULER examples across 13 tasks,
+a longer full-history read scored **88.12% vs 96.92% dense**, at 2.14× the total speed.
+
+In separate FP8 trials, [Qwen3.5-4B](QWEN.md) processed four million tokens through all 32 layers in **29.16 s on
 three H200s**, 79.23 s on one H200 or 85.54 s on one H100. Each is the mean time to the
 first prediction on two repeated-background prompts using a GPU-resident FP8 cache and
 BF16 weights. All three codes were correct on both prompts. The three-GPU configuration
