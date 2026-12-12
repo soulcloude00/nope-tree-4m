@@ -8,7 +8,7 @@ import re
 
 import torch
 
-from .generate import load
+from .generate import load, train
 from .model import ByteLM
 from .stream_eval import records
 
@@ -260,7 +260,19 @@ def save_reader(reader, output):
     return sha256(output.read_bytes()).hexdigest()
 
 
-def run(checkpoint, save=None):
+def paired_pretraining(path, control):
+    """Require the same text, sampling recipe and training budget."""
+    left, right = [json.loads(p.with_suffix(".json").read_text()) for p in (path, control)]
+    same = ("seed", "steps", "batch", "length", "torch", "corpus")
+    if (left["model"] != "recurrent_tree" or right["model"] != "transformer_tree"
+            or any(left[k] != right[k] for k in same)
+            or left["fit"]["first_batch"] != right["fit"]["first_batch"]
+            or any(x["fit"]["trace"][-1]["step"] != x["steps"] for x in (left, right))):
+        raise ValueError("The two checkpoints must share training data and budget")
+    return dict(recurrent=left, transformer=right)
+
+
+def run(checkpoint, save=None, control=None):
     torch.set_num_threads(1)
     pretrained = Reader(load(checkpoint))
     torch.manual_seed(37)
@@ -285,10 +297,17 @@ def run(checkpoint, save=None):
     conditions = (("base", None, False), ("aliases", None, True),
                   ("random", "recurrent_tree", False), ("random_aliases", "recurrent_tree", True),
                   ("transformer", "transformer_tree", False), ("transformer_aliases", "transformer_tree", True))
+    if control is not None:
+        env["pretraining"] = paired_pretraining(checkpoint, control)
+        conditions += (("transformer_pretrained", "control", False),
+                       ("transformer_pretrained_aliases", "control", True))
     for seed in env["seeds"]:
         for name, kind, aliases in conditions:
             torch.manual_seed(seed)
-            model = ByteLM(kind) if kind else load(checkpoint)
+            if kind == "control":
+                model = load(control, kind="transformer_tree")
+            else:
+                model = ByteLM(kind) if kind else load(checkpoint)
             key = f"{name}_{seed}"
             reader, info = tune(model, seed, aliases=aliases)
             methods[key], env["readers"][key] = reader, info
@@ -307,6 +326,12 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=Path, default=Path("recurrent/local/wiki37.safetensors"))
     parser.add_argument("--write", type=Path, required=True)
     parser.add_argument("--save", type=Path, help="Optional new path for the seed-37 reader")
+    pair = parser.add_mutually_exclusive_group()
+    pair.add_argument("--train-control", type=Path, help="Train and save the CPU Transformer before comparison")
+    pair.add_argument("--control", type=Path, help="Use a previously trained CPU Transformer")
     args = parser.parse_args()
-    report = run(args.checkpoint, args.save)
+    if args.train_control:
+        torch.set_num_threads(3)
+        train(args.train_control, kind="transformer_tree")
+    report = run(args.checkpoint, args.save, args.control or args.train_control)
     args.write.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")

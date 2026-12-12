@@ -256,3 +256,65 @@ def test_saved_stream_results_match_validation_and_latest_records():
     report["env"]["selected"]["16"] = 0.
     with pytest.raises(ValueError, match="validation"):
         summarize(report)
+
+
+def test_browser_scores_and_number_roles_match_pytorch(tmp_path):
+    """Run the packaged worker logic on throwaway weights, without a browser."""
+    import base64
+    import shutil
+    import subprocess
+    from pathlib import Path
+    from safetensors.torch import save_file
+    from .roles import Reader, save_reader
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node is optional for worker parity checks")
+    torch.manual_seed(394)
+    model = ByteLM("recurrent_tree").eval()
+    base = tmp_path / "byte.safetensors"
+    save_file(model.state_dict(), str(base))
+    reader = Reader(ByteLM("recurrent_tree"))
+    reader.model.read = None
+    reader.weights = torch.randn(480, 4, dtype=torch.double)
+    role_file = tmp_path / "role.safetensors"
+    save_reader(reader, role_file)
+    prompts = [b"\0\xff\x87", b"Here is a place. Here is a place",
+               b"A matching phrase 3" + b"xyz"*720 + b"A matching phrase "]
+    lines = [b"Station 8792 now has the dispatch code 0852.",
+             b"The access code 8123 belongs to station 4192.", b"Which code is for station 0023?"]
+    worker = Path(__file__).with_name("browser.js")
+    js = """
+const fs = require('fs');
+const read = n => fs.readFileSync(process.argv[n],'base64');
+const names = JSON.parse(fs.readFileSync(0,'utf8'));
+const program = fs.readFileSync(process.argv[1],'utf8') +
+  '\\nreturn {ByteModel,unpack,classify};';
+const {ByteModel,unpack,classify} = new Function('self',program)({});
+const weights = unpack(read(2)), reader = unpack(read(3));
+const scores = [];
+for (const x of names.prompts) {
+  for (const memory of [true,false]) {
+    const net = new ByteModel(weights, memory);
+    let last;
+    for (const b of Buffer.from(x,'base64')) last = net.feed(b);
+    scores.push(Array.from(last));
+  }
+}
+const labels = names.lines.map((line,i)=>classify(reader,line,i===2));
+process.stdout.write(JSON.stringify({scores,labels}));
+"""
+    payload = json.dumps(dict(prompts=[base64.b64encode(t).decode() for t in prompts],
+                              lines=[line.decode() for line in lines]))
+    result = json.loads(subprocess.check_output([node, "-e", js, worker, base, role_file],
+                                                 input=payload, text=True))
+    targets = []
+    with torch.inference_mode():
+        for text in prompts:
+            targets.append(Stream(model).feed(text))
+            targets.append(model(torch.tensor([list(text)]), use_memory=False)[0, -1])
+    torch.testing.assert_close(torch.tensor(result["scores"]), torch.stack(targets), rtol=1e-5, atol=5e-5)
+    for i, ((slot, direction), guess) in enumerate(zip(reader(lines), result["labels"], strict=True)):
+        assert guess["field"] == ("Registry", "Dispatch", "Access")[slot]
+        numbers = (("8792", "0852"), ("8123", "4192"), ("0023",))[i]
+        assert guess["id"] == numbers[direction if i < 2 else 0]

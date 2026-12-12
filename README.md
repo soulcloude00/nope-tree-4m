@@ -33,6 +33,10 @@ interpolating output probabilities recovered 46/72 codes from literal prompts
 and 0/72 with changed wording. A literal lookup recovered all 72 with repeated wording.
 An optional [second tab](recurrent/README.md#try-the-two-modes-together) demonstrates
 a separate recurrent classifier trained to read station records.
+In [matched small-model tests](recurrent/README.md#matched-recurrent-and-transformer-classifiers),
+it reached 95.8% versus 94.8% for a pretrained Transformer when both learned the
+alternate terms. With those terms withheld from task training, it scored
+45.7% versus 60.6% on reworded questions.
 
 ## Core Idea
 

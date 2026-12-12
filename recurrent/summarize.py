@@ -179,6 +179,15 @@ def summarize_roles(env, rows):
     """Compare paired query sets without pooling training seeds as new questions."""
     seeds = env["seeds"]
     modes = ("base", "aliases", "random", "random_aliases", "transformer", "transformer_aliases")
+    if "pretraining" in env:
+        comparison = env["pretraining"]
+        left, right = comparison["recurrent"], comparison["transformer"]
+        _check(left["sha256"] == env["checkpoint"] and left["model"] == "recurrent_tree" and
+               right["model"] == "transformer_tree" and
+               left["fit"]["first_batch"] == right["fit"]["first_batch"] and
+               all(left[k] == right[k] for k in ("seed", "steps", "batch", "length", "torch", "corpus")),
+               "Unmatched pretraining")
+        modes += ("transformer_pretrained", "transformer_pretrained_aliases")
     expected = {f"{name}_{s}" for s in seeds for name in modes}
     readers = env["readers"]
     _check(set(readers) == expected, "Incomplete training panel")

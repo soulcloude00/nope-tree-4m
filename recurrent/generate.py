@@ -33,34 +33,36 @@ def generate(model, prompt, count=160, *, temperature=.8, seed=37, library=None,
     return bytes(result)
 
 
-def train(path, steps=3200):
+def train(path, steps=3200, *, kind="recurrent_tree"):
     """Repeat the seed-37 training recipe on CPU, retaining a local checkpoint."""
     from safetensors.torch import save_file
     from .data import wikitext
     from .run import fit
 
+    if kind not in ("recurrent_tree", "transformer_tree") or type(steps) is not int or steps < 1:
+        raise ValueError("Expected a phrase model and a positive number of training steps")
     metadata = path.with_suffix(".json")
     if path.suffix != ".safetensors" or path.exists() or metadata.exists():
         raise ValueError("Choose a new .safetensors file and unused metadata path")
     path.parent.mkdir(parents=True, exist_ok=True)
     corpus, digests = wikitext(torch.device("cpu"))
     torch.manual_seed(37)
-    model = ByteLM("recurrent_tree")
+    model = ByteLM(kind)
     stats = fit(model, corpus, torch.Generator().manual_seed(1037), steps, 32, 256)
     save_file(model.state_dict(), str(path))
-    report = dict(model="recurrent_tree", seed=37, steps=steps, batch=32, length=256,
+    report = dict(model=kind, seed=37, steps=steps, batch=32, length=256,
                   torch=torch.__version__, corpus=digests, fit=stats,
                   sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     metadata.write_text(json.dumps(report, indent=2)+"\n")
 
 
-def load(path):
+def load(path, *, kind="recurrent_tree"):
     from safetensors.torch import load_file
 
     metadata = json.loads(path.with_suffix(".json").read_text())
-    if metadata["model"] != "recurrent_tree" or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["sha256"]:
+    if metadata["model"] != kind or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["sha256"]:
         raise ValueError("Checkpoint does not match the training record")
-    model = ByteLM("recurrent_tree")
+    model = ByteLM(kind)
     model.load_state_dict(load_file(str(path)))
     return model.eval()
 

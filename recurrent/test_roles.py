@@ -112,6 +112,41 @@ def test_saved_readers_and_matching_controls():
         correct = summary["roles/"+task]["correct"]
         for method, count in zip(("random", "transformer", "random_aliases", "transformer_aliases"), totals):
             assert sum(correct[f"{method}_{s}"] for s in (37, 101, 149)) == count
+    pair = data["env"]["pretraining"]
+    assert pair["recurrent"] == parent["env"]["train"]
+    for condition, total in (("fresh", 597), ("query_renamed", 393)):
+        count = summary["roles/"+condition]["correct"]
+        assert sum(count[f"transformer_pretrained_{s}"] for s in (37, 101, 149)) == total
+        assert sum(count[f"transformer_pretrained_aliases_{s}"] for s in (37, 101, 149)) == 614
+    pair["transformer"]["steps"] -= 1
+    with pytest.raises(ValueError, match="pretraining"):
+        summarize(data)
+    pair["transformer"]["steps"] += 1
     data["env"]["readers"]["aliases_37"]["draws"] = "changed"
     with pytest.raises(ValueError, match="minibatches"):
         summarize(data)
+
+
+def test_text_pretraining_control_uses_matched_inputs_and_rejects_mismatch(tmp_path, monkeypatch):
+    from . import data
+    from .generate import load, train
+    from .roles import paired_pretraining
+
+    def corpus(device):
+        return {"train":torch.arange(1024, device=device).to(torch.uint8)}, {"train":{"bytes":1024}}
+
+    monkeypatch.setattr(data, "wikitext", corpus)
+    left, right = tmp_path/"r.safetensors", tmp_path/"t.safetensors"
+    train(left, 1)
+    train(right, 1, kind="transformer_tree")
+    assert not load(right, kind="transformer_tree").recurrent
+    with pytest.raises(ValueError):
+        load(right)
+    pair = paired_pretraining(left, right)
+    assert pair["transformer"]["fit"]["first_batch"] == pair["recurrent"]["fit"]["first_batch"]
+    control, stats = tune(load(right, kind="transformer_tree"), 42, steps=1)
+    assert not control.model.recurrent and stats["parameters"] == 303648
+    pair["transformer"]["corpus"]["train"]["bytes"] += 1
+    right.with_suffix(".json").write_text(json.dumps(pair["transformer"]))
+    with pytest.raises(ValueError, match="data and budget"):
+        paired_pretraining(left, right)

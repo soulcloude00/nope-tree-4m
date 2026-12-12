@@ -336,10 +336,10 @@ word. Every ten steps we select by joint field and order accuracy on the
 same validation split, breaking ties by loss. No test template occurs in
 training after normalization.
 
-### Matched classifiers trained from scratch
+### Matched recurrent and Transformer classifiers
 
-We repeated the fresh comparison using the same [three-block encoders](model.py)
-initialized from scratch. Both predict field and number order from the same
+We repeated the fresh comparison with [three-block encoders](model.py),
+first from scratch and then after WikiText training. Both predict field and number order from the same
 five pooled features and store values in the same table. The Transformer
 uses full causal attention within each complete line. The recurrent model
 has 303,936 trainable parameters and the Transformer has 303,648. The
@@ -354,26 +354,52 @@ and update count match within each seed.
 | Both | Transformer | 145, 123, 92 (55.6%) | 145, 123, 91 (55.4%) |
 
 Every count is out of the same 216 questions, with the three-seed mean in
-parentheses. Recurrence scored higher on these synthetic sentences. Some
-scores vary substantially across seeds. Both models used a common recipe,
-with no separate optimizer search for either. The 95.8% result above
-includes WikiText pretraining and has no paired pretrained Transformer
-control on this task. The parser given both vocabularies still wins.
+parentheses. Recurrence scored higher from scratch on these synthetic
+sentences. Some scores vary substantially across seeds. Both models used
+a common recipe, with no separate optimizer search for either.
+
+We then repeated the comparison using **one pretrained checkpoint per
+architecture**. Both CPU runs used seed 37, the same WikiText-2 splits,
+the same window generator seed and 26,214,400 next-byte targets. Training
+records match on the first input batch digest and training budget. The
+recurrent and Transformer language models had 360,960 and 360,672 parameters.
+We removed each model's memory reader and output projection before fitting
+the station classifier. We used the same three fine-tuning seeds as above.
+
+| Training terms | Pretrained encoder | Original questions | Renamed questions |
+| --- | --- | ---: | ---: |
+| Original only | Recurrent | 216, 216, 203 (98.0%) | 103, 111, 82 (45.7%) |
+| Original only | Transformer | 192, 216, 189 (92.1%) | 144, 161, 88 (60.6%) |
+| Both | Recurrent | 189, 216, 216 (95.8%) | 189, 216, 216 (95.8%) |
+| Both | Transformer | 201, 197, 216 (94.8%) | 201, 197, 216 (94.8%) |
+
+Without exposure to the alternate terms during task training, the pretrained
+Transformer transferred better on the renamed questions in all three seeds.
+With both vocabularies, the recurrent reader's mean lead was 1.08 percentage
+points. The individual gaps were −12, +19 and 0 answers out of 216. Vocabulary
+coverage mattered more than that mean difference. The lists and sentence
+forms were reused across comparisons. These small tests establish no general
+architecture advantage. The parser given both vocabularies still wins.
 
 ### Try the two modes together
 
 After training the [local generator](#try-a-local-continuation), the following
-commands reproduce all 18 CPU runs and add a **Record reader** tab. The
+commands run the CPU comparison and add a **Record reader** tab. The
 demo uses the first seed, which scored 189/216 on both fresh conditions.
 Try changing the last code, selecting a different field or asking about an
 absent station. The panel on the right shows the model's predicted keys.
 Unsupported field names may select an unrelated known field.
 
 ```sh
-python -m recurrent.roles --write recurrent/local/roles.json --save recurrent/local/roles37.safetensors
+python -m recurrent.roles --write recurrent/local/roles.json --save recurrent/local/roles37.safetensors --train-control recurrent/local/control37.safetensors
 python -m recurrent.export --reader recurrent/local/roles37.safetensors
 python -m recurrent.summarize recurrent/local/roles.json
 ```
+
+Omit `--train-control` to skip the separate Transformer pretraining and six
+dependent runs. Use `--control recurrent/local/control37.safetensors` to reuse
+its checkpoint. A repeat can omit `--save` to leave existing demo weights in
+place. Pretraining and fine-tuning here only use local CPU resources.
 
 ## Reproduction
 
