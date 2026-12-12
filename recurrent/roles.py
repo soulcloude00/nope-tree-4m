@@ -97,7 +97,7 @@ def hidden(model, ids, masks):
     return (masks @ vectors).flatten(1)
 
 
-def tune(model, seed, *, aliases=False, steps=160):
+def tune(model, seed, *, aliases=False, steps=160, lr=.0015):
     """Train the recurrent encoder and classifier. Validation picks a checkpoint."""
     import copy
     import torch.nn.functional as F
@@ -111,9 +111,9 @@ def tune(model, seed, *, aliases=False, steps=160):
     torch.manual_seed(seed)
     reader = Reader(model)
     reader.model.read = None
-    head = torch.nn.Linear(480, 4, bias=False)
+    head = torch.nn.Linear(5*model.token.embedding_dim, 4, bias=False)
     params = list(model.parameters())+list(head.parameters())
-    optimizer = torch.optim.AdamW(params, lr=.0015)
+    optimizer = torch.optim.AdamW(params, lr=lr)
     rng = torch.Generator().manual_seed(seed+900)
     draws = torch.randint(len(data), (steps, 24), generator=rng)
     best = None
@@ -204,7 +204,7 @@ def lexical(lines, *, aliases=False):
     return result
 
 
-def evaluate(reader, statements, questions):
+def predict(reader, statements, questions):
     """Index completed two-number lines. Read out a stored byte string for each one-number query."""
     memory = {}
     labels = reader(statements)
@@ -213,7 +213,11 @@ def evaluate(reader, statements, questions):
             numbers = NUMBER.findall(line)
             memory[numbers[index], field] = numbers[1-index]
     queries = reader([query for query, _ in questions])
-    predicted = [memory.get((NUMBER.search(q)[0], slot)) for (q, _),(slot, _) in zip(questions, queries)]
+    return [memory.get((NUMBER.search(q)[0], slot)) for (q, _),(slot, _) in zip(questions, queries, strict=True)]
+
+
+def evaluate(reader, statements, questions):
+    predicted = predict(reader, statements, questions)
     return dict(correct=sum(a == b for a,(_,b) in zip(predicted, questions)), missing=predicted.count(None),
                 count=len(questions), digest=sha256(b"\0".join(p or b"" for p in predicted)).hexdigest())
 
@@ -266,6 +270,7 @@ def paired_pretraining(path, control):
     same = ("seed", "steps", "batch", "length", "torch", "corpus")
     if (left["model"] != "recurrent_tree" or right["model"] != "transformer_tree"
             or any(left[k] != right[k] for k in same)
+            or any(left.get(k, v) != right.get(k, v) for k, v in (("width", 96), ("layers", 3), ("lr", .003)))
             or left["fit"]["first_batch"] != right["fit"]["first_batch"]
             or any(x["fit"]["trace"][-1]["step"] != x["steps"] for x in (left, right))):
         raise ValueError("The two checkpoints must share training data and budget")

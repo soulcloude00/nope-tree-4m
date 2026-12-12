@@ -401,6 +401,69 @@ dependent runs. Use `--control recurrent/local/control37.safetensors` to reuse
 its checkpoint. A repeat can omit `--save` to leave existing demo weights in
 place. Pretraining and fine-tuning here only use local CPU resources.
 
+### Transferring unfamiliar field names
+
+The [transfer experiment](transfer.py) keeps the classifier, numeric memory and
+all writes fixed. It learns which whole words occur with just one label in
+the 180 training lines. On questions containing one of those words it returns
+the original answer. For other questions, it compares unfamiliar words with
+the names learned from training. The text model gets an isolated space followed
+by the word, with tree reads disabled. Its representation concatenates two
+unit vectors, the hidden state after the first letter and the mean hidden
+state over all bytes including the space. Normalize the concatenation.
+
+For each candidate word $w$ and training name $f$, score
+$v_w^\top(v_f-\bar v)$ where $\bar v$ is the mean vector of training words
+shared by multiple labels. This discounts common words. Take the field of the
+highest-scoring pair. If there are no candidates, use the original reader.
+The new path reuses the frozen language model. It adds per-word encoder work
+and requires access to both the language model and the trained reader.
+
+[Paired results](results/transfer.json) give mean end-to-end accuracy over the
+same three reader seeds. The field names used in questions were withheld from
+supervised training. They can occur in ordinary text pretraining.
+
+| Question set | Questions per seed | Distinct masked forms | Original | Letters only | Random encoder | First state | Mean state | Both states | External GloVe |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Familiar fields | 216 | 12 | 98.0% | 98.0% | 98.0% | 98.0% | 98.0% | **98.0%** | 98.0% |
+| Three alternate names | 216 | 12 | 45.7% | 73.0% | 66.4% | 75.3% | 65.7% | **89.2%** | 98.0% |
+| Same alternate names in four new templates | 864 | 12 | 51.9% | 72.8% | 72.8% | 63.8% | 65.8% | **79.9%** | 96.6% |
+| Nine other names with different initials | 2,592 | 36 | 35.1% | 38.5% | 32.6% | 29.9% | 30.7% | **27.9%** | 63.6% |
+
+The first alternate panel was used for development. We explored spelling
+augmentation, ridge classifiers and several word representations on it.
+The selected approach gained 283 correct answers and lost one across the
+three runs, going from 296 to 578 correct out of 648 decisions. Each run
+uses the same 216 questions. The two new panels use three different histories
+and ask every template at every station. Repeated IDs and training seeds do
+not add independent evidence for how well a new synonym will work.
+
+All familiar outputs match by digest, including incorrect predictions. The
+reader trained with aliases also retains its original outputs on both
+old panels (95.8%). The matched Transformer goes from 60.6% to 70.8%
+on alternate names with the same transfer rule. It reaches 81.5% on new
+phrasings and 27.4% on different initials. The spelling shortcut matters.
+Both models can lose accuracy when it fails. This experiment concerns a
+supervised three-field lookup. The four-million-byte generative probe
+and next-byte model are unchanged.
+
+The last column uses a separate vocabulary from
+[GloVe](https://nlp.stanford.edu/projects/glove/) trained on six billion
+tokens. It replaces the isolated word representation, keeping the classifier,
+background subtraction and number storage unchanged. The unsupervised
+external data helps when spelling is misleading. These vectors are optional
+and excluded from the neural-only measurements and repository.
+
+Run with the two original CPU checkpoints. Omit the download and
+the `--vectors` argument to use only local models.
+
+```sh
+curl -fL https://github.com/piskvorky/gensim-data/releases/download/glove-wiki-gigaword-100/glove-wiki-gigaword-100.gz -o recurrent/local/glove-wiki-gigaword-100.gz
+python -m recurrent.transfer --control recurrent/local/control37.safetensors \
+  --vectors recurrent/local/glove-wiki-gigaword-100.gz --write recurrent/local/transfer.json
+python -m recurrent.summarize recurrent/local/transfer.json
+```
+
 ## Reproduction
 
 From the repository root, CPU tests and report checks need no network. Training jobs incur cloud charges. Each [Modal entry point](modal_run.py) requests one L4, two CPUs and 12 GiB of host RAM, with a single container, no retries and a hard timeout.

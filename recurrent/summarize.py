@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "transfer":
+        return summarize_transfer(env, rows)
     if env.get("task") == "roles":
         return summarize_roles(env, rows)
     if env.get("task") == "stream":
@@ -218,6 +220,56 @@ def summarize_roles(env, rows):
                        0 <= entry["missing"] <= total-entry["correct"], "Invalid role accuracy")
                 counts[m] += entry["correct"]
         result["roles/"+panel] = dict(questions=total*3, correct=counts)
+    return result
+
+
+
+def summarize_transfer(env, rows):
+    """Paired answer changes. Different seeds reuse the same questions."""
+    families, seeds = set(env["training"]), env["seeds"]
+    _check(families in ({"recurrent"}, {"recurrent","transformer"}) and seeds == [37,101,149],
+           "Incomplete transfer controls")
+    expected = {(f,s) for f in families for s in seeds}
+    _check({(r["family"], r["seed"]) for r in rows} == expected and len(rows) == len(expected),
+           "Missing or duplicate transfer run")
+    _check(len({(v["width"], v["layers"], v["first_batch"]) for v in env["training"].values()}) == 1,
+           "Unmatched transfer checkpoints")
+    totals = {"known": (216, 12), "renamed": (216, 12), "new_phrasing": (864, 12),
+              "different_initials": (2592, 36)}
+    _check(set(env["panels"]) == set(totals) and len({v["sha256"] for v in env["panels"].values()}) == 4,
+           "Incomplete transfer panels")
+    result, batches = {}, {}
+    for r in rows:
+        _check(set(r["scores"]) == set(totals), "Missing transfer panel")
+        for training in (r["reader"], r["taught"]):
+            _check(training["seed"] == r["seed"] and training["training"] == training["unique"] == 180 and
+                   training["validation"] == 36 and 0 < training["selected"] <= training["steps"] == 160 and
+                   training["batch"] == 24 and batches.setdefault(r["seed"],training["draws"]) == training["draws"],
+                   "Unmatched transfer training")
+        for task, scores in r["scores"].items():
+            n, forms = totals[task]
+            info = env["panels"][task]
+            _check((info["questions"], info["forms"]) == (n, forms), "Changed transfer inputs")
+            keys = {"base","first","mean","both","letters","random"}
+            if env["glove"]:
+                keys.add("glove")
+            if task in ("known", "renamed"):
+                keys.update(("taught", "taught_transfer"))
+            _check(set(scores) == keys, "Missing transfer ablation")
+            label = f'transfer/{r["family"]}/{task}'
+            out = result.setdefault(label, dict(questions=n, forms=forms, correct={}, gained={}, lost={}))
+            for key, row in scores.items():
+                orig = scores["taught" if key.startswith("taught") else "base"]
+                _check(0 <= row["gained"] <= n-orig["correct"] and 0 <= row["lost"] <= orig["correct"]
+                       and row["correct"] == orig["correct"]+row["gained"]-row["lost"]
+                       and 0 <= row["missing"] <= n-row["correct"], "Invalid transfer pairs")
+                if task == "known" or key in ("base", "taught", "taught_transfer"):
+                    _check(row["gained"] == row["lost"] == 0 and row["digest"] == orig["digest"],
+                           "Transfer changed a protected answer")
+                for metric in ("correct","gained","lost"):
+                    out[metric].setdefault(key, []).append(row[metric])
+    for out in result.values():
+        out["mean_percent"] = {k: round(100*mean(v)/out["questions"], 3) for k,v in out["correct"].items()}
     return result
 
 

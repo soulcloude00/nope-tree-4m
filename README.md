@@ -37,6 +37,10 @@ In [matched small-model tests](recurrent/README.md#matched-recurrent-and-transfo
 it reached 95.8% versus 94.8% for a pretrained Transformer when both learned the
 alternate terms. With those terms withheld from task training, it scored
 45.7% versus 60.6% on reworded questions.
+[Reusing the frozen text encoder](recurrent/README.md#transferring-unfamiliar-field-names)
+raised the recurrent reader to 89.2% on those questions while preserving its
+familiar answers. A harder test with nine names starting with different
+letters fell from 35.1% to 27.9%.
 
 ## Core Idea
 
