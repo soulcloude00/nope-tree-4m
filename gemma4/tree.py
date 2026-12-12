@@ -1,5 +1,5 @@
 """Experimental NoPE-Tree for Gemma 4 global attention. See README.md."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import torch
 import torch.nn.functional as F
@@ -95,9 +95,9 @@ class PageIndex:
             if cfg.votes:
                 parent[:, lo:hi, 2] = children[:, :, :, 2].mean(2)
 
-    def route(self, query, start):
+    def route(self, query, start, *, tile=None):
         """Return per-KV-head page IDs [heads, tiles, pages], padded with -1."""
-        c = self.cfg
+        c = self.cfg if tile is None else replace(self.cfg, tile=tile)
         heads = self.levels[0].size(0)
         groups, length = query.size(0) // heads, query.size(1)
         # Only the first query in a tile is known at every row of the tile.
@@ -228,12 +228,12 @@ def fused_attention(q, k, v, pages, start, cfg, scale):
     return out.transpose(1, 2)
 
 
-def sparse_attention(index, q, start, layer, rotary):
+def sparse_attention(index, q, start, layer, rotary, *, tile=None):
     """Stage selected pages. Score all 512 channels, with Gemma's original scale."""
     from transformers.models.gemma4.modeling_gemma4 import apply_rotary_pos_emb
 
-    cfg = index.cfg
-    pages = index.route(q, start)
+    cfg = index.cfg if tile is None else replace(index.cfg, tile=tile)
+    pages = index.route(q, start, tile=tile)
     heads, tiles, _ = pages.shape
     length, dim = q.shape[1:]
     groups = q.size(0) // heads
@@ -252,7 +252,7 @@ def sparse_attention(index, q, start, layer, rotary):
         rope_pos = pos + (excess.square() / (knee + excess)).long()
     if cfg.fused:
         from .staged import staged_attention
-        return staged_attention(index, q, pages, start, layer, rotary, rope_pos, valid)
+        return staged_attention(index, q, pages, start, layer, rotary, rope_pos, valid, cfg.tile)
     raw = index.gather(pages)
     raw.masked_fill_(~valid[..., None], 0)
     k, v = layer.k_norm(raw), layer.v_norm(raw)
@@ -322,5 +322,5 @@ class TreeAttention(torch.nn.Module):
             pages = self.index.route(q[0], start)
             out = fused_attention(q, k, v, pages, start, c, layer.scaling)
         else:
-            out = sparse_attention(self.index, q[0], start, layer, self.rotary)
+            out = sparse_attention(self.index, q[0], start, layer, self.rotary, tile=past_key_values.route_tile)
         return layer.o_proj(out.reshape(1, hidden_states.size(1), -1)), None

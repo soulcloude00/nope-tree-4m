@@ -1,0 +1,36 @@
+[
+  {
+    "tokens": 4000000,
+    "seed": 82,
+    "chunk": 2048,
+    "suffix": 32,
+    "mode": "individual",
+    "body_s": 2642.6826,
+    "suffix_s": 6.5356,
+    "prefill_s": 2649.2182,
+    "total_s": 2651.6182,
+    "output_tokens": 20,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "peak_gib": 71.534
+  },
+  {
+    "tokens": 4000000,
+    "seed": 82,
+    "chunk": 2048,
+    "suffix": 32,
+    "mode": "full_read",
+    "body_s": 2642.6826,
+    "suffix_s": 26.0345,
+    "prefill_s": 2668.7171,
+    "total_s": 2671.2107,
+    "output_tokens": 20,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "peak_gib": 71.534
+  }
+]

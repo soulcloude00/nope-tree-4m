@@ -1,0 +1,82 @@
+[
+  {
+    "tokens": 262144,
+    "seconds": 96.22,
+    "peak_gib": 71.11
+  },
+  {
+    "tokens": 524288,
+    "seconds": 236.03,
+    "peak_gib": 71.3
+  },
+  {
+    "tokens": 786432,
+    "seconds": 379.24,
+    "peak_gib": 71.33
+  },
+  {
+    "tokens": 1048576,
+    "seconds": 537.87,
+    "peak_gib": 71.35
+  },
+  {
+    "tokens": 1310720,
+    "seconds": 705.45,
+    "peak_gib": 71.4
+  },
+  {
+    "tokens": 1572864,
+    "seconds": 878.64,
+    "peak_gib": 71.44
+  },
+  {
+    "tokens": 1835008,
+    "seconds": 1062.24,
+    "peak_gib": 71.46
+  },
+  {
+    "tokens": 2097152,
+    "seconds": 1244.93,
+    "peak_gib": 71.47
+  },
+  {
+    "tokens": 2359296,
+    "seconds": 1421.91,
+    "peak_gib": 71.47
+  },
+  {
+    "tokens": 2621440,
+    "seconds": 1609.72,
+    "peak_gib": 71.48
+  },
+  {
+    "tokens": 2883584,
+    "seconds": 1799.63,
+    "peak_gib": 71.5
+  },
+  {
+    "tokens": 3145728,
+    "seconds": 1997.74,
+    "peak_gib": 71.5
+  },
+  {
+    "tokens": 3407872,
+    "seconds": 2200.42,
+    "peak_gib": 71.53
+  },
+  {
+    "tokens": 3670016,
+    "seconds": 2394.44,
+    "peak_gib": 71.53
+  },
+  {
+    "tokens": 3932160,
+    "seconds": 2591.83,
+    "peak_gib": 71.53
+  },
+  {
+    "tokens": 3999968,
+    "seconds": 2642.68,
+    "peak_gib": 71.53
+  }
+]

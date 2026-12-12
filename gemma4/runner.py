@@ -81,15 +81,20 @@ class Context:
         return self.step(ids[-1:], logits=True)
 
     @torch.inference_mode()
-    def step(self, ids, *, logits=False):
+    def step(self, ids, *, logits=False, route_tile=None):
         start = self.offset
         end = start + ids.numel()
         if ids.ndim != 1 or not start < end <= self.capacity:
             raise ValueError("Expected a nonempty chunk within capacity")
-        if self.cfg and start < self.cfg.dense < end:
+        if self.cfg and route_tile is None and start < self.cfg.dense < end:
             n = self.cfg.dense - start
             self.step(ids[:n])
             return self.step(ids[n:], logits=logits)
+        if route_tile is not None and (not self.cfg or start < self.cfg.dense or
+                self.global_length == self.capacity or route_tile not in (1, 2, 4, 8, 16, 32)
+                or ids.numel() > 64 * route_tile):
+            raise ValueError("Expected a bounded turn on an initialized raw projection archive")
+        self.route_tile = route_tile
         self.start = start
         pos = self.positions[start:end]
         masks = {"sliding_attention": None, "full_attention": None}

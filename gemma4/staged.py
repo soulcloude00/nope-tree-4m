@@ -26,14 +26,14 @@ def _restore(Bank, Source, Valid, Position, Freq, Weight, K, V, EPS: tl.constexp
     tl.store(K + r * 512 + 256 + ix, kb * c + ka * s)
 
 
-def staged_attention(index, q, pages, start, layer, rotary, positions, valid):
+def staged_attention(index, q, pages, start, layer, rotary, positions, valid, tile):
     from hssa_core import HSSAConfig, hssa_block_sparse_triton_staged
 
     end = start + q.size(1)
     heads, tiles, width = pages.shape
     c = index.cfg
     freq = rotary.full_attention_inv_freq
-    if (q.dtype != torch.bfloat16 or q.size(-1) != 512 or c.block != 64 or c.tile != 32
+    if (q.dtype != torch.bfloat16 or q.size(-1) != 512 or c.block != 64 or tile not in (1, 2, 4, 8, 16, 32)
             or not freq.is_contiguous() or freq.numel() != 256
             or rotary.full_attention_attention_scaling != 1.0 or layer.k_norm.eps != layer.v_norm.eps):
         raise ValueError("Staging kernel requires the BF16 Gemma 4 31B global layout")
@@ -45,7 +45,8 @@ def staged_attention(index, q, pages, start, layer, rotary, positions, valid):
     ids, order = pages.masked_fill(pages < 0, end).sort(-1)
     staged = order + torch.arange(tiles, device=q.device)[None, :, None] * width
     count = (pages >= 0).sum(-1).int()
-    cfg = HSSAConfig(block_size=c.block, q_block_size=c.tile)
+    pack = min(q.size(0)//heads, 32//tile)
+    cfg = HSSAConfig(block_size=c.block, q_block_size=tile, heads_per_program=pack)
     out = hssa_block_sparse_triton_staged(q[None], k, v, staged[None].int(), ids[None].int(),
                                           count[None], end, layer.scaling, cfg, start)
     return out.transpose(1, 2)

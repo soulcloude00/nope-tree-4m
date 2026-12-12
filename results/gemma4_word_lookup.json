@@ -1,0 +1,3303 @@
+{
+  "env": {
+    "length": 4000000,
+    "device": "NVIDIA H100 80GB HBM3",
+    "torch": "2.9.1+cu128",
+    "history": [
+      {
+        "seed": 197,
+        "alternate": false,
+        "dataset_and_tokenize_s": 7.0171,
+        "history_digest": "7f3ac2abead1bc3fd6682b1446f2eef9d35c42522116c31978eb36754bfb2606",
+        "index_s": 3.41175,
+        "bytes": 115278168
+      },
+      {
+        "seed": 367,
+        "alternate": false,
+        "dataset_and_tokenize_s": 7.0773,
+        "history_digest": "7cf7d60b3413c48cab843c23851752a2fbb0d3ec9231b79d60533109a98c17ec",
+        "index_s": 3.40024,
+        "bytes": 114796640
+      },
+      {
+        "seed": 941,
+        "alternate": false,
+        "dataset_and_tokenize_s": 6.8962,
+        "history_digest": "5dcfa85e649a70ab63c7584f8d5c52b75dfd8378055420f3d3093d3cfa7781eb",
+        "index_s": 3.44565,
+        "bytes": 114963012
+      },
+      {
+        "seed": 389,
+        "alternate": true,
+        "dataset_and_tokenize_s": 6.277,
+        "history_digest": "56f8c2b9c89e40a7d95073a245f8725dff40525a4857bfcd0ac75ec6ed3d5491",
+        "index_s": 4.70852,
+        "bytes": 115172699
+      },
+      {
+        "seed": 797,
+        "alternate": true,
+        "dataset_and_tokenize_s": 7.3619,
+        "history_digest": "121226e9e69b767263714e41e88b888a748a90364e64aca3e1362501c438add0",
+        "index_s": 3.51911,
+        "bytes": 150665441
+      },
+      {
+        "seed": 937,
+        "alternate": true,
+        "dataset_and_tokenize_s": 6.8729,
+        "history_digest": "7e66f9f001b94dddee288eb8c715ee3f72b8cbc69c22a5edac868895e0252a86",
+        "index_s": 3.40362,
+        "bytes": 115193262
+      }
+    ],
+    "dataset_fingerprint": "7dabb830ac9ebb0d",
+    "recent": 256,
+    "width": 56,
+    "coordinate": "characters",
+    "passages": 8,
+    "limit": 40
+  },
+  "rows": [
+    {
+      "seed": 197,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 329,
+      "output": 12,
+      "search_s": 1.2e-05,
+      "first_s": 0.15473,
+      "total_s": 0.75637,
+      "spans": [],
+      "expected": "238968 666101 116084",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "50f716b88bc9cac79b7a581cd628586fbc243780799105cdeace53c06d4a3636"
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 1013,
+      "output": 20,
+      "search_s": 0.002928,
+      "first_s": 0.19113,
+      "total_s": 1.36102,
+      "spans": [
+        [
+          1445078,
+          1445435
+        ],
+        [
+          3876819,
+          3877162
+        ],
+        [
+          4678208,
+          4678581
+        ],
+        [
+          5922046,
+          5922338
+        ],
+        [
+          6459965,
+          6460322
+        ],
+        [
+          7352341,
+          7352716
+        ],
+        [
+          8613904,
+          8614234
+        ],
+        [
+          14904145,
+          14904466
+        ]
+      ],
+      "expected": "238968 666101 116084",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "5802c7fd72aeca89c6494bbb354e581b3d103dd970f2bf1a24a1f994885433db"
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 1018,
+      "output": 20,
+      "search_s": 0.004348,
+      "first_s": 0.16796,
+      "total_s": 1.24564,
+      "spans": [
+        [
+          1445078,
+          1445435
+        ],
+        [
+          1456589,
+          1456941
+        ],
+        [
+          1457201,
+          1457548
+        ],
+        [
+          3876819,
+          3877162
+        ],
+        [
+          5922046,
+          5922338
+        ],
+        [
+          6459965,
+          6460322
+        ],
+        [
+          8613904,
+          8614234
+        ],
+        [
+          14904145,
+          14904466
+        ]
+      ],
+      "expected": "238968 666101 116084",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "5802c7fd72aeca89c6494bbb354e581b3d103dd970f2bf1a24a1f994885433db"
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 945,
+      "output": 9,
+      "search_s": 0.002727,
+      "first_s": 0.15918,
+      "total_s": 0.64067,
+      "spans": [
+        [
+          4181014,
+          4181342
+        ],
+        [
+          4677454,
+          4677838
+        ],
+        [
+          6730835,
+          6731196
+        ],
+        [
+          12543584,
+          12543911
+        ],
+        [
+          13997412,
+          13997772
+        ],
+        [
+          14472217,
+          14472595
+        ],
+        [
+          14971083,
+          14971451
+        ],
+        [
+          16474683,
+          16475006
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "16b89cace7312fd1454de30f15e34851cd8130668998e028e990799e48ff6d8d"
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 940,
+      "output": 1,
+      "search_s": 0.004201,
+      "first_s": 0.15535,
+      "total_s": 0.22046,
+      "spans": [
+        [
+          4181014,
+          4181342
+        ],
+        [
+          4677454,
+          4677838
+        ],
+        [
+          6730835,
+          6731196
+        ],
+        [
+          10977703,
+          10978054
+        ],
+        [
+          10978177,
+          10978519
+        ],
+        [
+          12543584,
+          12543911
+        ],
+        [
+          13482316,
+          13482657
+        ],
+        [
+          16253671,
+          16254027
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "62af713f580cae7ec2757a38cbe2472aea1e1913ae02e413358de47347a94e30"
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 9,
+      "search_s": 5.7e-05,
+      "first_s": 0.07808,
+      "total_s": 0.61957,
+      "spans": [],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "16b89cace7312fd1454de30f15e34851cd8130668998e028e990799e48ff6d8d"
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 958,
+      "output": 1,
+      "search_s": 0.004574,
+      "first_s": 0.1588,
+      "total_s": 0.2244,
+      "spans": [
+        [
+          149657,
+          150024
+        ],
+        [
+          2346918,
+          2347294
+        ],
+        [
+          6730835,
+          6731196
+        ],
+        [
+          12575468,
+          12575773
+        ],
+        [
+          12904750,
+          12905089
+        ],
+        [
+          16137470,
+          16137846
+        ],
+        [
+          16572845,
+          16573189
+        ],
+        [
+          16881547,
+          16881932
+        ]
+      ],
+      "expected": "Paris",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1"
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 316,
+      "output": 11,
+      "search_s": 2.7e-05,
+      "first_s": 0.07197,
+      "total_s": 0.73455,
+      "spans": [],
+      "expected": "Paris",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "20e8919e32a59430be5896cef27ef5d8641bfc730f0f334e0b1f9fdcb4d17f07"
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 544,
+      "output": 1,
+      "search_s": 0.001536,
+      "first_s": 0.10626,
+      "total_s": 0.16922,
+      "spans": [
+        [
+          2346918,
+          2347294
+        ],
+        [
+          6730835,
+          6731196
+        ],
+        [
+          16881547,
+          16881932
+        ]
+      ],
+      "expected": "Paris",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1"
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 30,
+      "search_s": 2.2e-05,
+      "first_s": 0.06706,
+      "total_s": 1.91474,
+      "spans": [],
+      "expected": "76",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "5cd1a7a9fc326c1afef167336aad34430fac7193e929f32339f152f315cb01d7"
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 998,
+      "output": 34,
+      "search_s": 0.008709,
+      "first_s": 0.17135,
+      "total_s": 1.95059,
+      "spans": [
+        [
+          3876819,
+          3877162
+        ],
+        [
+          8774668,
+          8775001
+        ],
+        [
+          10597178,
+          10597552
+        ],
+        [
+          13769530,
+          13769831
+        ],
+        [
+          13795435,
+          13795723
+        ],
+        [
+          15194996,
+          15195335
+        ],
+        [
+          15627484,
+          15627813
+        ],
+        [
+          15961227,
+          15961588
+        ]
+      ],
+      "expected": "76",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "eabd035cad51b380d5c7142e082caa52baff29c14d04a2cd5822c235e9e29755"
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 1010,
+      "output": 25,
+      "search_s": 0.015898,
+      "first_s": 0.17964,
+      "total_s": 1.73185,
+      "spans": [
+        [
+          3876819,
+          3877162
+        ],
+        [
+          3885750,
+          3886115
+        ],
+        [
+          7949409,
+          7949722
+        ],
+        [
+          9884977,
+          9885294
+        ],
+        [
+          9892013,
+          9892358
+        ],
+        [
+          13769530,
+          13769831
+        ],
+        [
+          13795435,
+          13795723
+        ],
+        [
+          15627484,
+          15627813
+        ]
+      ],
+      "expected": "76",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "b1e512df313bd2c2fc83721f13432ec3d25b13b84ae9190138cb4fe09176835c"
+    },
+    {
+      "seed": 197,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 987,
+      "output": 1,
+      "search_s": 0.005072,
+      "first_s": 0.16555,
+      "total_s": 0.22712,
+      "spans": [
+        [
+          1445078,
+          1445435
+        ],
+        [
+          2563080,
+          2563388
+        ],
+        [
+          5922046,
+          5922338
+        ],
+        [
+          6020199,
+          6020542
+        ],
+        [
+          6538022,
+          6538380
+        ],
+        [
+          8613904,
+          8614234
+        ],
+        [
+          14904145,
+          14904466
+        ],
+        [
+          16779596,
+          16779912
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 197,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 1017,
+      "output": 1,
+      "search_s": 0.004326,
+      "first_s": 0.16773,
+      "total_s": 0.2212,
+      "spans": [
+        [
+          1445078,
+          1445435
+        ],
+        [
+          1456589,
+          1456941
+        ],
+        [
+          1456989,
+          1457347
+        ],
+        [
+          5922046,
+          5922338
+        ],
+        [
+          6538022,
+          6538380
+        ],
+        [
+          8244648,
+          8245021
+        ],
+        [
+          8613904,
+          8614234
+        ],
+        [
+          14904145,
+          14904466
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 197,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 326,
+      "output": 1,
+      "search_s": 2.4e-05,
+      "first_s": 0.07113,
+      "total_s": 0.12294,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 1018,
+      "output": 20,
+      "search_s": 0.002745,
+      "first_s": 0.16663,
+      "total_s": 1.22729,
+      "spans": [
+        [
+          1430120,
+          1430444
+        ],
+        [
+          8519654,
+          8519937
+        ],
+        [
+          8600113,
+          8600448
+        ],
+        [
+          8629230,
+          8629588
+        ],
+        [
+          9733287,
+          9733621
+        ],
+        [
+          14616232,
+          14616578
+        ],
+        [
+          14915877,
+          14916211
+        ],
+        [
+          15927245,
+          15927584
+        ]
+      ],
+      "expected": "825614 136191 655876",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "81952765bdfcafffb1f5f670df3965fb1889c537e875cbd80ab37cf6b545f644"
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 1046,
+      "output": 20,
+      "search_s": 0.004517,
+      "first_s": 0.18048,
+      "total_s": 1.32161,
+      "spans": [
+        [
+          1430120,
+          1430444
+        ],
+        [
+          5925517,
+          5925870
+        ],
+        [
+          8629230,
+          8629588
+        ],
+        [
+          14616232,
+          14616578
+        ],
+        [
+          14915877,
+          14916211
+        ],
+        [
+          14919793,
+          14920114
+        ],
+        [
+          14926723,
+          14927073
+        ],
+        [
+          14937170,
+          14937502
+        ]
+      ],
+      "expected": "825614 136191 655876",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "81952765bdfcafffb1f5f670df3965fb1889c537e875cbd80ab37cf6b545f644"
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 329,
+      "output": 12,
+      "search_s": 2.4e-05,
+      "first_s": 0.06664,
+      "total_s": 0.78015,
+      "spans": [],
+      "expected": "825614 136191 655876",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "50f716b88bc9cac79b7a581cd628586fbc243780799105cdeace53c06d4a3636"
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 1035,
+      "output": 2,
+      "search_s": 0.003887,
+      "first_s": 0.1736,
+      "total_s": 0.29378,
+      "spans": [
+        [
+          4676949,
+          4677269
+        ],
+        [
+          5148936,
+          5149277
+        ],
+        [
+          5150475,
+          5150786
+        ],
+        [
+          5342417,
+          5342782
+        ],
+        [
+          5944000,
+          5944342
+        ],
+        [
+          8416884,
+          8417199
+        ],
+        [
+          10966695,
+          10967021
+        ],
+        [
+          13480116,
+          13480454
+        ]
+      ],
+      "expected": "Kyoto",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "d2e84058c20a36430329a99366cf3611c964c765a8b914c43ff79f9a54d71799"
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 9,
+      "search_s": 2.8e-05,
+      "first_s": 0.06713,
+      "total_s": 0.59761,
+      "spans": [],
+      "expected": "Kyoto",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "16b89cace7312fd1454de30f15e34851cd8130668998e028e990799e48ff6d8d"
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 1029,
+      "output": 3,
+      "search_s": 0.002702,
+      "first_s": 0.17128,
+      "total_s": 0.34894,
+      "spans": [
+        [
+          4676949,
+          4677269
+        ],
+        [
+          5148936,
+          5149277
+        ],
+        [
+          5342417,
+          5342782
+        ],
+        [
+          5944000,
+          5944342
+        ],
+        [
+          7134967,
+          7135355
+        ],
+        [
+          9876790,
+          9877118
+        ],
+        [
+          11387593,
+          11387934
+        ],
+        [
+          13596442,
+          13596846
+        ]
+      ],
+      "expected": "Kyoto",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "eb9dad9db81952668321278cce461921c1a4dfa7df84304408042ff44f65726a"
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 316,
+      "output": 16,
+      "search_s": 2.4e-05,
+      "first_s": 0.0668,
+      "total_s": 1.0499,
+      "spans": [],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "033beed057a2f6b568b7929a348687b23755504eecdd90a61e36428cc1276f15"
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 494,
+      "output": 1,
+      "search_s": 0.001183,
+      "first_s": 0.09082,
+      "total_s": 0.14447,
+      "spans": [
+        [
+          2329705,
+          2330099
+        ],
+        [
+          16872914,
+          16873254
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "62af713f580cae7ec2757a38cbe2472aea1e1913ae02e413358de47347a94e30"
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 1037,
+      "output": 1,
+      "search_s": 0.003983,
+      "first_s": 0.17302,
+      "total_s": 0.23216,
+      "spans": [
+        [
+          21149,
+          21502
+        ],
+        [
+          2329705,
+          2330099
+        ],
+        [
+          9037759,
+          9038083
+        ],
+        [
+          9579728,
+          9580091
+        ],
+        [
+          15694086,
+          15694416
+        ],
+        [
+          15815848,
+          15816138
+        ],
+        [
+          15816169,
+          15816512
+        ],
+        [
+          16872914,
+          16873254
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "62af713f580cae7ec2757a38cbe2472aea1e1913ae02e413358de47347a94e30"
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 934,
+      "output": 34,
+      "search_s": 0.002545,
+      "first_s": 0.15377,
+      "total_s": 2.07455,
+      "spans": [
+        [
+          3243227,
+          3243548
+        ],
+        [
+          5521871,
+          5522223
+        ],
+        [
+          6055479,
+          6055818
+        ],
+        [
+          9147505,
+          9147910
+        ],
+        [
+          11465259,
+          11465583
+        ],
+        [
+          15221127,
+          15221462
+        ],
+        [
+          15614957,
+          15615322
+        ],
+        [
+          16975473,
+          16975779
+        ]
+      ],
+      "expected": "104",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "e20794d6f49636b187911e2e57f06439a627e6faf4633236d7571c204efc975a"
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 965,
+      "output": 25,
+      "search_s": 0.004149,
+      "first_s": 0.16104,
+      "total_s": 1.60799,
+      "spans": [
+        [
+          9147505,
+          9147910
+        ],
+        [
+          9874012,
+          9874344
+        ],
+        [
+          11465259,
+          11465583
+        ],
+        [
+          15221127,
+          15221462
+        ],
+        [
+          15253035,
+          15253387
+        ],
+        [
+          15253455,
+          15253794
+        ],
+        [
+          15614957,
+          15615322
+        ],
+        [
+          16975473,
+          16975779
+        ]
+      ],
+      "expected": "104",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "b1e512df313bd2c2fc83721f13432ec3d25b13b84ae9190138cb4fe09176835c"
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 40,
+      "search_s": 8.1e-05,
+      "first_s": 0.0669,
+      "total_s": 2.3489,
+      "spans": [],
+      "expected": "104",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "0849c89c52d9a5d5d5aff80ad3f91045c589c5f2f05f270e225c69a94a376500"
+    },
+    {
+      "seed": 367,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 1001,
+      "output": 1,
+      "search_s": 0.003947,
+      "first_s": 0.16466,
+      "total_s": 0.22539,
+      "spans": [
+        [
+          9607217,
+          9607516
+        ],
+        [
+          11437893,
+          11438256
+        ],
+        [
+          14612738,
+          14613058
+        ],
+        [
+          14614346,
+          14614695
+        ],
+        [
+          15066991,
+          15067350
+        ],
+        [
+          15067766,
+          15068113
+        ],
+        [
+          15069048,
+          15069383
+        ],
+        [
+          15070154,
+          15070534
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 367,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 326,
+      "output": 1,
+      "search_s": 2.5e-05,
+      "first_s": 0.06694,
+      "total_s": 0.1272,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 367,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 1004,
+      "output": 1,
+      "search_s": 0.002682,
+      "first_s": 0.16431,
+      "total_s": 0.21898,
+      "spans": [
+        [
+          1430120,
+          1430444
+        ],
+        [
+          5925517,
+          5925870
+        ],
+        [
+          8629230,
+          8629588
+        ],
+        [
+          9607217,
+          9607516
+        ],
+        [
+          11437893,
+          11438256
+        ],
+        [
+          14612738,
+          14613058
+        ],
+        [
+          14915877,
+          14916211
+        ],
+        [
+          15070154,
+          15070534
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 998,
+      "output": 20,
+      "search_s": 0.003676,
+      "first_s": 0.16395,
+      "total_s": 1.17409,
+      "spans": [
+        [
+          1432441,
+          1432772
+        ],
+        [
+          1822587,
+          1822963
+        ],
+        [
+          5920984,
+          5921287
+        ],
+        [
+          6317032,
+          6317377
+        ],
+        [
+          6329868,
+          6330220
+        ],
+        [
+          8622336,
+          8622696
+        ],
+        [
+          14206113,
+          14206433
+        ],
+        [
+          14874498,
+          14874832
+        ]
+      ],
+      "expected": "658668 475215 654824",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "742e0258aad060c95949cb8e8a19e90c51951ac000ccc4f28946bfde8cb109b2"
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 329,
+      "output": 12,
+      "search_s": 2.7e-05,
+      "first_s": 0.0662,
+      "total_s": 0.68265,
+      "spans": [],
+      "expected": "658668 475215 654824",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "50f716b88bc9cac79b7a581cd628586fbc243780799105cdeace53c06d4a3636"
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 1003,
+      "output": 20,
+      "search_s": 0.00266,
+      "first_s": 0.16286,
+      "total_s": 1.3225,
+      "spans": [
+        [
+          1432441,
+          1432772
+        ],
+        [
+          3545683,
+          3546037
+        ],
+        [
+          5920984,
+          5921287
+        ],
+        [
+          6032869,
+          6033178
+        ],
+        [
+          6329868,
+          6330220
+        ],
+        [
+          8622336,
+          8622696
+        ],
+        [
+          11485268,
+          11485602
+        ],
+        [
+          14874498,
+          14874832
+        ]
+      ],
+      "expected": "658668 475215 654824",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "742e0258aad060c95949cb8e8a19e90c51951ac000ccc4f28946bfde8cb109b2"
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 9,
+      "search_s": 2.4e-05,
+      "first_s": 0.06662,
+      "total_s": 0.52077,
+      "spans": [],
+      "expected": "Kyoto",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "16b89cace7312fd1454de30f15e34851cd8130668998e028e990799e48ff6d8d"
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 940,
+      "output": 9,
+      "search_s": 0.002552,
+      "first_s": 0.15395,
+      "total_s": 0.64945,
+      "spans": [
+        [
+          113639,
+          113969
+        ],
+        [
+          485300,
+          485618
+        ],
+        [
+          801421,
+          801751
+        ],
+        [
+          4665708,
+          4666008
+        ],
+        [
+          5632913,
+          5633253
+        ],
+        [
+          9418055,
+          9418416
+        ],
+        [
+          13289232,
+          13289569
+        ],
+        [
+          14885321,
+          14885648
+        ]
+      ],
+      "expected": "Kyoto",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "16b89cace7312fd1454de30f15e34851cd8130668998e028e990799e48ff6d8d"
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 950,
+      "output": 19,
+      "search_s": 0.00342,
+      "first_s": 0.15561,
+      "total_s": 1.09829,
+      "spans": [
+        [
+          113639,
+          113969
+        ],
+        [
+          485300,
+          485618
+        ],
+        [
+          801421,
+          801751
+        ],
+        [
+          4657550,
+          4657840
+        ],
+        [
+          4659208,
+          4659534
+        ],
+        [
+          4659929,
+          4660228
+        ],
+        [
+          4660537,
+          4660843
+        ],
+        [
+          4665708,
+          4666008
+        ]
+      ],
+      "expected": "Kyoto",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "cb8376d063429437e6be70ba010bbc3447f8fb1c8e157609ae10443b9aa3f9cb"
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 802,
+      "output": 1,
+      "search_s": 0.002006,
+      "first_s": 0.13708,
+      "total_s": 0.18945,
+      "spans": [
+        [
+          113639,
+          113969
+        ],
+        [
+          485300,
+          485618
+        ],
+        [
+          801421,
+          801751
+        ],
+        [
+          2336579,
+          2336878
+        ],
+        [
+          14503135,
+          14503455
+        ],
+        [
+          16846248,
+          16846601
+        ]
+      ],
+      "expected": "Dublin",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "0a8ad51fea30c29587f61bd8420a49602aa78304833627829cd29d7594ce3c57"
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 937,
+      "output": 20,
+      "search_s": 0.004338,
+      "first_s": 0.15613,
+      "total_s": 1.22845,
+      "spans": [
+        [
+          112841,
+          113164
+        ],
+        [
+          113639,
+          113969
+        ],
+        [
+          118765,
+          119098
+        ],
+        [
+          485300,
+          485618
+        ],
+        [
+          801421,
+          801751
+        ],
+        [
+          1527296,
+          1527655
+        ],
+        [
+          13725929,
+          13726294
+        ],
+        [
+          14503135,
+          14503455
+        ]
+      ],
+      "expected": "Dublin",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "78fbd78112d2ab092b4effe99bee685b7298e6080d5ca53131dbc7b4fa8b4501"
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 316,
+      "output": 16,
+      "search_s": 2.8e-05,
+      "first_s": 0.06634,
+      "total_s": 0.93395,
+      "spans": [],
+      "expected": "Dublin",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "af542bd665ae48f26e0e079eefe7da24e5869aa55353deb57811b3db66464bc3"
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 954,
+      "output": 24,
+      "search_s": 0.003667,
+      "first_s": 0.15728,
+      "total_s": 1.34343,
+      "spans": [
+        [
+          3521242,
+          3521564
+        ],
+        [
+          8726355,
+          8726653
+        ],
+        [
+          8727075,
+          8727401
+        ],
+        [
+          8727940,
+          8728285
+        ],
+        [
+          9884689,
+          9885037
+        ],
+        [
+          9914251,
+          9914585
+        ],
+        [
+          15594337,
+          15594708
+        ],
+        [
+          17461840,
+          17462186
+        ]
+      ],
+      "expected": "481",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "8b63f75caf16ce84df4fcfbb8303b363c1af915bb7e35f5dad2b54903545568d"
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 40,
+      "search_s": 2.8e-05,
+      "first_s": 0.06658,
+      "total_s": 2.24564,
+      "spans": [],
+      "expected": "481",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "bf6020f1f1dc8bfacf4c6a5b918365c6ec195dca03363272d42484974c3ab65d"
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 958,
+      "output": 35,
+      "search_s": 0.002222,
+      "first_s": 0.15486,
+      "total_s": 2.04458,
+      "spans": [
+        [
+          3521242,
+          3521564
+        ],
+        [
+          3545632,
+          3545978
+        ],
+        [
+          4298537,
+          4298893
+        ],
+        [
+          4303433,
+          4303802
+        ],
+        [
+          5170482,
+          5170858
+        ],
+        [
+          8727075,
+          8727401
+        ],
+        [
+          15594337,
+          15594708
+        ],
+        [
+          17461840,
+          17462186
+        ]
+      ],
+      "expected": "481",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "c0832bb06a36b9459dbd636e3ae4c7e575a37725351aaeabe40eb3205f03b08a"
+    },
+    {
+      "seed": 941,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 326,
+      "output": 1,
+      "search_s": 2.7e-05,
+      "first_s": 0.06628,
+      "total_s": 0.11669,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 941,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 979,
+      "output": 1,
+      "search_s": 0.002568,
+      "first_s": 0.16045,
+      "total_s": 0.21652,
+      "spans": [
+        [
+          1432441,
+          1432772
+        ],
+        [
+          2011784,
+          2012102
+        ],
+        [
+          3615107,
+          3615462
+        ],
+        [
+          5920984,
+          5921287
+        ],
+        [
+          6872919,
+          6873296
+        ],
+        [
+          8622336,
+          8622696
+        ],
+        [
+          11485268,
+          11485602
+        ],
+        [
+          14874498,
+          14874832
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 941,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 993,
+      "output": 1,
+      "search_s": 0.003576,
+      "first_s": 0.16266,
+      "total_s": 0.21884,
+      "spans": [
+        [
+          1432441,
+          1432772
+        ],
+        [
+          5920984,
+          5921287
+        ],
+        [
+          8622336,
+          8622696
+        ],
+        [
+          11475873,
+          11476214
+        ],
+        [
+          11485268,
+          11485602
+        ],
+        [
+          14874498,
+          14874832
+        ],
+        [
+          17646694,
+          17647068
+        ],
+        [
+          17647377,
+          17647737
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 326,
+      "output": 20,
+      "search_s": 2.4e-05,
+      "first_s": 0.09164,
+      "total_s": 1.19961,
+      "spans": [],
+      "expected": "768738 469170 801371",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "c3b12608484235190796f85f2a066bf10db3c9c4ea44839a078b1114fab0fb18"
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 1015,
+      "output": 40,
+      "search_s": 0.00528,
+      "first_s": 0.16877,
+      "total_s": 2.22104,
+      "spans": [
+        [
+          366020,
+          366359
+        ],
+        [
+          1648474,
+          1648846
+        ],
+        [
+          4686365,
+          4686720
+        ],
+        [
+          6328840,
+          6329215
+        ],
+        [
+          6568008,
+          6568384
+        ],
+        [
+          7397978,
+          7398310
+        ],
+        [
+          9279379,
+          9279759
+        ],
+        [
+          14733766,
+          14734129
+        ]
+      ],
+      "expected": "768738 469170 801371",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "37435aa142bfa3c9a75d2424c5a5eb4e2d6230400d3d2489727efaa2e12025f9"
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 1019,
+      "output": 40,
+      "search_s": 0.004321,
+      "first_s": 0.16892,
+      "total_s": 2.18759,
+      "spans": [
+        [
+          366020,
+          366359
+        ],
+        [
+          1644037,
+          1644412
+        ],
+        [
+          1648474,
+          1648846
+        ],
+        [
+          4329459,
+          4329803
+        ],
+        [
+          4683061,
+          4683367
+        ],
+        [
+          4686365,
+          4686720
+        ],
+        [
+          7397978,
+          7398310
+        ],
+        [
+          16254612,
+          16254962
+        ]
+      ],
+      "expected": "768738 469170 801371",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "dbf1fd48023d6da282e839c0215309ce9ac51c5898ec74969143632ec69c7ba3"
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 573,
+      "output": 21,
+      "search_s": 0.002092,
+      "first_s": 0.10515,
+      "total_s": 1.24009,
+      "spans": [
+        [
+          3021557,
+          3021896
+        ],
+        [
+          4135434,
+          4135781
+        ],
+        [
+          16011459,
+          16011813
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "d1b43f01b9d94b7d0ba7f6f44e8afa2ebecbf6a4f281c733286f1346c7a828d7"
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 989,
+      "output": 37,
+      "search_s": 0.005061,
+      "first_s": 0.16314,
+      "total_s": 2.15526,
+      "spans": [
+        [
+          3021557,
+          3021896
+        ],
+        [
+          4135434,
+          4135781
+        ],
+        [
+          7210471,
+          7210841
+        ],
+        [
+          9858489,
+          9858831
+        ],
+        [
+          9861239,
+          9861603
+        ],
+        [
+          10871235,
+          10871602
+        ],
+        [
+          16011459,
+          16011813
+        ],
+        [
+          16943824,
+          16944184
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "a8b49be61c7de21d6edfb702840d22afbb92528c4784adbcde7f0d30f546d663"
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 317,
+      "output": 16,
+      "search_s": 3.2e-05,
+      "first_s": 0.07126,
+      "total_s": 0.89986,
+      "spans": [],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "9e42b39670e8c0d05e85ad077c56d72f969620b8dc8a5af9ddbc69b85465d95a"
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 1001,
+      "output": 2,
+      "search_s": 0.005128,
+      "first_s": 0.16549,
+      "total_s": 0.2822,
+      "spans": [
+        [
+          1793158,
+          1793495
+        ],
+        [
+          3021557,
+          3021896
+        ],
+        [
+          4369550,
+          4369892
+        ],
+        [
+          14053915,
+          14054297
+        ],
+        [
+          14054728,
+          14055097
+        ],
+        [
+          14056308,
+          14056666
+        ],
+        [
+          14777394,
+          14777736
+        ],
+        [
+          14780648,
+          14781006
+        ]
+      ],
+      "expected": "Oslo",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "43152cc97f457f27c065d352c054743e751c5434da6b95b19b93e607e5b0763b"
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 321,
+      "output": 28,
+      "search_s": 2.6e-05,
+      "first_s": 0.07073,
+      "total_s": 1.61866,
+      "spans": [],
+      "expected": "Oslo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "d36aa88bc2f2135943e8c661d4b8bbed057d01327854ae92ddc97c45cd57ac26"
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 966,
+      "output": 2,
+      "search_s": 0.003106,
+      "first_s": 0.15968,
+      "total_s": 0.26666,
+      "spans": [
+        [
+          1400913,
+          1401257
+        ],
+        [
+          1793158,
+          1793495
+        ],
+        [
+          2072578,
+          2072940
+        ],
+        [
+          3021557,
+          3021896
+        ],
+        [
+          13894801,
+          13895149
+        ],
+        [
+          14054728,
+          14055097
+        ],
+        [
+          14777394,
+          14777736
+        ],
+        [
+          16011459,
+          16011813
+        ]
+      ],
+      "expected": "Oslo",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "43152cc97f457f27c065d352c054743e751c5434da6b95b19b93e607e5b0763b"
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 35,
+      "search_s": 2.6e-05,
+      "first_s": 0.0667,
+      "total_s": 1.93988,
+      "spans": [],
+      "expected": "347",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "8bf7c165fc73e9aa7d6e4c044b96c44d23cade0e877b78f32c2cc3b11dc175af"
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 945,
+      "output": 33,
+      "search_s": 0.002855,
+      "first_s": 0.15427,
+      "total_s": 2.45439,
+      "spans": [
+        [
+          2107836,
+          2108174
+        ],
+        [
+          3258201,
+          3258508
+        ],
+        [
+          3268382,
+          3268708
+        ],
+        [
+          4544519,
+          4544815
+        ],
+        [
+          13139332,
+          13139707
+        ],
+        [
+          14235871,
+          14236222
+        ],
+        [
+          14848994,
+          14849335
+        ],
+        [
+          14854672,
+          14855027
+        ]
+      ],
+      "expected": "347",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "af7156169c4da9e751ece371d094572ef9b2e376d6042db4c42c3003147bd72b"
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 986,
+      "output": 24,
+      "search_s": 0.004699,
+      "first_s": 0.16342,
+      "total_s": 1.62877,
+      "spans": [
+        [
+          713339,
+          713699
+        ],
+        [
+          4544519,
+          4544815
+        ],
+        [
+          5169912,
+          5170260
+        ],
+        [
+          9535407,
+          9535756
+        ],
+        [
+          10999417,
+          10999753
+        ],
+        [
+          13139332,
+          13139707
+        ],
+        [
+          14235871,
+          14236222
+        ],
+        [
+          14848994,
+          14849335
+        ]
+      ],
+      "expected": "347",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "46c643d982e4bb163b2269a06c0f5924cccb1619ab16d29800763c49e49bdfe3"
+    },
+    {
+      "seed": 389,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 900,
+      "output": 1,
+      "search_s": 0.004326,
+      "first_s": 0.15825,
+      "total_s": 0.21732,
+      "spans": [
+        [
+          890694,
+          891011
+        ],
+        [
+          4686365,
+          4686720
+        ],
+        [
+          7205980,
+          7206348
+        ],
+        [
+          8631681,
+          8632012
+        ],
+        [
+          10918230,
+          10918547
+        ],
+        [
+          10976369,
+          10976719
+        ],
+        [
+          16557967,
+          16558279
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 389,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 1007,
+      "output": 1,
+      "search_s": 0.009323,
+      "first_s": 0.17046,
+      "total_s": 0.2263,
+      "spans": [
+        [
+          890694,
+          891011
+        ],
+        [
+          2787592,
+          2788002
+        ],
+        [
+          4683061,
+          4683367
+        ],
+        [
+          4686365,
+          4686720
+        ],
+        [
+          7205980,
+          7206348
+        ],
+        [
+          7483121,
+          7483462
+        ],
+        [
+          8631681,
+          8632012
+        ],
+        [
+          10976369,
+          10976719
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 389,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 321,
+      "output": 1,
+      "search_s": 3.1e-05,
+      "first_s": 0.06675,
+      "total_s": 0.12269,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 1014,
+      "output": 6,
+      "search_s": 0.004157,
+      "first_s": 0.16895,
+      "total_s": 0.51128,
+      "spans": [
+        [
+          632205,
+          632546
+        ],
+        [
+          1587297,
+          1587646
+        ],
+        [
+          5660632,
+          5661022
+        ],
+        [
+          5665447,
+          5665847
+        ],
+        [
+          8062149,
+          8062463
+        ],
+        [
+          9519023,
+          9519331
+        ],
+        [
+          11800789,
+          11801171
+        ],
+        [
+          14723910,
+          14724252
+        ]
+      ],
+      "expected": "512787 232235 724151",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "f11beeb65fc4567840ae07f5741792318aefa8a2884e2f388e5543b704641946"
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 936,
+      "output": 40,
+      "search_s": 0.004779,
+      "first_s": 0.15531,
+      "total_s": 2.31742,
+      "spans": [
+        [
+          322014,
+          322372
+        ],
+        [
+          632205,
+          632546
+        ],
+        [
+          1578402,
+          1578743
+        ],
+        [
+          5660632,
+          5661022
+        ],
+        [
+          5665447,
+          5665847
+        ],
+        [
+          9519023,
+          9519331
+        ],
+        [
+          10180292,
+          10180644
+        ],
+        [
+          10180809,
+          10181144
+        ]
+      ],
+      "expected": "512787 232235 724151",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "18303f08a947bb696899d967be42da709f25b922e6500410633fa6532d90b50d"
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 327,
+      "output": 40,
+      "search_s": 2.3e-05,
+      "first_s": 0.07139,
+      "total_s": 2.23114,
+      "spans": [],
+      "expected": "512787 232235 724151",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "93316c35756ad41678d18813ea688edb404148606cc0a944bad63dfb0cf24dd7"
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 1006,
+      "output": 32,
+      "search_s": 0.007877,
+      "first_s": 0.16869,
+      "total_s": 1.96712,
+      "spans": [
+        [
+          2359167,
+          2359494
+        ],
+        [
+          2362438,
+          2362832
+        ],
+        [
+          2382666,
+          2382962
+        ],
+        [
+          3372676,
+          3372990
+        ],
+        [
+          3380712,
+          3381031
+        ],
+        [
+          3401469,
+          3401799
+        ],
+        [
+          5883327,
+          5883688
+        ],
+        [
+          8704690,
+          8705050
+        ]
+      ],
+      "expected": "Lima",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "c9ac2d7988fc39734d8a9f08f9b2ec0e01db215bc932215e94d8f1a8f20b2ecb"
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 317,
+      "output": 16,
+      "search_s": 4.7e-05,
+      "first_s": 0.0674,
+      "total_s": 0.99909,
+      "spans": [],
+      "expected": "Lima",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "9e42b39670e8c0d05e85ad077c56d72f969620b8dc8a5af9ddbc69b85465d95a"
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 1015,
+      "output": 27,
+      "search_s": 0.004339,
+      "first_s": 0.16733,
+      "total_s": 1.70803,
+      "spans": [
+        [
+          2362438,
+          2362832
+        ],
+        [
+          3401469,
+          3401799
+        ],
+        [
+          5883327,
+          5883688
+        ],
+        [
+          8704690,
+          8705050
+        ],
+        [
+          8762902,
+          8763254
+        ],
+        [
+          9950176,
+          9950477
+        ],
+        [
+          13919739,
+          13920088
+        ],
+        [
+          17257801,
+          17258154
+        ]
+      ],
+      "expected": "Lima",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "b80fc79fd88f5743ad85ea5f53f86b02399b57739d5f93cbec9c657c1db53a68"
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 320,
+      "output": 40,
+      "search_s": 2.9e-05,
+      "first_s": 0.07753,
+      "total_s": 2.30466,
+      "spans": [],
+      "expected": "Seoul",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "d788f628db593e7eaee2dcc7c1c345d98906a80dd421c6086a991eb1445363c7"
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 951,
+      "output": 1,
+      "search_s": 0.006592,
+      "first_s": 0.15958,
+      "total_s": 0.21548,
+      "spans": [
+        [
+          1954058,
+          1954499
+        ],
+        [
+          5238024,
+          5238341
+        ],
+        [
+          10189580,
+          10189891
+        ],
+        [
+          11131091,
+          11131437
+        ],
+        [
+          12116631,
+          12116987
+        ],
+        [
+          12452845,
+          12453192
+        ],
+        [
+          13112602,
+          13112946
+        ],
+        [
+          13856903,
+          13857246
+        ]
+      ],
+      "expected": "Seoul",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "32b634b8898c07efbeb397da71cdc08819ac384c3a28cb4fcfe483f2cfa7e1d0"
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 986,
+      "output": 1,
+      "search_s": 0.00404,
+      "first_s": 0.1623,
+      "total_s": 0.22031,
+      "spans": [
+        [
+          346259,
+          346622
+        ],
+        [
+          347095,
+          347393
+        ],
+        [
+          348708,
+          349073
+        ],
+        [
+          1954058,
+          1954499
+        ],
+        [
+          11131091,
+          11131437
+        ],
+        [
+          12116631,
+          12116987
+        ],
+        [
+          13112602,
+          13112946
+        ],
+        [
+          16087748,
+          16088147
+        ]
+      ],
+      "expected": "Seoul",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "32b634b8898c07efbeb397da71cdc08819ac384c3a28cb4fcfe483f2cfa7e1d0"
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 963,
+      "output": 40,
+      "search_s": 0.002946,
+      "first_s": 0.16068,
+      "total_s": 2.45717,
+      "spans": [
+        [
+          5806557,
+          5806913
+        ],
+        [
+          10634283,
+          10634600
+        ],
+        [
+          11226412,
+          11226795
+        ],
+        [
+          11996682,
+          11997049
+        ],
+        [
+          12745543,
+          12745883
+        ],
+        [
+          13861780,
+          13862069
+        ],
+        [
+          13875120,
+          13875529
+        ],
+        [
+          16558036,
+          16558341
+        ]
+      ],
+      "expected": "103",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "cab332a10f88d4c45515dbab08cf1e89d439cacc5fe439cec3729f93f3780a9b"
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 981,
+      "output": 23,
+      "search_s": 0.006854,
+      "first_s": 0.1657,
+      "total_s": 1.55373,
+      "spans": [
+        [
+          5806557,
+          5806913
+        ],
+        [
+          8239292,
+          8239634
+        ],
+        [
+          10634283,
+          10634600
+        ],
+        [
+          10641556,
+          10641917
+        ],
+        [
+          10645285,
+          10645639
+        ],
+        [
+          11226412,
+          11226795
+        ],
+        [
+          12745543,
+          12745883
+        ],
+        [
+          13859856,
+          13860180
+        ]
+      ],
+      "expected": "103",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "99c646126680297a6e44c3fb498ba7535481fd7f7a56d47fcba636f25e7d5f2e"
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 32,
+      "search_s": 2.9e-05,
+      "first_s": 0.06691,
+      "total_s": 1.9913,
+      "spans": [],
+      "expected": "103",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "ce7f09263c93230630e0de908505ccfd97e68b13c9a314b52825ea3805f76c92"
+    },
+    {
+      "seed": 797,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 993,
+      "output": 1,
+      "search_s": 0.009675,
+      "first_s": 0.16963,
+      "total_s": 0.22927,
+      "spans": [
+        [
+          632205,
+          632546
+        ],
+        [
+          1762265,
+          1762586
+        ],
+        [
+          1768761,
+          1769069
+        ],
+        [
+          5033182,
+          5033547
+        ],
+        [
+          8062136,
+          8062452
+        ],
+        [
+          9102472,
+          9102803
+        ],
+        [
+          9859911,
+          9860278
+        ],
+        [
+          16303165,
+          16303520
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 797,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 321,
+      "output": 1,
+      "search_s": 3.3e-05,
+      "first_s": 0.06686,
+      "total_s": 0.12618,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 797,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 996,
+      "output": 1,
+      "search_s": 0.002916,
+      "first_s": 0.16288,
+      "total_s": 0.22219,
+      "spans": [
+        [
+          632205,
+          632546
+        ],
+        [
+          1768761,
+          1769069
+        ],
+        [
+          5033182,
+          5033547
+        ],
+        [
+          8062136,
+          8062452
+        ],
+        [
+          9061826,
+          9062130
+        ],
+        [
+          9079448,
+          9079788
+        ],
+        [
+          9519023,
+          9519331
+        ],
+        [
+          9859911,
+          9860278
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "mode": "linked",
+      "prompt": 968,
+      "output": 6,
+      "search_s": 0.004428,
+      "first_s": 0.16165,
+      "total_s": 0.52783,
+      "spans": [
+        [
+          1579843,
+          1580200
+        ],
+        [
+          11448795,
+          11449135
+        ],
+        [
+          11593110,
+          11593464
+        ],
+        [
+          11711249,
+          11711627
+        ],
+        [
+          12671442,
+          12671782
+        ],
+        [
+          12673220,
+          12673583
+        ],
+        [
+          12702330,
+          12702692
+        ],
+        [
+          14023001,
+          14023344
+        ]
+      ],
+      "expected": "240161 762509 662794",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "2cfbccaf3c30ee2d163add4a02ba5d701b36c3ffefa63d52aec8d92420e7b9ca"
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "mode": "recent",
+      "prompt": 327,
+      "output": 32,
+      "search_s": 2.5e-05,
+      "first_s": 0.06664,
+      "total_s": 1.96475,
+      "spans": [],
+      "expected": "240161 762509 662794",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "92619a394cba5a43cd631e9525fa002b8c7281ca11fbd68b175ea10239be6111"
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "mode": "direct",
+      "prompt": 962,
+      "output": 6,
+      "search_s": 0.002684,
+      "first_s": 0.15915,
+      "total_s": 0.50564,
+      "spans": [
+        [
+          4015127,
+          4015462
+        ],
+        [
+          4870708,
+          4871032
+        ],
+        [
+          11593110,
+          11593464
+        ],
+        [
+          11711249,
+          11711627
+        ],
+        [
+          12702330,
+          12702692
+        ],
+        [
+          13996028,
+          13996374
+        ],
+        [
+          14023001,
+          14023344
+        ],
+        [
+          15397385,
+          15397730
+        ]
+      ],
+      "expected": "240161 762509 662794",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "2cfbccaf3c30ee2d163add4a02ba5d701b36c3ffefa63d52aec8d92420e7b9ca"
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "mode": "recent",
+      "prompt": 316,
+      "output": 15,
+      "search_s": 2.3e-05,
+      "first_s": 0.06683,
+      "total_s": 0.9621,
+      "spans": [],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "407c79f5dd77f3ecc117c285d2b7d25a0aab03a5b3181400717b16fb93f3f919"
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "mode": "direct",
+      "prompt": 957,
+      "output": 18,
+      "search_s": 0.00287,
+      "first_s": 0.15669,
+      "total_s": 1.20462,
+      "spans": [
+        [
+          3037519,
+          3037838
+        ],
+        [
+          8584117,
+          8584463
+        ],
+        [
+          8595603,
+          8595952
+        ],
+        [
+          10375661,
+          10376016
+        ],
+        [
+          13527845,
+          13528201
+        ],
+        [
+          13529978,
+          13530359
+        ],
+        [
+          13530612,
+          13530983
+        ],
+        [
+          13531525,
+          13531825
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "43bd89934486326f928cff71b019db7bf2e72dc915d58b0b0fe8a5da4b027384"
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "mode": "linked",
+      "prompt": 950,
+      "output": 1,
+      "search_s": 0.004042,
+      "first_s": 0.15679,
+      "total_s": 0.21542,
+      "spans": [
+        [
+          2375237,
+          2375576
+        ],
+        [
+          2391455,
+          2391805
+        ],
+        [
+          2396405,
+          2396722
+        ],
+        [
+          3037519,
+          3037838
+        ],
+        [
+          8584117,
+          8584463
+        ],
+        [
+          8584829,
+          8585181
+        ],
+        [
+          8595603,
+          8595952
+        ],
+        [
+          10375661,
+          10376016
+        ]
+      ],
+      "expected": "Cairo",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "d1199df7c68317e6dadcff6d6f252aa19d7628b9183f5e568fb018f4710a717e"
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "mode": "direct",
+      "prompt": 960,
+      "output": 1,
+      "search_s": 0.002599,
+      "first_s": 0.15938,
+      "total_s": 0.21538,
+      "spans": [
+        [
+          1411310,
+          1411665
+        ],
+        [
+          1790752,
+          1791101
+        ],
+        [
+          2828540,
+          2828900
+        ],
+        [
+          10375661,
+          10376016
+        ],
+        [
+          11220899,
+          11221248
+        ],
+        [
+          11657927,
+          11658248
+        ],
+        [
+          14929957,
+          14930288
+        ],
+        [
+          16734200,
+          16734533
+        ]
+      ],
+      "expected": "Madrid",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "e9c722cbefc2f055ae60b4e2cbe73a2d99537eab0c37f3bc2dd9e0854278b970"
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "mode": "linked",
+      "prompt": 999,
+      "output": 1,
+      "search_s": 0.004778,
+      "first_s": 0.16559,
+      "total_s": 0.22355,
+      "spans": [
+        [
+          1411310,
+          1411665
+        ],
+        [
+          4889243,
+          4889593
+        ],
+        [
+          8192532,
+          8192929
+        ],
+        [
+          10375661,
+          10376016
+        ],
+        [
+          13461950,
+          13462303
+        ],
+        [
+          14929957,
+          14930288
+        ],
+        [
+          16732157,
+          16732525
+        ],
+        [
+          16734200,
+          16734533
+        ]
+      ],
+      "expected": "Madrid",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "e9c722cbefc2f055ae60b4e2cbe73a2d99537eab0c37f3bc2dd9e0854278b970"
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "mode": "recent",
+      "prompt": 321,
+      "output": 16,
+      "search_s": 3.1e-05,
+      "first_s": 0.06748,
+      "total_s": 1.03507,
+      "spans": [],
+      "expected": "Madrid",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "54bc7043cc0d83e1eae5b71ea93b811b8a7a2493f4d8f1a8c761814fb04de231"
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "mode": "linked",
+      "prompt": 953,
+      "output": 24,
+      "search_s": 0.004009,
+      "first_s": 0.15792,
+      "total_s": 1.60807,
+      "spans": [
+        [
+          2631462,
+          2631819
+        ],
+        [
+          6370034,
+          6370377
+        ],
+        [
+          6372160,
+          6372504
+        ],
+        [
+          7414488,
+          7414821
+        ],
+        [
+          11690776,
+          11691107
+        ],
+        [
+          11939819,
+          11940167
+        ],
+        [
+          13793673,
+          13793993
+        ],
+        [
+          15820716,
+          15821055
+        ]
+      ],
+      "expected": "270",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "487f59aae4a1fb6830a957acb09b9f7535dfefcdf6f0ff6231f9a35545d93f5d"
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "mode": "recent",
+      "prompt": 318,
+      "output": 40,
+      "search_s": 2.7e-05,
+      "first_s": 0.06704,
+      "total_s": 2.35671,
+      "spans": [],
+      "expected": "270",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "06a3f201dd37d70bbb3a902d3e7be9fbef4c8e647047171e13820fdcb7f36e7c"
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "mode": "direct",
+      "prompt": 627,
+      "output": 40,
+      "search_s": 0.001653,
+      "first_s": 0.10966,
+      "total_s": 2.40441,
+      "spans": [
+        [
+          6372160,
+          6372504
+        ],
+        [
+          11939819,
+          11940167
+        ],
+        [
+          13793673,
+          13793993
+        ],
+        [
+          15820716,
+          15821055
+        ]
+      ],
+      "expected": "270",
+      "exact": false,
+      "normalized": false,
+      "answer_digest": "b4b4ac68ecd0fd29facac420198c027a7a0ec1d92250a36fb27afe162c958de9"
+    },
+    {
+      "seed": 937,
+      "task": "absent",
+      "mode": "recent",
+      "prompt": 321,
+      "output": 1,
+      "search_s": 3.8e-05,
+      "first_s": 0.06645,
+      "total_s": 0.12502,
+      "spans": [],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 937,
+      "task": "absent",
+      "mode": "direct",
+      "prompt": 973,
+      "output": 1,
+      "search_s": 0.002627,
+      "first_s": 0.16026,
+      "total_s": 0.22026,
+      "spans": [
+        [
+          872695,
+          873024
+        ],
+        [
+          3145035,
+          3145358
+        ],
+        [
+          5395568,
+          5395912
+        ],
+        [
+          9066998,
+          9067326
+        ],
+        [
+          9188253,
+          9188571
+        ],
+        [
+          11593110,
+          11593464
+        ],
+        [
+          11711249,
+          11711627
+        ],
+        [
+          14023001,
+          14023344
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    },
+    {
+      "seed": 937,
+      "task": "absent",
+      "mode": "linked",
+      "prompt": 1019,
+      "output": 1,
+      "search_s": 0.003875,
+      "first_s": 0.16798,
+      "total_s": 0.22789,
+      "spans": [
+        [
+          872695,
+          873024
+        ],
+        [
+          5395568,
+          5395912
+        ],
+        [
+          9187415,
+          9187746
+        ],
+        [
+          9188253,
+          9188571
+        ],
+        [
+          9192671,
+          9193023
+        ],
+        [
+          14007467,
+          14007810
+        ],
+        [
+          14018722,
+          14019088
+        ],
+        [
+          14023001,
+          14023344
+        ]
+      ],
+      "expected": "UNKNOWN",
+      "exact": true,
+      "normalized": true,
+      "answer_digest": "23759997b3c59884dc4c0ff5320d6301b0e7f63bf0f6483a7b54d7d43bc5ccd1"
+    }
+  ]
+}

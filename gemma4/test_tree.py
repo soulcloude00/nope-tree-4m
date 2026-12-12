@@ -215,3 +215,73 @@ def test_suffix_can_read_entire_archive_then_resume_sparse():
     torch.testing.assert_close(actual, ref, atol=1e-5, rtol=1e-5)
     ctx.readout = False
     assert torch.isfinite(ctx.step(ids[:1], logits=True)).all()
+
+
+@torch.inference_mode()
+def test_parallel_per_query_support_matches_sequential_and_restores_tile():
+    from .runner import Context
+    m = model()
+    m.config.max_position_embeddings = 48
+    ids = torch.randint(3, 90, (128,))
+    cfg = replace(CFG, offload_after=0)
+    context = Context(m, 160, cfg)
+    context.step(ids[:93])
+    batched = context.step(ids[93:126], logits=True, route_tile=1)
+    assert context.offset == 126
+    context.step(ids[126:127])
+    assert context.route_tile is None
+    with pytest.raises(ValueError):
+        context.step(ids[127:], route_tile=3)
+    separate = Context(m, 160, cfg)
+    separate.step(ids[:93])
+    expected = separate.finish_prompt(ids[93:126], individual=33)
+    torch.testing.assert_close(batched, expected, rtol=1.e-4, atol=1.e-5)
+
+
+@torch.inference_mode()
+def test_short_tile_future_keys_and_queries_cannot_affect_first_answer():
+    m = model()
+    attn = m.model.layers[1].self_attn
+    rotary = m.model.rotary_emb
+    raw = torch.randn(2, 221, 32)
+    q = torch.randn(4, 31, 32)
+    index = PageIndex(CFG, 300, raw, invariant_dims(rotary.full_attention_inv_freq))
+    index.append(0, raw, attn.k_norm)
+    ref = sparse_attention(index, q, 190, attn, rotary, tile=1)
+    raw[:, 203:] *= -100
+    q[:, 13:] *= 30
+    index.append(0, raw, attn.k_norm)
+    changed = sparse_attention(index, q, 190, attn, rotary, tile=1)
+    torch.testing.assert_close(ref[:, :13], changed[:, :13], rtol=0, atol=0)
+
+
+@torch.inference_mode()
+def test_static_decode_matches_dense_and_masks_old_slots_after_reset():
+    from .runner import Context
+    from .decoding import StaticDecoder
+
+    m = model()
+    ids = torch.randint(3, 96, (44,))
+    cache = None
+    for length in (30, 2, 7, 8, 9, 29):
+        ctx = Context(m, 48)
+        first = ctx.step(ids[:length], logits=True).argmax().item()
+        if cache is None:
+            cache = StaticDecoder(ctx, 48)
+            with pytest.raises(ValueError):
+                cache.next_token()
+        cache.reset(ctx, first)
+        token = first
+        for _ in range(12):
+            ref = ctx.step(ids.new_tensor([token]), logits=True)
+            logits = cache.forward().float()
+            torch.testing.assert_close(logits, ref, rtol=1.e-4, atol=1.e-5)
+            token = ref.argmax().item()
+            assert cache.current.item() == token
+    short = Context(m, 48)
+    short.step(ids)
+    cache.reset(short, 3)
+    for _ in range(4):
+        cache.next_token()
+    with pytest.raises(ValueError):
+        cache.next_token()
