@@ -60,7 +60,7 @@ def trajectory(model, ids, config, *, teacher, weights=None, chunk=2048, skip=81
         return collect
 
     handles.append(model.model.norm.register_forward_hook(sample_hidden))
-    if teacher:
+    if teacher and budgets:
         for i, b in enumerate(model.model.layers):
             if not b.self_attn.is_sliding:
                 queries[i] = []
@@ -92,7 +92,7 @@ def trajectory(model, ids, config, *, teacher, weights=None, chunk=2048, skip=81
     if not torch.isfinite(logp).all():
         raise RuntimeError("Nonfinite vocabulary distribution")
     samples = {}
-    if teacher:
+    if teacher and budgets:
         rotary = model.model.rotary_emb
         dims = invariant_dims(rotary.full_attention_inv_freq)
         for i, values in queries.items():

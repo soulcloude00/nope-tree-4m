@@ -54,7 +54,7 @@ def _restore(Bank, Source, Valid, Position, Freq, Weight, K, V, EPS: tl.constexp
     tl.store(K + r * 512 + 256 + ix, kb * c + ka * s)
 
 
-def staged_attention(index, q, pages, start, layer, rotary, positions, valid, tile):
+def staged_attention(index, q, pages, start, layer, rotary, positions, valid, tile, *, bias=None):
     from hssa_core import HSSAConfig, hssa_block_sparse_triton_staged
 
     end = start + q.size(1)
@@ -75,6 +75,7 @@ def staged_attention(index, q, pages, start, layer, rotary, positions, valid, ti
     count = (pages >= 0).sum(-1).int()
     pack = min(q.size(0)//heads, 32//tile)
     cfg = HSSAConfig(block_size=c.block, q_block_size=tile, heads_per_program=pack)
+    bias = None if bias is None else bias.gather(-1, order)[None]
     out = hssa_block_sparse_triton_staged(q[None], k, v, staged[None].int(), ids[None].int(),
-                                          count[None], end, layer.scaling, cfg, start)
+                                          count[None], end, layer.scaling, cfg, start, page_bias=bias)
     return out.transpose(1, 2)

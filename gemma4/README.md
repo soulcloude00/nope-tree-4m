@@ -286,3 +286,7 @@ across paths. The fastest cached mode still missed four out of five questions.
 [The frozen-model training experiment](ROUTING.md) tests whether fitting 240
 router coefficients improves both attention coverage and next-token prediction.
 The 64-page router selected more teacher mass but lost prediction quality.
+On separate validation text, [weighting a sample of otherwise omitted
+pages](ROUTING.md#does-the-missing-mass-matter) raised agreement with dense
+from 694 to 798 of 1,088 predictions at essentially the same time. This
+variant remains opt-in.

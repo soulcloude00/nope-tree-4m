@@ -8,6 +8,7 @@ root = Path(__file__).resolve().parent
 app = modal.App("nope-tree-gemma4")
 image = (modal.Image.from_registry("pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel")
          .pip_install("transformers==5.23.0", "accelerate", "datasets")
+         .add_local_file(root / "results/gemma4_calibration.json", "/root/gemma4_calibration.json")
          .add_local_file(root / "history_index.py", "/root/history_index.py")
          .add_local_file(root / "long_probe.py", "/root/long_probe.py")
          .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
@@ -63,6 +64,10 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
     from gemma4.runner import load
 
     path = Path("/weights") / model
+    if experiment == "sampling":
+        import json
+        from gemma4.correction import validate_sampling
+        return validate_sampling(path, json.loads(Path("/root/gemma4_calibration.json").read_text()))
     if experiment == "calibrate":
         from gemma4.calibrate import run as calibrate
         return calibrate(path)
@@ -93,7 +98,7 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
         for value in (73, 227, 661):
             probes.probe_index(tower, length, value)
     else:
-        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, calibrate, long, fast, fused, staged, individual, tune, tail or index")
+        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, calibrate, sampling, long, fast, fused, staged, individual, tune, tail or index")
 
 
 @app.function(image=image, volumes={"/weights": volume}, cpu=8, memory=16384,

@@ -22,10 +22,14 @@ class TreeConfig:
     fused: bool = False
     sliding_kernel: bool = False
     mapped: bool = False
+    sample: int = 0
+    reweight: bool = True
 
     def __post_init__(self):
         if min(self.block, self.tile, self.local, self.retrieve, self.roots, self.beam) < 1 or self.branch < 2:
             raise ValueError("Invalid NoPE-Tree geometry")
+        if not 0 <= self.sample < self.retrieve:
+            raise ValueError("Sampling must leave at least one content slot")
         if self.sinks < 0 or not 0 <= self.radius <= 1:
             raise ValueError("Invalid sink count or radius damping")
 
@@ -50,6 +54,8 @@ class PageIndex:
         heads, _, dim = raw.shape
         pages = (max_len + cfg.block - 1) // cfg.block
         device = "cpu" if max_len > cfg.offload_after else raw.device
+        if resident and cfg.sample:
+            raise ValueError("Remainder sampling requires a raw projection archive")
         if cfg.mapped and (resident or device != "cpu" or not raw.is_cuda or not cfg.fused
                            or raw.dtype != torch.bfloat16 or dim != 512 or cfg.block != 64):
             raise ValueError("Mapped transfer requires a host archive of BF16 64x512 pages and a CUDA model")
@@ -101,7 +107,7 @@ class PageIndex:
             if cfg.votes:
                 parent[:, lo:hi, 2] = children[:, :, :, 2].mean(2)
 
-    def route(self, query, start, *, tile=None):
+    def route(self, query, start, *, tile=None, return_bias=False):
         """Return per-KV-head page IDs [heads, tiles, pages], padded with -1."""
         c = self.cfg if tile is None else replace(self.cfg, tile=tile)
         heads = self.levels[0].size(0)
@@ -157,7 +163,7 @@ class PageIndex:
                     vote = sign @ boxes[..., 2, :].transpose(-1, -2)
                 feats = page_features(scores, vote, ids, valid, first // c.block)
                 rank = calibrated_scores(feats, self.calibration).masked_fill(~valid, -torch.inf)
-                chosen = rank.topk(min(c.retrieve, ids.size(-1)), dim=-1).indices
+                chosen = rank.topk(min(c.retrieve-c.sample, ids.size(-1)), dim=-1).indices
                 parents = ids.gather(-1, chosen).masked_fill(~valid.gather(-1, chosen), -1)
                 continue
             scores.masked_fill_(~valid.unsqueeze(2), -torch.inf)
@@ -166,7 +172,7 @@ class PageIndex:
                 best = scores.amax(-1, keepdim=True)
                 scores = scores - best.masked_fill(~torch.isfinite(best), 0)
             scores = scores.amax(2).masked_fill_(~valid, -torch.inf)
-            k = min(c.beam if depth else c.retrieve, ids.size(-1))
+            k = min(c.beam if depth else c.retrieve-c.sample, ids.size(-1))
             if c.votes and k >= 4:
                 # Repeated directions may never affect a node's min or max.
                 # Reserve a quarter of the same beam for signed mean similarity.
@@ -187,7 +193,18 @@ class PageIndex:
         local = limit[:, None] + arange(c.local + 1 + (c.tile + c.block - 2) // c.block)
         local = local.masked_fill(local > last[:, None], -1)
         fixed = torch.cat((sink, local), -1).expand(heads, -1, -1)
-        return torch.cat((fixed, parents), -1).sort(dim=-1).values
+        pages = torch.cat((fixed, parents), -1)
+        bias = None
+        if c.sample:
+            from .sampling import sample_remainder
+            extra, weight = sample_remainder(parents, limit, c.sinks, c.sample)
+            if c.reweight and return_bias:
+                bias = torch.cat((torch.zeros_like(pages, dtype=torch.float32), weight), -1)
+            pages = torch.cat((pages, extra), -1)
+        pages, order = pages.sort(dim=-1)
+        if not return_bias:
+            return pages
+        return pages, None if bias is None else bias.gather(-1, order)
 
     def stage(self, pages, end):
         """Reuse complete host pages across adjacent calls."""
@@ -263,7 +280,7 @@ def sparse_attention(index, q, start, layer, rotary, *, tile=None):
     from transformers.models.gemma4.modeling_gemma4 import apply_rotary_pos_emb
 
     cfg = index.cfg if tile is None else replace(index.cfg, tile=tile)
-    pages = index.route(q, start, tile=tile)
+    pages, bias = index.route(q, start, tile=tile, return_bias=True)
     heads, tiles, _ = pages.shape
     length, dim = q.shape[1:]
     groups = q.size(0) // heads
@@ -282,7 +299,7 @@ def sparse_attention(index, q, start, layer, rotary, *, tile=None):
         rope_pos = pos + (excess.square() / (knee + excess)).long()
     if cfg.fused:
         from .staged import staged_attention
-        return staged_attention(index, q, pages, start, layer, rotary, rope_pos, valid, cfg.tile)
+        return staged_attention(index, q, pages, start, layer, rotary, rope_pos, valid, cfg.tile, bias=bias)
     raw = index.gather(pages)
     raw.masked_fill_(~valid[..., None], 0)
     k, v = layer.k_norm(raw), layer.v_norm(raw)
@@ -296,6 +313,9 @@ def sparse_attention(index, q, start, layer, rotary, *, tile=None):
     q = q.view(heads, groups, tiles, width, dim).transpose(1, 2).flatten(2, 3)
     row = first[:, None] + torch.arange(width, device=q.device).repeat(groups)
     mask = valid.unsqueeze(-2) & (pos.unsqueeze(-2) <= row[..., None])
+    if bias is not None:
+        weights = bias.repeat_interleave(cfg.block, dim=-1).unsqueeze(-2)
+        mask = weights.expand_as(mask).masked_fill(~mask, -torch.inf).to(q.dtype)
     output = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, scale=layer.scaling)
     output = output.view(heads, tiles, groups, width, dim).transpose(1, 2)
     return output.reshape(heads * groups, -1, dim)[:, :length].transpose(0, 1).unsqueeze(0)

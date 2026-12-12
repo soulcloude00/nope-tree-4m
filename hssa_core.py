@@ -499,7 +499,7 @@ if HAS_TRITON:
     @triton.jit
     def _hssa_fwd_staged_kernel(
         Q, KStage, VStage, Out,
-        StageIdx, OrigIdx, NumBlocks,
+        StageIdx, OrigIdx, NumBlocks, PageBias,
         stride_qb, stride_qh, stride_qm, stride_qd,
         stride_kb, stride_kh, stride_kn, stride_kd,
         stride_vb, stride_vh, stride_vn, stride_vd,
@@ -514,6 +514,7 @@ if HAS_TRITON:
         HEAD_DIM: tl.constexpr,
         TILE: tl.constexpr,
         PACK: tl.constexpr,
+        WEIGHTED: tl.constexpr,
     ):
         """Fused block-sparse FlashAttention over a GPU scratchpad staged from CPU RAM.
 
@@ -562,6 +563,9 @@ if HAS_TRITON:
             k = tl.load(k_ptrs, mask=mask_n[None, :], other=0.0).to(q.dtype)
 
             qk = tl.dot(q, k) * qk_scale
+            if WEIGHTED:
+                offset = pid_b * stride_ib + pid_kv * stride_ih + pid_m * stride_it + blk_i * stride_ik
+                qk += tl.load(PageBias + offset) * 1.4426950408889634
             causal_mask = (offs_orig[None, :] <= q_abs_pos[:, None]) & mask_n[None, :]
             qk = tl.where(causal_mask, qk, float("-inf"))
 
@@ -594,6 +598,7 @@ def hssa_block_sparse_triton_staged(
     sm_scale: float,
     cfg: HSSAConfig,
     q_start_pos: int = 0,
+    *, page_bias: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Launch fused Triton block-sparse FlashAttention over CPU-staged GPU scratchpad."""
     assert HAS_TRITON, "Triton is required for hssa_block_sparse_triton_staged"
@@ -612,11 +617,15 @@ def hssa_block_sparse_triton_staged(
     if (pack < 1 or G % pack or H_q % H_kv or cfg.q_block_size < 1
             or cfg.q_block_size * pack > 64):
         raise ValueError("Packed rows must fit a tile and share a KV head")
+    if page_bias is not None:
+        if page_bias.shape != stage_indices.shape or page_bias.device != q.device or page_bias.dtype != torch.float32:
+            raise ValueError("Expected a float32 bias per physical stage entry")
+        page_bias = page_bias.contiguous()
     grid = (N_q_tiles, H_q // pack, B)
 
     _hssa_fwd_staged_kernel[grid](
         q, k_stage, v_stage, out,
-        stage_indices, orig_indices, num_blocks,
+        stage_indices, orig_indices, num_blocks, page_bias,
         q.stride(0), q.stride(1), q.stride(2), q.stride(3),
         k_stage.stride(0), k_stage.stride(1), k_stage.stride(2), k_stage.stride(3),
         v_stage.stride(0), v_stage.stride(1), v_stage.stride(2), v_stage.stride(3),
@@ -629,6 +638,7 @@ def hssa_block_sparse_triton_staged(
         BLOCK_M=max(16, triton.next_power_of_2(cfg.q_block_size * pack)),
         TILE=cfg.q_block_size,
         PACK=pack,
+        WEIGHTED=page_bias is not None,
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
         num_warps=8 if D == 512 else 4,

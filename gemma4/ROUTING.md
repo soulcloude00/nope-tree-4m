@@ -83,3 +83,61 @@ For research use, construct a sparse `Context` with `TreeConfig(votes=True)`,
 then call `gemma4.routing.install(model, report["weights"])` before prefill.
 Creating a new context reconstructs the wrappers and clears the calibration.
 Do not change coefficients midway through a cached history.
+
+## Does the missing mass matter?
+
+In a [second experiment](../results/gemma4_sampling.json) we left the
+coefficients frozen and changed how the 64 remote pages were used.
+[The sampler](sampling.py) keeps the highest-ranked pages and partitions
+the *remaining* eligible page IDs into disjoint groups in chronological
+order. A deterministic hash of the head, visible page boundary and group
+chooses one page in each group. If a group has $w$ pages, we add
+$\log w$ to every attention logit on its chosen page. Ranked, sink and
+local pages keep weight one. This changes the estimated softmax denominator
+as well as the contribution of distant values.
+
+With a truly uniform draw in each group, the expected unnormalized weighted
+sum would equal the full sum, conditional on the ranked set. The ratio of two
+such estimates can still be biased. We use fixed pseudorandom choices shared
+across queries, with no unbiasedness guarantee. The number of sampled pages
+is bounded by the budget. A binary search over removed ranks avoids
+enumerating the complement. With `sample=0` the runner uses the original path.
+
+We scored 1,088 next tokens in three disjoint validation windows of the same
+lengths as before. The validation split was separate from both training and
+the earlier test. Timings include all layers and hidden-state collection on
+one H100, excluding the vocabulary projection. Methods rotated within a
+window. The dense run did not record queries. For 1, 4 and 32 queries per
+tile, relative L2 errors of the weighted Triton output against an explicit
+BF16 implementation were all below 0.0028 on a separate random input.
+
+| Ranked + sampled | Ranking | Weighted | NLL | KL from dense | Agreed / 1,088 | Block time |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| All | Dense | — | 5.664 | 0 | 1,088 | 70.92 s |
+| 64 + 0 | Original | — | 5.989 | 1.111 | 694 | 36.05 s |
+| 64 + 0 | Learned | — | 6.073 | 1.105 | 698 | 35.93 s |
+| 48 + 16 | Learned | No | 6.024 | 1.093 | 692 | 36.23 s |
+| 48 + 16 | Learned | Yes | 5.944 | 0.775 | 763 | 36.35 s |
+| 48 + 16 | Original | Yes | 5.977 | 0.803 | 762 | 36.16 s |
+| 32 + 32 | Learned | Yes | **5.874** | **0.698** | **798** | 36.15 s |
+| 24 + 8 | Learned | Yes | 6.051 | 1.033 | 722 | 32.76 s |
+
+The 32 + 32 variant increased agreement by 9.56 percentage points and
+reduced mean KL by 37.2% versus the original 64-page rule. The NLL gain
+came from the two longer inputs. On the 32K window NLL rose from 5.739
+to 6.003. At 48 + 16, weighting helped more than changing the ranking.
+These are exploratory, correlated measurements. There was no 32 + 32
+untrained control in this sweep. The result does not isolate a training
+benefit or establish improved answers at 4M.
+
+```sh
+python -m pytest -q gemma4/test_sampling.py
+python -m gemma4.routing_summary results/gemma4_sampling.json
+export MODEL_VOLUME
+GEMMA_TIMEOUT=720 GEMMA_CPUS=4 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/sampling.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment sampling
+```
+
+The [driver](correction.py) imports the archived first-trial weights.
+For the 32 + 32 variant use `TreeConfig(fused=True, offload_after=0,
+sliding_kernel=True, mapped=True, sample=32)` and install those weights
+before processing the history. Sampling requires the raw projection archive.
