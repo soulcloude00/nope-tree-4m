@@ -1,10 +1,15 @@
 # Full-model Qwen3.5-4B experiments
 
-These runs use the original weights, one request at a time, and no training. The 4M experiment
+These runs use the original weights, one request at a time, and no training. The matched 4M experiment
 times transformer computation from a tokenized prompt already on the device to the first greedy
 prediction. Total time includes greedy decoding through the stop token. Model load, first-run
 compilation, tokenization and service overhead are excluded. Times use wall clocks synchronized
-across all participating devices. The warm-up uses a separate 65,536-token prompt.
+across all participating devices. The matched run warms up on a separate 65,536-token prompt.
+
+The speed and quality results depend strongly on the input. Both sparse and dense runs
+answered the two repeated-text prompts exactly. On [varied prose at 4M](#four-million-tokens-of-varied-prose),
+the sparse model with full readout answered one of nine questions exactly. These experiments
+used different hardware configurations, cache precision and prompts.
 
 ## Matched full-model dense comparison
 
@@ -200,6 +205,122 @@ python summarize_readout.py results/qwen_ruler_prefixed.json
 python summarize_readout.py results/qwen_ruler_readout.json
 ```
 
+### Which pages help at 128K?
+
+We [screened four tasks](results/qwen_ruler_screen_97.json) after inspecting weaknesses
+in the seed-97 results. The input and reference hashes, lengths and individual reference
+scores match the original continuation run on those tasks. Each variant reads all keys
+for the last 512 prompt tokens and during generation. The three expanded variants add
+up to 64 pages of 64 tokens each to the reference budget. Uniform sampling takes the
+middle page of each of 64 equal intervals in the distant region, then removes duplicate
+pages. The local variant keeps 80 preceding pages (5,120 tokens) instead of 16, with the
+same 64 remote pages.
+
+| Method | Multi-key 2 | Multi-value | QA 1 | Common words | Mean | Prefill | Through answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reference | 90% | 77.5% | 60% | 38% | 66.38% | 98.19 s | 130.42 s |
+| 128 remote pages | 90% | 85% | 70% | 71% | 79.00% | 107.23 s | 139.31 s |
+| 64 extra uniform pages | 90% | 85% | 60% | 80% | 78.75% | 107.45 s | 146.31 s |
+| 80 preceding pages | 100% | 82.5% | 70% | 95% | 86.88% | 107.81 s | 140.73 s |
+
+The local variant scored higher on 14 examples, tied on 26 and lost on none.
+It gained 20.50 percentage points and took 9.8% longer for prefill and 7.9% longer
+through the answer. The 95% paired bootstrap interval was +13.00 to +29.25 points.
+Task selection and method selection both used these results, so this interval is
+descriptive. We chose the local variant for a fresh evaluation across all tasks.
+
+### Fresh RULER comparison
+
+The [seed-211 evaluation](results/qwen_ruler_local_211.json) used the same continuation
+protocol, with 10 examples per task and 120,805–131,045 actual input tokens. Every
+task's combined hash of prompt tokens and references differed from seed 97. The
+three methods shared the same inputs, generation limits and H200 allocation.
+
+| Method | Score | Prefill | Through answer | Prefill ratio vs dense | Total ratio vs dense |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense | 95.38% | 817.53 s | 922.49 s | 1.00× | 1.00× |
+| 16 preceding pages | 87.94% | 327.97 s | 442.15 s | 2.49× | 2.09× |
+| 80 preceding pages | 90.94% | 357.21 s | 467.14 s | 2.29× | 1.97× |
+
+Expanding the local window gained 3.00 points across all 13 tasks (95% paired
+bootstrap interval +1.50 to +4.69, 10,000 resamples within tasks). It improved 11
+examples, tied on 118 and lost on one. The entire gain came from common-word
+extraction (64% to 93%) and multi-value retrieval (72.5% to 82.5%). Prefill took
+8.9% longer and total time rose 5.7% relative to the smaller window.
+
+The larger window still trailed dense by 4.45 points (95% paired interval for
+local minus dense −6.96 to −2.15). It tied on 116 examples and lost on 14. On
+the second QA task both sparse methods scored 40% versus 70% for dense. These
+intervals condition on this task mix and one seed.
+
+```sh
+modal run --detach --write-result /tmp/screen.json eval_controlled_ablation_modal.py::run_controlled_128k --readout --prefixed --num-samples 10 --seq-len 131072 --seed 97 --coverage screen
+modal run --detach --write-result /tmp/local.json eval_controlled_ablation_modal.py::run_controlled_128k --readout --prefixed --num-samples 10 --seq-len 131072 --seed 211 --coverage local
+python summarize_readout.py results/qwen_ruler_screen_97.json
+python summarize_readout.py results/qwen_ruler_local_211.json
+python summarize_readout.py results/qwen_ruler_local_211.json --baseline readout512
+```
+
+## LongBench v2 with a 131,072-token cap
+
+The [primary evaluation](results/qwen_longbench_v2.json) includes all 503 rows in dataset
+order using the [zero-shot template](https://github.com/THUDM/LongBench/blob/2e00731f8d0bff23dc4325161044d0ed8af94c1e/prompts/0shot.txt)
+and the Qwen chat template with thinking disabled. Both methods receive the same prompt.
+If it exceeds 131,072 tokens, we keep equal lengths from the beginning and end to retain
+the question and choices. Across the 205 capped examples, the model sees 26.87 million
+of 117.97 million input tokens (22.8%). The omitted middle may contain essential evidence.
+
+One H200 runs both methods with BF16 weights and cache. After warm-up, we alternate
+order by example. The sparse path reads the full cache for the final 512 input tokens
+and all generated tokens. The model generates greedily for up to 128 tokens. We parse
+the direct answer and count an unparseable response as wrong.
+
+| Input | Examples | Dense correct | Sparse correct | Prefill ratio | Through-answer ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fits in full | 298 | 95 | 94 | 1.79× | 1.49× |
+| Middle removed | 205 | 70 | 67 | 2.51× | 2.21× |
+| All | 503 | 165 (32.80%) | 161 (32.01%) | 2.23× | 1.87× |
+
+Sparse prefill took 843.32 s in total versus 1,877.35 s for dense and finished faster
+on 490 examples. Through the answer, sparse took 1,182.44 s versus 2,216.45 s and
+finished faster on 483 examples. Both methods generated 10,783 tokens in aggregate.
+
+Sparse won on 11 examples, tied on 477 and lost on 15. The accuracy difference was
+−0.80 percentage points with a 95% paired bootstrap interval of −2.78 to +1.19 points
+(20,000 resamples, exact two-sided McNemar p = 0.557). This interval includes both
+lower and higher accuracy. It does not establish equivalent quality.
+
+Each method had 58 unparseable responses. They overlapped on 56 examples and all
+reached the generation limit. On long-dialogue history understanding, each method
+had 22 unparseable responses and only three correct answers out of 39.
+
+### Diagnostic with one forced choice
+
+The [constrained evaluation](results/qwen_longbench_forced.json) appended
+`The correct answer is (` to the prompt and selected the highest logit among the
+single-token choices A–D. We matched the dataset fingerprint, template revision,
+example IDs and labels to the primary evaluation. Each prompt grew by five tokens
+before truncation. The same 205 examples reached the cap, which now excludes five
+more tokens from the middle. Both the input and the output rule changed.
+
+| Method | Correct | Newly correct | Of those, previously unparseable | Previously correct, now wrong | Total time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense | 181/503 (35.98%) | 20 | 18 | 4 | 1,829.61 s |
+| Sparse | 176/503 (34.99%) | 20 | 19 | 5 | 831.25 s |
+
+The forced choice eliminated unparseable answers. On long-dialogue history
+understanding, dense answered 6/39 correctly and sparse 7/39. Across all tasks
+sparse won 13 times, tied 472 times and lost 18 times. The difference was
+−0.99 points (95% paired interval −3.18 to +1.19, exact McNemar p = 0.473).
+The dense-to-sparse time ratio was 2.20× for this single-token comparison,
+which measures almost entirely prefill. The direct-answer run remains the primary result.
+
+```sh
+modal run --detach --write-result /tmp/longbench.json eval_realworld_modal.py::longbench --length 131072 --count 503
+modal run --detach --write-result /tmp/forced.json eval_realworld_modal.py::longbench --length 131072 --count 503 --forced
+python summarize_longbench.py results/qwen_longbench_v2.json --forced results/qwen_longbench_forced.json
+```
+
 ## Probes in varied prose
 
 Three disjoint token windows from the WikiText-103 training split provide background text.
@@ -232,4 +353,38 @@ Its retrieval time is stored separately from the model timings.
 modal run --detach --write-result /tmp/prose.json eval_realworld_modal.py::prose --length 1000000 --variants individual32,readout512,reduced16
 modal run --detach --write-result /tmp/bias.json eval_realworld_modal.py::prose --length 1000000 --variants readout512,focus4,focus8 --incremental
 modal run --detach --write-result /tmp/replay.json eval_realworld_modal.py::prose --length 1000000 --variants readout512,replay --incremental
+```
+
+### Four million tokens of varied prose
+
+The [4M run](results/qwen_prose_4m.json) used three new sequential WikiText-103
+windows after skipping 500,000 rows. The seeds were 293, 647 and 971. One H200 ran the
+full model with BF16 weights, a GPU-resident FP8 cache, the incremental index and
+16× YaRN. Each prompt had a 56-token answer limit. Both methods read all keys on
+the last 512 input rows and during generation. The linked method also inserts
+eight 80-token excerpts and separators immediately before the question, adding 678
+tokens. We alternated method order and kept all nine cases. There is no paired
+4M dense control on these prompts.
+
+| Method | Ordered bindings | Tracking | Code | Exact | Mean prefill | Mean through answer including retrieval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original prompt | 0/3 | 1/3 | 0/3 | 1/9 | 79.68 s | 80.29 s |
+| Linked excerpts | 2/3 | 0/3 | 1/3 | 3/9 | 79.96 s | 81.93 s |
+
+Prefill measures the model alone. The linked path took 80.38 s through the answer
+plus 1.55 s for index construction, excerpt search, prompt assembly and input transfer.
+Comparing the expected string's SHA-256 hash with the saved answer hash reproduces
+all 18 exact-match flags. Linked excerpts recovered three answers and lost the one
+tracking answer the original prompt got right.
+
+We reconstructed the records using [the prompt generator](long_probe.py) and Qwen's
+tokenizer. All 27 records were 16–23 tokens long and began at the center of a copied
+80-token excerpt. Formatting may make these starts easy to locate. Each excerpt
+plus separator took 83 tokens and the question suffix took 27–37. That places 22
+of the 27 copied records inside the final 512 query rows. The others remain available
+as keys. Even when all three copied records fell inside the final 512 rows, only
+two of four answers were correct. These small counts cannot isolate the cause.
+
+```sh
+modal run --detach --write-result /tmp/prose4m.json eval_realworld_modal.py::prose --length 4000000 --seeds 293,647,971 --variants readout512,linked --incremental --skip-rows 500000
 ```

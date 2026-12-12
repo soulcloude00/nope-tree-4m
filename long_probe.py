@@ -75,7 +75,7 @@ def direct_answer(text):
     return None
 
 
-def direct_ids(tok, template, row, limit):
+def direct_ids(tok, template, row, limit, *, continuation=""):
     """Retain both ends of the formatted chat, including the actual question and choices."""
     import re
 
@@ -84,7 +84,7 @@ def direct_ids(tok, template, row, limit):
     prompt = re.sub(r"\$(DOC|Q|C_[ABCD])\$", lambda match: fields[match.group(1)], template)
     text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
                                    add_generation_prompt=True, enable_thinking=False)
-    ids = tok.encode(text, add_special_tokens=False)
+    ids = tok.encode(text + continuation, add_special_tokens=False)
     full = len(ids)
     if full > limit:
         ids = ids[:limit//2] + ids[-(limit-limit//2):]
@@ -195,3 +195,17 @@ def conversation_cases(tok, length, seed, background, *, bounds=False, alternate
     if bounds:
         return head, cases, (len(before), length-len(past_end))
     return head, cases
+
+
+def letter_ids(tok, prefix):
+    """Require that each next letter is one token following this exact prefix."""
+    stem = tok.encode(prefix, add_special_tokens=False)
+    choices = []
+    for letter in "ABCD":
+        ids = tok.encode(prefix+letter, add_special_tokens=False)
+        if len(ids) != len(stem)+1 or ids[:-1] != stem or tok.decode(ids[-1:]) != letter:
+            raise ValueError("Choice is not a stable one-token continuation")
+        choices.append(ids[-1])
+    if len(set(choices)) != 4:
+        raise ValueError("Duplicate choice tokens")
+    return choices

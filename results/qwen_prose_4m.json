@@ -1,0 +1,622 @@
+{
+  "env": {
+    "model": "Qwen/Qwen3.5-4B",
+    "gpu": "NVIDIA H200",
+    "torch": "2.15.0+cu132",
+    "factor": 16.0,
+    "length": 4000000,
+    "choices": [
+      "readout512",
+      "linked"
+    ],
+    "incremental": true,
+    "skip_rows": 500000,
+    "fingerprint": "7dabb830ac9ebb0d",
+    "kernels": {
+      "mlp": {
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "rms": {
+        "relative_l2": 1.1257987353019416e-05,
+        "max_abs": 0.0078125
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 293,
+      "task": "bindings",
+      "depths": [
+        0.1716368613425423,
+        0.4382730033767905,
+        0.8250709371883734
+      ],
+      "expected": "PULSE-6336 QUARTZ-4359 ZENITH-2647",
+      "digest": "38c028b9ee8531226f449b0b84520a0027617f843a9e96e4376db1420cb27613",
+      "readout512": {
+        "exact": false,
+        "generated": 37,
+        "matched": 0,
+        "answer_hash": "db5ab8fbc39199a38061a35a723f405f2187ce6ccc5d1a26f1b1e6e4ab58c2be",
+        "prefill_s": 81.5528,
+        "total_s": 84.4116,
+        "peak_gb": 79.621
+      },
+      "linked": {
+        "exact": true,
+        "generated": 23,
+        "added": 678,
+        "spans": [
+          [
+            0,
+            80
+          ],
+          [
+            81,
+            161
+          ],
+          [
+            2580,
+            2660
+          ],
+          [
+            4048,
+            4128
+          ],
+          [
+            4962,
+            5042
+          ],
+          [
+            686507,
+            686587
+          ],
+          [
+            1753052,
+            1753132
+          ],
+          [
+            3300243,
+            3300323
+          ]
+        ],
+        "retrieval_s": 1.4406,
+        "augmented_digest": "5de3ff8c00b2f3d634fc5016f26102b10b64d1e2f72fbc02700b493c76b786f7",
+        "matched": 3,
+        "answer_hash": "c2e4ef51009f2377144c09cacd6f88e5e21eff604c085156edb0a6fea84f5681",
+        "prefill_s": 83.3506,
+        "total_s": 84.3428,
+        "peak_gb": 79.653
+      }
+    },
+    {
+      "seed": 293,
+      "task": "tracking",
+      "depths": [
+        0.1716368613425423,
+        0.4382730033767905,
+        0.8250709371883734
+      ],
+      "expected": "769203",
+      "digest": "b1dbabe66af091395ecfac4fe829372c23eb8199c4d928802f8212a6d87ac677",
+      "linked": {
+        "exact": false,
+        "generated": 4,
+        "added": 678,
+        "spans": [
+          [
+            555636,
+            555716
+          ],
+          [
+            686507,
+            686587
+          ],
+          [
+            743482,
+            743562
+          ],
+          [
+            1285452,
+            1285532
+          ],
+          [
+            1753052,
+            1753132
+          ],
+          [
+            1754542,
+            1754622
+          ],
+          [
+            3300243,
+            3300323
+          ],
+          [
+            3972992,
+            3973072
+          ]
+        ],
+        "retrieval_s": 1.6355,
+        "augmented_digest": "208525e510463a6fd4b128da3b504353383445eda263334ada949d27d0aab0e2",
+        "matched": 0,
+        "answer_hash": "3b32bab39d4e9afec33da525885b21eb3259d25bade19fe1a169db31b647f12b",
+        "prefill_s": 79.4001,
+        "total_s": 79.5744,
+        "peak_gb": 79.653
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 4,
+        "matched": 0,
+        "answer_hash": "9d45a4710a9abc4e87cac3a7bc71ca46b79c2cbcce4a01a1f83184f6878744c7",
+        "prefill_s": 79.3642,
+        "total_s": 79.5461,
+        "peak_gb": 79.621
+      }
+    },
+    {
+      "seed": 293,
+      "task": "code",
+      "depths": [
+        0.1716368613425423,
+        0.4382730033767905,
+        0.8250709371883734
+      ],
+      "expected": "51",
+      "digest": "94f6fad10792322be28fb6df8897be6c978313c0dd74ad574592e711bcf26036",
+      "readout512": {
+        "exact": false,
+        "generated": 3,
+        "matched": 0,
+        "answer_hash": "d2f483672c0239f6d7dd3c9ecee6deacbcd59185855625902a8b1c1a3bd67440",
+        "prefill_s": 79.3924,
+        "total_s": 79.5269,
+        "peak_gb": 79.621
+      },
+      "linked": {
+        "exact": true,
+        "generated": 2,
+        "added": 678,
+        "spans": [
+          [
+            0,
+            80
+          ],
+          [
+            82,
+            162
+          ],
+          [
+            2580,
+            2660
+          ],
+          [
+            4048,
+            4128
+          ],
+          [
+            686507,
+            686587
+          ],
+          [
+            1753052,
+            1753132
+          ],
+          [
+            2475965,
+            2476045
+          ],
+          [
+            3300243,
+            3300323
+          ]
+        ],
+        "retrieval_s": 1.4527,
+        "augmented_digest": "5dfd6c0dfdd52de3b3f3b56b1b9624dafc381ad30d5bcf688878796ec84a46ad",
+        "matched": 1,
+        "answer_hash": "031b4af5197ec30a926f48cf40e11a7dbc470048a21e4003b7a3c07c5dab1baa",
+        "prefill_s": 79.5093,
+        "total_s": 79.597,
+        "peak_gb": 79.653
+      }
+    },
+    {
+      "seed": 647,
+      "task": "bindings",
+      "depths": [
+        0.23572640529861494,
+        0.5797720069173704,
+        0.8020236585093223
+      ],
+      "expected": "QUARTZ-6414 PULSE-2546 AMBER-8275",
+      "digest": "0beb38e8dfad38c8757efaee4dcc6fd9e0bcf7b251ad11a24d2377fa936cfe3e",
+      "linked": {
+        "exact": true,
+        "generated": 22,
+        "added": 678,
+        "spans": [
+          [
+            113992,
+            114072
+          ],
+          [
+            942865,
+            942945
+          ],
+          [
+            1956941,
+            1957021
+          ],
+          [
+            2319048,
+            2319128
+          ],
+          [
+            2322664,
+            2322744
+          ],
+          [
+            2816450,
+            2816530
+          ],
+          [
+            2823178,
+            2823258
+          ],
+          [
+            3208054,
+            3208134
+          ]
+        ],
+        "retrieval_s": 1.4374,
+        "augmented_digest": "e2e2e21a818764ce83d6174cda46c64bef5f42786453c580572b2f9ec310dd40",
+        "matched": 3,
+        "answer_hash": "8880b8277984fed040073129130e4e7f8d7655ed86772017efb5102b6c35ffe1",
+        "prefill_s": 79.5912,
+        "total_s": 80.5499,
+        "peak_gb": 79.653
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 31,
+        "matched": 0,
+        "answer_hash": "dd7332ad90520a45deedd8f0ecb06146442515385339035530916f6d3bee58e5",
+        "prefill_s": 79.4325,
+        "total_s": 80.7838,
+        "peak_gb": 79.621
+      }
+    },
+    {
+      "seed": 647,
+      "task": "tracking",
+      "depths": [
+        0.23572640529861494,
+        0.5797720069173704,
+        0.8020236585093223
+      ],
+      "expected": "330988",
+      "digest": "87da181039876d0f6138f646b4e79f3d3a82abd4b8fb72eb812a5508f26f1ed4",
+      "readout512": {
+        "exact": true,
+        "generated": 6,
+        "matched": 1,
+        "answer_hash": "8194eb2044b9ffc5eabb96bef55f89978fdcd591ba3889791fb1e3dd1d7c5ab9",
+        "prefill_s": 79.4239,
+        "total_s": 79.6847,
+        "peak_gb": 79.621
+      },
+      "linked": {
+        "exact": false,
+        "generated": 4,
+        "added": 678,
+        "spans": [
+          [
+            346317,
+            346397
+          ],
+          [
+            352738,
+            352818
+          ],
+          [
+            353398,
+            353478
+          ],
+          [
+            942865,
+            942945
+          ],
+          [
+            1956941,
+            1957021
+          ],
+          [
+            2319048,
+            2319128
+          ],
+          [
+            2322664,
+            2322744
+          ],
+          [
+            3208054,
+            3208134
+          ]
+        ],
+        "retrieval_s": 1.5904,
+        "augmented_digest": "ef236d424466e97ecd1ecafb3846da6e381b253a8c7521df92a40698c7541c5a",
+        "matched": 0,
+        "answer_hash": "94f237831755112ed6597937ea6457d45f8ddffd0f538fd761dff18d0343f3fa",
+        "prefill_s": 79.4772,
+        "total_s": 79.6518,
+        "peak_gb": 79.653
+      }
+    },
+    {
+      "seed": 647,
+      "task": "code",
+      "depths": [
+        0.23572640529861494,
+        0.5797720069173704,
+        0.8020236585093223
+      ],
+      "expected": "285",
+      "digest": "f5c05b9c1826d7b2951543ab334ab8e4b5189d266fdd4271a6c5e4fde9f51b60",
+      "linked": {
+        "exact": false,
+        "generated": 2,
+        "added": 678,
+        "spans": [
+          [
+            0,
+            80
+          ],
+          [
+            942098,
+            942178
+          ],
+          [
+            942865,
+            942945
+          ],
+          [
+            1834742,
+            1834822
+          ],
+          [
+            1956941,
+            1957021
+          ],
+          [
+            2319048,
+            2319128
+          ],
+          [
+            2322664,
+            2322744
+          ],
+          [
+            3208054,
+            3208134
+          ]
+        ],
+        "retrieval_s": 1.6554,
+        "augmented_digest": "d17ef5e7f90ff2cc9327e3b07f2771e68dace49668b2d48b650a3ce40708d6d8",
+        "matched": 0,
+        "answer_hash": "670671cd97404156226e507973f2ab8330d3022ca96e0c93bdbdb320c41adcaf",
+        "prefill_s": 79.4001,
+        "total_s": 79.4886,
+        "peak_gb": 79.653
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 1,
+        "matched": 0,
+        "answer_hash": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "prefill_s": 79.4118,
+        "total_s": 79.457,
+        "peak_gb": 79.621
+      }
+    },
+    {
+      "seed": 971,
+      "task": "bindings",
+      "depths": [
+        0.1394630218614272,
+        0.5779773103159409,
+        0.854048692730488
+      ],
+      "expected": "COBALT-3810 QUARTZ-4723 AMBER-4311",
+      "digest": "67831fbcc020e9d47d54ebe4bc7c00d429b0bc7da078b3a692d40058c60083dc",
+      "readout512": {
+        "exact": false,
+        "generated": 11,
+        "matched": 0,
+        "answer_hash": "abae399e48167762e4c5d03c1b1bdfdc99f83c5300d660f05379a882c48923b0",
+        "prefill_s": 79.3008,
+        "total_s": 79.7785,
+        "peak_gb": 79.621
+      },
+      "linked": {
+        "exact": false,
+        "generated": 25,
+        "added": 678,
+        "spans": [
+          [
+            557812,
+            557892
+          ],
+          [
+            561117,
+            561197
+          ],
+          [
+            740174,
+            740254
+          ],
+          [
+            2311869,
+            2311949
+          ],
+          [
+            2313045,
+            2313125
+          ],
+          [
+            2313160,
+            2313240
+          ],
+          [
+            2313595,
+            2313675
+          ],
+          [
+            3416154,
+            3416234
+          ]
+        ],
+        "retrieval_s": 1.5668,
+        "augmented_digest": "ba8e86e4bd6662ba6d17cd663dd900f44e171f282a94aaca923ae209c8e8ae25",
+        "matched": 1,
+        "answer_hash": "d840e21db8f2a88e52f2d271ba1fec6b3910e67076dfa117d9a7df9aff36e7c3",
+        "prefill_s": 79.6975,
+        "total_s": 80.7863,
+        "peak_gb": 79.653
+      }
+    },
+    {
+      "seed": 971,
+      "task": "tracking",
+      "depths": [
+        0.1394630218614272,
+        0.5779773103159409,
+        0.854048692730488
+      ],
+      "expected": "233693",
+      "digest": "cf051da4624bba9fae3e907923600707de4019e1c0bd45072f61af18de1015fa",
+      "linked": {
+        "exact": false,
+        "generated": 4,
+        "added": 678,
+        "spans": [
+          [
+            557812,
+            557892
+          ],
+          [
+            561117,
+            561197
+          ],
+          [
+            634971,
+            635051
+          ],
+          [
+            1781867,
+            1781947
+          ],
+          [
+            2311869,
+            2311949
+          ],
+          [
+            2313045,
+            2313125
+          ],
+          [
+            3416154,
+            3416234
+          ],
+          [
+            3910927,
+            3911007
+          ]
+        ],
+        "retrieval_s": 1.6519,
+        "augmented_digest": "8409ff4b39bc3ed83f644a589c27ac69f777186e73e75eeb5bceb7a4d2567a1e",
+        "matched": 0,
+        "answer_hash": "fea8344c6c192a73125b6b1469b96dd2944ec2e6206e0dbab867e910da7ace17",
+        "prefill_s": 79.5913,
+        "total_s": 79.7669,
+        "peak_gb": 79.653
+      },
+      "readout512": {
+        "exact": false,
+        "generated": 4,
+        "matched": 0,
+        "answer_hash": "fea8344c6c192a73125b6b1469b96dd2944ec2e6206e0dbab867e910da7ace17",
+        "prefill_s": 79.6302,
+        "total_s": 79.804,
+        "peak_gb": 79.621
+      }
+    },
+    {
+      "seed": 971,
+      "task": "code",
+      "depths": [
+        0.1394630218614272,
+        0.5779773103159409,
+        0.854048692730488
+      ],
+      "expected": "72",
+      "digest": "088a77d7a251fe4a406afd4feda4d4b0354a6b0652c10ab39684d8ed5929331d",
+      "readout512": {
+        "exact": false,
+        "generated": 2,
+        "matched": 0,
+        "answer_hash": "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790",
+        "prefill_s": 79.5717,
+        "total_s": 79.6589,
+        "peak_gb": 79.621
+      },
+      "linked": {
+        "exact": false,
+        "generated": 2,
+        "added": 678,
+        "spans": [
+          [
+            271208,
+            271288
+          ],
+          [
+            557812,
+            557892
+          ],
+          [
+            561117,
+            561197
+          ],
+          [
+            1431285,
+            1431365
+          ],
+          [
+            2311869,
+            2311949
+          ],
+          [
+            3230806,
+            3230886
+          ],
+          [
+            3416154,
+            3416234
+          ],
+          [
+            3588972,
+            3589052
+          ]
+        ],
+        "retrieval_s": 1.5065,
+        "augmented_digest": "bc445fcaa86fa0d9b211a1b15890646b2738c64b803169502919cdc169598f3e",
+        "matched": 0,
+        "answer_hash": "5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",
+        "prefill_s": 79.6165,
+        "total_s": 79.7053,
+        "peak_gb": 79.653
+      }
+    }
+  ]
+}

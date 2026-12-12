@@ -1,4 +1,4 @@
-"""Validate an unscreened RULER run and compute paired scores and prefill time ratios."""
+"""Validate a RULER run and compute paired scores and timing ratios."""
 import argparse
 import json
 import math
@@ -51,16 +51,19 @@ def validate(data):
     for task in tasks:
         if not all(task in group for group in groups.values()):
             raise ValueError(f"Incomplete method coverage on {task}")
-        for field in ("digest", "lengths", "limit"):
-            if not all(groups[m][task][field] == groups[methods[0]][task][field] for m in methods):
+        for field in ("digest", "base_digest", "lengths", "limit"):
+            if not all(groups[m][task].get(field) == groups[methods[0]][task].get(field) for m in methods):
                 raise ValueError(f"Mismatched {field} for {task}")
     return groups
 
 
-def summarize(data, replicates=10000):
+def summarize(data, replicates=10000, *, baseline=None):
     groups = validate(data)
     methods, tasks = protocol(data)
-    baseline = methods[0]
+    if baseline is None:
+        baseline = methods[0]
+    if baseline not in methods:
+        raise ValueError("Baseline missing from this run")
     out = {}
     for method, rows in groups.items():
         out[method] = dict(
@@ -70,7 +73,9 @@ def summarize(data, replicates=10000):
             output_tokens=sum(sum(row["generated"]) for row in rows.values()),
             task_scores={task: rows[task]["score"] for task in tasks},
         )
-    for method in methods[1:]:
+    for method in methods:
+        if method == baseline:
+            continue
         # Resample paired examples within each task, preserving task weights.
         # The intervals condition on the tasks in this experiment.
         rng = random.Random(314159)
@@ -78,6 +83,7 @@ def summarize(data, replicates=10000):
                  for task in tasks]
         samples = sorted(fmean(fmean(rng.choices(row, k=len(row))) for row in diffs)
                          for _ in range(replicates))
+        out[method]["score_diff_pp"] = out[method]["score"] - out[baseline]["score"]
         out[method]["score_diff_ci95_pp"] = [samples[int(f*replicates)] for f in (.025, .975)]
         out[method][f"vs_{baseline}"] = {key: sum(test(x) for row in diffs for x in row)
                                     for key, test in (("wins", lambda x: x > 0),
@@ -91,5 +97,6 @@ def summarize(data, replicates=10000):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("results", type=Path)
+    parser.add_argument("--baseline", help="Reference method within the same run (default first method)")
     args = parser.parse_args()
-    print(json.dumps(summarize(json.loads(args.results.read_text())), indent=2))
+    print(json.dumps(summarize(json.loads(args.results.read_text()), baseline=args.baseline), indent=2))

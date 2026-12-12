@@ -27,9 +27,11 @@ def make_runner(model, tok, patched, seq_len, *, fp8=False, incremental=False):
     mask = {"linear_attention": None, "full_attention": None}
     stop = {tok.eos_token_id, tok.pad_token_id}
 
-    def run(x, method, limit, *, lexical=0.):
+    def run(x, method, limit, *, lexical=0., choice_ids=None):
         if method not in ("dense", "final65", "readout512", "individual32") or (fp8 and method == "dense"):
             raise ValueError(f"Unknown readout method {method}")
+        if choice_ids is not None and (choice_ids.ndim != 1 or choice_ids.numel() != 4 or limit != 1):
+            raise ValueError("Constrained readout requires four choice IDs and exactly one step")
         reset_fp8_kv_cache(model)
         dense = method == "dense"
         set_hssa_enabled(model, not dense)
@@ -50,7 +52,10 @@ def make_runner(model, tok, patched, seq_len, *, fp8=False, incremental=False):
             cache.get_seq_length = lambda *args, **kwargs: attns[0].fp8_kv.seq_len
             if any(a.fp8_kv.seq_len != pos for a in attns):
                 raise RuntimeError("Attention offset mismatch")
-            return out.logits[:, -1].argmax(-1, keepdim=True)
+            logits = out.logits[:, -1]
+            if choice_ids is not None:
+                return choice_ids[logits.index_select(-1, choice_ids).argmax(-1, keepdim=True)]
+            return logits.argmax(-1, keepdim=True)
 
         # Use the same 512-token split on the all-dense control and readout.
         suffix = {"final65": 65, "individual32": 32}.get(method, 512)

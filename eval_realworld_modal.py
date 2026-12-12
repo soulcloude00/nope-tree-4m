@@ -314,7 +314,7 @@ def main():
 
 
 @app.function(image=image, gpu="H200", volumes={"/cache": hf_cache}, timeout=14400, memory=32768)
-def longbench(length: int = 131072, start: int = 0, count: int = 503):
+def longbench(length: int = 131072, start: int = 0, count: int = 503, forced: bool = False):
     """Evaluate all rows in order with a declared head-tail cap. Save no document content."""
     import json
     from urllib.request import urlopen
@@ -322,7 +322,7 @@ def longbench(length: int = 131072, start: int = 0, count: int = 503):
     from datasets import load_dataset
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from hssa_core import HSSAConfig
-    from long_probe import direct_answer, direct_ids
+    from long_probe import direct_answer, direct_ids, letter_ids
     from qwen35_hssa import patch_qwen35_with_hssa
     from qwen_kernels import check_kernels, fused_pointwise
     from qwen_readout import make_runner
@@ -341,26 +341,31 @@ def longbench(length: int = 131072, start: int = 0, count: int = 503):
     config = HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64)
     patched = patch_qwen35_with_hssa(model, config)
     run = make_runner(model, tok, patched, length)
+    continuation = "The correct answer is (" if forced else ""
+    choice_ids = torch.tensor(letter_ids(tok, continuation), device="cuda") if forced else None
     report = {"env": dict(dataset_size=len(dataset), fingerprint=dataset._fingerprint, cap=length,
+              forced=forced, continuation=continuation,
               template_revision=revision, torch=torch.__version__, gpu=torch.cuda.get_device_name(),
               start=start, count=count, kernels=check_kernels(model)), "rows": []}
     print("LB_ENV", json.dumps(report["env"]), flush=True)
     with torch.inference_mode(), fused_pointwise(model):
         for i in range(start, start+count):
             row = dataset[i]
-            ids, full = direct_ids(tok, template, row, length)
+            ids, full = direct_ids(tok, template, row, length, continuation=continuation)
             x = torch.tensor([ids], device="cuda")
             result = dict(index=i, id=row["_id"], domain=row["domain"], difficulty=row["difficulty"],
                           length=row["length"], full=full, used=len(ids), expected=row["answer"].strip().upper())
             order = ["dense", "readout512"]
             if i == start:
                 for method in order:
-                    run(x, method, 2)
+                    run(x, method, 1 if forced else 2, choice_ids=choice_ids)
             if i % 2:
                 order.reverse()
             for method in order:
-                text, prefill, total, n = run(x, method, 128)
-                answer = direct_answer(text)
+                text, prefill, total, n = run(x, method, 1 if forced else 128, choice_ids=choice_ids)
+                answer = text if forced else direct_answer(text)
+                if forced and (n != 1 or answer not in ("A","B","C","D")):
+                    raise RuntimeError("Constrained answer escaped the allowed choices")
                 result[method] = dict(answer=answer, correct=answer == result["expected"], generated=n,
                                       prefill_s=round(prefill, 4), total_s=round(total, 4))
             report["rows"].append(result)

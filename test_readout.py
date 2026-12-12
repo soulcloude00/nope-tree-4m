@@ -22,6 +22,7 @@ def test_paired_report():
 
 
 @pytest.mark.parametrize("field,value", [("digest", "wrong"), ("limit", 20), ("score", 100),
+                                         ("base_digest", "wrong"),
                                          ("per_sample", [75]), ("total_s", [-1, 3])])
 def test_rejects_mismatched_results(field, value):
     data = fixture()
@@ -61,3 +62,18 @@ def test_development_screen_labeled_against_sparse_reference():
     assert "dense" not in result
     assert result["wide"]["vs_readout512"]["ties"] == 8
     assert result["local"]["total_ratio"] == 1
+
+
+def test_direct_comparison_to_sparse_reference_in_full_run():
+    data = fixture()
+    data["env"]["methods"] = ("dense", "readout512", "local")
+    for row in data["rows"]:
+        if row["method"] == "final65":
+            row.update(method="local", per_sample=[100, 100], score=100, prefill_s=[2, 2])
+    result = summarize(data, replicates=100, baseline="readout512")
+    assert result["local"]["vs_readout512"] == dict(wins=13, ties=13, losses=0)
+    assert result["local"]["score_diff_pp"] == 25
+    assert result["local"]["prefill_ratio"] == .5
+    assert result["dense"]["vs_readout512"]["ties"] == 26
+    with pytest.raises(ValueError, match="Baseline missing"):
+        summarize(data, baseline="wide")
