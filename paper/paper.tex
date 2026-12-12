@@ -38,7 +38,7 @@ Forge \\
 \begin{abstract}
 Dense attention requires quadratic computation during prefill. Moving the key and value cache to host memory also makes the cost of retrieving distant tokens important. We study how to choose a small set of pages on a hybrid model with partial rotary embeddings.
 
-We introduce NoPE-Tree, a sparse attention method for hybrid models with partial rotary embeddings. It ranks pages using the coordinates that receive no rotation and scores selected tokens in the full head space. We identify two sources of future information in tiled routing and evaluate a prefix-only correction. On two repeated-background prompts of four million tokens each, all 32 layers of Qwen3.5-4B took a mean of 35.42 s to prefill with sparse attention and 1,639.01 s with dense attention on the same three H200s using BF16 caches. Both methods recovered both ordered answers. A separate FP8 host-offload run used 15.24 GB of GPU memory on one L40S. Quality depended on the task. On a fresh 130-example RULER sample at 128K, a larger local window reached 90.94\% versus 95.38\% for dense, with a $2.29\times$ prefill speedup. On nine four-million-token probes in varied prose, a full-history read at the end of a sparse prefill produced only one exact answer. These results establish a reduction in processing time on the tested inputs and expose a gap between context capacity and reliable use of distant evidence.
+We introduce NoPE-Tree, a sparse attention method for hybrid models with partial rotary embeddings. It ranks pages using the coordinates that receive no rotation and scores selected tokens in the full head space. We identify two sources of future information in tiled routing and evaluate a prefix-only correction. On two repeated-background prompts of four million tokens each, all 32 layers of Qwen3.5-4B took a mean of 35.42 s to prefill with sparse attention and 1,639.01 s with dense attention on the same three H200s using BF16 caches. Both methods recovered both ordered answers. A separate offloaded FP8 run on one L40S processed a four-million-token conversation in 473.96 s with 12.97 GB of peak GPU allocation. Median time to the first token on five cached questions was 94 ms, but only the absence question was correct. Quality depended on the task. On a fresh 130-example RULER sample at 128K, a larger local window reached 90.94\% versus 95.38\% for dense, with a $2.29\times$ prefill speedup. On nine four-million-token probes in varied prose, a full-history read at the end of a sparse prefill produced only one exact answer. These results establish a reduction in processing time on the tested inputs and expose a gap between context capacity and reliable use of distant evidence.
 \end{abstract}
 
 \section{Introduction}
@@ -58,7 +58,7 @@ We study three aspects of long-context inference.
 \begin{enumerate}
     \item \textbf{Routing in the invariant subspace.} We compare two tree depths and two sets of coordinates. Only the shallow NoPE configuration recovered all three pairs in the tested four-million-token prompt. We also show how to prevent future inputs from affecting the selected pages.
     \item \textbf{Staged attention training.} We update the eight attention layers and assess the resulting model on synthetic prompts up to four million tokens. We report both successes and failures, including incorrect associations between retrieved keys and values.
-    \item \textbf{Memory and latency.} We distinguish a host-offloaded deployment using 15.24 GB of GPU memory at four million tokens on one L40S from paired, GPU-resident experiments comparing the entire model with dense attention.
+    \item \textbf{Memory and latency.} We report host-offload measurements on one L40S separately from paired experiments comparing the complete sparse and dense models with GPU-resident caches.
 \end{enumerate}
 
 \section{Related Work}
@@ -355,7 +355,7 @@ Only one of the four tested configurations retrieved all three pairs in this pro
 
 To adapt the attention projections to sparse content-routed retrieval and YaRN position scaling (\texttt{factor = 16.0}, extending the rotary base from \texttt{262,144} to \texttt{4,194,304} tokens), we perform lightweight staged uptraining on a single H200. We freeze all 24 GatedDeltaNet layers, all MLPs, embeddings, and the language-model head, updating only the 8 NoPE-Tree attention layers: \textbf{\texttt{293.61M / 4,205.8M} parameters (\texttt{6.98\%})}.
 
-The released \texttt{train\_metrics.json} covers the last 70 updates (40 at 64K and 30 at 128K). Earlier stages are described in the experiment log. A resumed run resets the local step counter, so the saved history alone cannot verify the first two stages. Training proceeds across four progressive stages using a 4-task procedural curriculum (multi-needle NIAH, 3--4 hop variable tracking, cross-file Python code tracing, and log aggregation), with inner per-chunk gradient checkpointing (\texttt{tile\_chunk = 32}) over fused SDPA to fit 64K and 128K full-sequence backward passes on a single H200:
+The released \texttt{train\_metrics.json} covers the last 70 updates (40 at 64K and 30 at 128K). Earlier stages are described in the experiment log. The original training driver reset the counter on a warm start. The archived 32K, 64K and 128K checkpoints report steps 80, 40 and 70 respectively. The 128K and final pre-polish files have identical attention tensors. The checkpoints do not contain per-step histories for the first two stages. Training proceeds across four progressive stages using a 4-task procedural curriculum (multi-needle NIAH, 3--4 hop variable tracking, cross-file Python code tracing, and log aggregation), with inner per-chunk gradient checkpointing (\texttt{tile\_chunk = 32}) over fused SDPA to fit 64K and 128K full-sequence backward passes on a single H200:
 \begin{itemize}
     \item \textbf{Stage 1 (\texttt{KL 16K}, 20 steps):} Logit KL-distillation against dense \texttt{Qwen3.5-4B} at 16K reduces KL divergence from $0.484 \rightarrow 0.212$ (\texttt{3.35 s/step}).
     \item \textbf{Stage 2 (\texttt{cpt\_32k}, 60 steps $\times$ accum 2):} Continued pretraining at 32K lowers cross-entropy loss from $1.0166 \rightarrow 0.0638$ (\texttt{12.0 s/step}).
@@ -400,6 +400,31 @@ Table~\ref{tab:post_training_4m} evaluates the trained checkpoint from 262K up t
 
 Four million tokens is about 30.52 times 131,072. At this length the saved model produced the expected tracking value and code result. The original multi-needle metric searched for values anywhere in the answer. At two million tokens all three values appeared, but the second and third assignments were reversed. Requiring each value to match its key changes this score from 3/3 to 1/3. At four million tokens the adapted model recovered 0/3. The original zero-shot run used a different prompt with explicit output formatting. These two runs cannot isolate the effect of training.
 
+\paragraph{Separating assignment, order and formatting.}
+The original generator assigned successive keys to sorted depths and requested the keys in the same order. A positional shortcut was therefore available. We tested sensitivity to question order on one L40S with the original weights, the 32K and final 128K attention checkpoints, and an additional 30-step KL-polished checkpoint. We used BF16 weights, E4M3 cache precision, $16\times$ YaRN and greedy decoding with a 48-token cap. Sparse runs shared the prefix-only 64-page router with $\lambda=0.10$. Dense attention read all available keys with the same FP8 quantization.
+
+For each of two seeds we wrote the same three named records in two different arrangements at 15\%, 50\% and 85\% of a 32,768-token repeated-text prefix. We asked for all six key orders from each saved prefix. The four prefixes give 24 responses per configuration, with only two independent sets of values. Table~\ref{tab:order} distinguishes correct assignments in any order, correct order and literal exact match.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Weights and attention & Pairs & All three & In order & Exact \\
+\midrule
+Base, dense & 72/72 & 24/24 & 23/24 & 22/24 \\
+Base, sparse & 72/72 & 24/24 & 23/24 & 23/24 \\
+32K checkpoint, sparse & 71/72 & 23/24 & 23/24 & 23/24 \\
+128K checkpoint, sparse & 71/72 & 23/24 & 23/24 & 23/24 \\
+Polished, sparse & 72/72 & 24/24 & 23/24 & 23/24 \\
+\bottomrule
+\end{tabular}
+\caption{Matched question permutations at 32K. Each row uses the same 24 prompts. The 72 pairs share questions and histories.}
+\label{tab:order}
+\end{table}
+
+All configurations answered 4/4 in order when the requested order matched the records, and 19/20 otherwise. The two unpolished checkpoints repeated the same wrong value on one question. Both base controls and the polished checkpoint instead listed the right pairs in the wrong order on a different question. The small panel provides no evidence of better ordered recall after training and cannot explain failure at four million tokens. The revised generator permutes placement and request order independently. No checkpoint in this table was trained with that revision.
+
 \subsection{Live 3M--4M Serving on a Single 48~GB L40S}
 \label{sec:exp_l40s}
 
@@ -408,6 +433,36 @@ The historical serving run used a single 48 GB L40S with 96 GB of host RAM. The 
     \item \textbf{Live 3M-token cross-file code query (\texttt{2,998,894} tokens, \texttt{22.56 MB} HTTP payload).} Three Python modules are buried at \texttt{540K}, \texttt{1.56M}, and \texttt{2.52M} tokens (\texttt{BASE\_\allowbreak RATE\_\allowbreak BILLING = 37}, \texttt{x * 4 + 19}, \texttt{run\_billing()}). The server returns the exact trace ``\texttt{run\_billing() calls compute\_billing(37), which returns 37 * 4 + 19 = 167.}'' in \texttt{312.81 s} prefill (\texttt{318.89 s} total) at \textbf{\texttt{14.63 GB} peak GPU VRAM}---leaving over \texttt{33 GB} of VRAM free on the 48~GB L40S.
     \item \textbf{Live 4M-token stress test (\texttt{4,000,080} tokens).} The full 4M-token context completes cleanly on the same single L40S in \texttt{326.39 s} prefill at \textbf{\texttt{15.24 GB} peak GPU VRAM}. The separate parity test compares two ways of reading the same quantized keys and values.
 \end{itemize}
+
+\paragraph{Matched transfer tests.}
+The updated implementation sorts physical addresses across all KV heads and reads unique pages directly from mapped pinned memory. The staged control gathers the same pages on the CPU before copying them. Both use the incremental index, prefix-only routing and the same selected-page attention kernel. On one L4, a single synthetic layer of Qwen geometry took 857 ms staged and 506 ms mapped to process 131,072 tokens, compared with 336 ms for resident FP8. At four million filled KV positions the median time per extra decode row fell from 7.04 to 4.15 ms. Each trial used 16 decode steps and we report medians across six trials. The L4 test generated the 4M keys and values directly. It did not evaluate prefix attention at that length. All measured layer outputs matched the resident FP8 control exactly.
+
+On one L40S we then ran the full 32-layer base model with BF16 weights, $16\times$ YaRN, FP8 KV, 64 remote pages and 16,384-token chunks. Each of two 131,072-token repeated-text prompts gave the same correct 20-token answer with either method. We reversed execution order on the second prompt. Mean time to the first prediction fell from 10.01 to 9.58 s. Time through the answer fell from 14.85 to 10.75 s on the first prompt and from 11.37 to 10.77 s on the second. The ratio of summed times was $1.22\times$. The warmup used mapped reads only, so the unusually slow first staged decode limits this estimate.
+
+\paragraph{Follow-up questions on a shared conversation.}
+A separate 4M WikiText-103 history containing synthetic notes and distractors took 473.96 s to process with the mapped path on that L40S. Peak GPU allocation was 12.97 GB. Host KV used 65.57 GB and the GPU index used 1.63 GB, including 2,048 spare positions. This run took longer than the earlier 326.39 s stress test with a different input and execution path. We have no paired transfer comparison at four million tokens for the whole model.
+
+Each follow-up restored the recurrent state and reused the same immutable prefix. Repeating the initial sparse question after all other turns reproduced the first answer hash. Table~\ref{tab:cached} reports medians across five different questions. All paths used greedy decoding with a 40-token cap. The first three used identical input tokens. The full read scanned each global layer's cached keys for every question token and then decoded sparsely. All three answered only the missing-record question correctly.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Input and attention & Correct & First token & Finish \\
+\midrule
+Cached, 32-row tiles & 1/5 & 94 ms & 214 ms \\
+Cached, individual question rows & 1/5 & 201 ms & 264 ms \\
+Cached, full question read & 1/5 & 5,175 ms & 6,361 ms \\
+Cached with excerpts appended & 1/5 & 189 ms & 313 ms \\
+Short prompt with excerpts & 3/5 & 101 ms & 198 ms \\
+\bottomrule
+\end{tabular}
+\caption{One four-million-token conversation on the L40S. Times exclude initial prefill, tokenization and index construction. The last two rows include search and prompt assembly. Response times include incorrect answers and early stops.}
+\label{tab:cached}
+\end{table}
+
+The two excerpt variants used up to eight 44-word passages retrieved by the question. Together these contained all eleven required records. Appending excerpts to the cached history solved only the tracking question. The short prompts had a median length of 863 tokens, including 256 recent tokens. They solved ordered bindings, tracking and an update, but failed on a cross-file calculation and the absent record. This comparison concerns retrieval-augmented prompts. Table~\ref{tab:cached} does not establish a service latency guarantee. The slowest first prediction for ordinary sparse attention took 1.84 s.
 
 \subsection{Historical LongBench v2 \& WikiText-103}
 \label{sec:exp_realworld}
@@ -591,7 +646,7 @@ Excerpts recovered three answers and lost the one correct tracking answer. All 2
 
 Three limitations affect how these results should be interpreted.
 \begin{enumerate}
-    \item \textbf{Limits of the synthetic probes.} In the post-training probe at one million tokens the model dropped the word prefixes while retaining all three numbers. At four million it returned incorrect numbers as well. Formatting alone cannot explain these errors. A controlled training comparison needs matched prompts, untrained and trained weights, multiple seeds and evaluation on unseen tasks.
+    \item \textbf{Limits of the synthetic probes.} In the post-training probe at one million tokens the model dropped the word prefixes while retaining all three numbers. At four million it returned incorrect numbers as well. Formatting alone cannot explain these errors. The matched question-order experiment covers only 32K and a small family of repeated backgrounds. A training comparison on diverse, unseen four-million-token histories is still missing.
     \item \textbf{Coverage.} Our long-prose tests use synthetic questions with inserted evidence. Tasks that require integrating naturally occurring evidence across millions of tokens remain an open problem. A document truncated to an evaluation budget can also lose evidence before the model sees it.
     \item \textbf{Router cost.} A faster attention kernel does not eliminate routing overhead. Future measurements should separate index updates, beam selection, host transfers and attention under the same software stack.
 \end{enumerate}
@@ -604,7 +659,7 @@ For $L$ global layers with $H$ KV heads of width $D$, the uncompressed KV cache 
 \subsection{Conclusion}
 \label{sec:conclusion}
 
-The prefix-only router removed two observed forms of future dependence. At four million tokens, it reduced mean prefill time by a factor of 46.27 in a matched three-GPU experiment on two repeated-background prompts. The benefit was concentrated in prefill. Generating the same short answers took longer after the first token. The separate L40S run demonstrates the memory savings available through offload. On varied prose, reading every cached key at the end still left eight of nine four-million-token answers incorrect. The next question is how to preserve useful intermediate representations throughout a sparse prefix.
+The prefix-only router removed two observed forms of future dependence. At four million tokens, it reduced mean prefill time by a factor of 46.27 in a matched three-GPU experiment on two repeated-background prompts. The benefit was concentrated in prefill. Generating the same short answers took longer after the first token. The L40S trials show that offload can fit the archive while cached replies can still miss distant facts. On varied prose, reading every cached key at the end still left eight of nine four-million-token answers incorrect. The next question is how to preserve useful intermediate representations throughout a sparse prefix.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

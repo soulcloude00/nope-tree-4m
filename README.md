@@ -20,6 +20,13 @@ window lifted the score from 87.94% to 90.94%, with 8.9% more prefill time. Dens
 questions with a 131,072-token input cap, sparse got 161 right and dense got 165 right.
 Sparse prefill was 2.23× faster. See [prompts, timings, and paired comparisons](QWEN.md).
 
+**Reusing a conversation.** On one L40S, [Qwen with host KV](QWEN.md#one-4m-conversation-on-that-l40s)
+needed 474 s to prepare a 4M-token history and a median of 94 ms for the first token
+on five follow-ups. Only the absent-record answer was correct. In a separate
+[Gemma test on eight 65,536-token histories](gemma4/ROUTING.md#faster-reads-from-a-resident-prefix),
+the split read reduced median first-token time from 174 to 69 ms with the same 31/40
+correct answers. Both measurements exclude the cost of loading model weights.
+
 ## Core Idea
 
 For a fixed query in the indexed coordinates, a min/max box gives the bound
@@ -46,9 +53,9 @@ layers, excluding weights, temporary storage and rounding at page boundaries.
 The original Qwen runs used tile means and partially overlapping parent boxes. The token mask applies
 after page selection. A later query or key can therefore change an earlier row's selected pages.
 The aligned suffix check in the original paper missed these cases. The [regression tests](test_causal_routing.py)
-reproduce both and check unaligned prefix invariance. For new causal experiments, enable
+reproduce both and check unaligned prefix invariance. New configurations default to
 `HSSAConfig(strict_causal=True)`. This uses the first query of each tile and descends the complete
-children of a boundary parent without scoring its full box. The core configuration still exposes the original mode for reproduction.
+children of a boundary parent without scoring its full box. The historical controls set `strict_causal=False` explicitly.
 [New Qwen experiments](QWEN.md) measure the prefix-only router on the full model, including
 the accuracy gap observed on 128K RULER and a final-query read that reduces it.
 
