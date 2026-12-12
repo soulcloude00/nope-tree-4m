@@ -1,0 +1,86 @@
+[
+  {
+    "length": 4000000,
+    "seed": 82,
+    "budget": 64,
+    "individual": 32,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 91.031,
+    "total_s": 91.924,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H200",
+    "cuts": [],
+    "gpu_seconds": 91.031,
+    "fused_pointwise": false,
+    "peak_gb": 82.145,
+    "per_device_gb": [
+      82.145
+    ]
+  },
+  {
+    "length": 4000000,
+    "seed": 82,
+    "budget": 64,
+    "individual": 32,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 80.063,
+    "total_s": 80.909,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H200",
+    "cuts": [],
+    "gpu_seconds": 80.063,
+    "fused_pointwise": true,
+    "peak_gb": 82.145,
+    "per_device_gb": [
+      82.145
+    ]
+  },
+  {
+    "length": 4000000,
+    "seed": 311,
+    "budget": 64,
+    "individual": 32,
+    "expected": "960295 377362 369672",
+    "answer": "960295 377362 369672",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 80.099,
+    "total_s": 80.938,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H200",
+    "cuts": [],
+    "gpu_seconds": 80.099,
+    "fused_pointwise": true,
+    "peak_gb": 82.145,
+    "per_device_gb": [
+      82.145
+    ]
+  },
+  {
+    "length": 4000000,
+    "seed": 311,
+    "budget": 64,
+    "individual": 32,
+    "expected": "960295 377362 369672",
+    "answer": "960295 377362 369672",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 89.354,
+    "total_s": 90.263,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H200",
+    "cuts": [],
+    "gpu_seconds": 89.354,
+    "fused_pointwise": false,
+    "peak_gb": 82.145,
+    "per_device_gb": [
+      82.145
+    ]
+  }
+]

@@ -25,7 +25,7 @@ from hssa_core import (
 
 
 class HSSAFp8KVBuffer:
-    """Zero-copy pre-allocated FP8 KV cache + incremental BF16 leaf [min_K, max_K]."""
+    """Preallocated KV with BF16 leaf bounds. Also supports matched BF16 controls."""
 
     def __init__(
         self,
@@ -37,6 +37,7 @@ class HSSAFp8KVBuffer:
         device: torch.device,
         batch_size: int = 1,
         min_root_nodes: int = 4096,
+        dtype: torch.dtype = torch.float8_e4m3fn,
     ):
         self.max_len = max_len
         self.block_size = block_size
@@ -44,8 +45,10 @@ class HSSAFp8KVBuffer:
         self.min_root_nodes = min_root_nodes
         self.seq_len = 0
 
-        self.k_buf = torch.empty(batch_size, num_kv_heads, max_len, head_dim, dtype=torch.float8_e4m3fn, device=device)
-        self.v_buf = torch.empty(batch_size, num_kv_heads, max_len, head_dim, dtype=torch.float8_e4m3fn, device=device)
+        if dtype not in (torch.bfloat16, torch.float8_e4m3fn):
+            raise ValueError("Use BF16 or E4M3 for resident KV")
+        self.k_buf = torch.empty(batch_size, num_kv_heads, max_len, head_dim, dtype=dtype, device=device)
+        self.v_buf = torch.empty_like(self.k_buf)
 
         max_blocks = (max_len + block_size - 1) // block_size
         self.leaf_min = torch.full((batch_size, num_kv_heads, max_blocks, head_dim), float("inf"), dtype=torch.bfloat16, device=device)
@@ -58,17 +61,19 @@ class HSSAFp8KVBuffer:
         self.leaf_max.fill_(float("-inf"))
         self._cached_tree = None
 
-    def append(self, new_k: torch.Tensor, new_v: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, list[tuple[torch.Tensor, torch.Tensor]]]:
-        """Append BF16 new_k, new_v [B, H_kv, L_new, D] into FP8 buffer and update leaf bounds."""
+    def append(self, new_k: torch.Tensor, new_v: torch.Tensor, *, index=True):
+        """Write the next chunk in place. A dense-only trial never builds the routing tree."""
         L_new = new_k.shape[2]
         start = self.seq_len
         end = start + L_new
         assert end <= self.max_len, f"FP8 KV buffer overflow: {end} > {self.max_len}"
 
-        # Write FP8 K, V in-place (zero torch.cat copies!)
-        self.k_buf[:, :, start:end, :] = new_k.clamp(-440.0, 440.0).to(torch.float8_e4m3fn)
-        self.v_buf[:, :, start:end, :] = new_v.clamp(-440.0, 440.0).to(torch.float8_e4m3fn)
+        fp8 = self.k_buf.dtype == torch.float8_e4m3fn
+        self.k_buf[:, :, start:end, :] = new_k.clamp(-440., 440.) if fp8 else new_k
+        self.v_buf[:, :, start:end, :] = new_v.clamp(-440., 440.) if fp8 else new_v
         self.seq_len = end
+        if not index:
+            return self.k_buf[:, :, :end, :], self.v_buf[:, :, :end, :], None
 
         # Update leaf [min, max] incrementally in BF16 for only the touched blocks
         B_blk = self.block_size
@@ -305,6 +310,30 @@ class HSSACpuOffloadKVBuffer:
         )
 
 
+def dense_chunk(q, k, v, scale):
+    """Dense GQA on a right-aligned causal chunk, with no rectangular mask allocation on CUDA."""
+    from torch.nn.attention.bias import causal_lower_right
+    from torch.nn.functional import scaled_dot_product_attention
+
+    rows, keys = q.size(2), k.size(2)
+    if not 0 < rows <= keys:
+        raise ValueError("Expected a nonempty query suffix")
+    k, v = k.to(q.dtype), v.to(q.dtype)
+    if q.is_cuda:
+        from torch.backends.cuda import SDPAParams, can_use_flash_attention
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+
+        # The generic bias fallback materializes [rows, keys]. Require Flash
+        # dispatch so a long run cannot silently switch to that fallback.
+        if not can_use_flash_attention(SDPAParams(q, k, v, None, 0., False, True)):
+            raise RuntimeError("The matched dense baseline requires FlashAttention GQA")
+        with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
+            return scaled_dot_product_attention(q, k, v, attn_mask=causal_lower_right(rows, keys),
+                                                scale=scale, enable_gqa=True)
+    return scaled_dot_product_attention(q, k, v, attn_mask=causal_lower_right(rows, keys),
+                                        scale=scale, enable_gqa=True)
+
+
 class Qwen3_5HSSAAttention(nn.Module):
     """Drop-in replacement for Qwen3_5Attention using H-SSA.
 
@@ -332,6 +361,7 @@ class Qwen3_5HSSAAttention(nn.Module):
         self.hssa_cfg = hssa_cfg
         self.use_hssa = True
         self.use_triton = True
+        self.dense_only = False
 
         self._tree_cache: tuple[int, int, list[tuple[torch.Tensor, torch.Tensor]]] | None = None
         self.fp8_kv: HSSAFp8KVBuffer | None = None
@@ -348,6 +378,8 @@ class Qwen3_5HSSAAttention(nn.Module):
         cache=None,
         **kwargs,
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        if cache is None:
+            cache = kwargs.get("past_key_values")
         input_shape = hidden_states.shape[:-1]
         hidden_shape = (*input_shape, -1, self.head_dim)
 
@@ -376,7 +408,9 @@ class Qwen3_5HSSAAttention(nn.Module):
         tree = None
         if self.fp8_kv is not None and not torch.is_grad_enabled():
             # Zero-copy FP8 KV path (bypasses HF DynamicCache BF16 cat)
-            key_states, value_states, tree = self.fp8_kv.append(key_states, value_states)
+            if self.dense_only and self.use_hssa:
+                raise ValueError("A dense-only cache cannot support sparse queries")
+            key_states, value_states, tree = self.fp8_kv.append(key_states, value_states, index=not self.dense_only)
         elif cache is not None:
             key_states, value_states = cache.update(key_states, value_states, self.layer_idx, kwargs=kwargs)
 
@@ -412,6 +446,8 @@ class Qwen3_5HSSAAttention(nn.Module):
                 precomputed_tree=tree,
             )
             attn_output = attn_output.transpose(1, 2)
+        elif self.fp8_kv is not None and not torch.is_grad_enabled():
+            attn_output = dense_chunk(query_states, key_states, value_states, self.scaling).transpose(1, 2)
         else:
             k_d = key_states.to(query_states.dtype)
             v_d = value_states.to(query_states.dtype)
@@ -438,6 +474,24 @@ class Qwen3_5HSSAAttention(nn.Module):
         attn_output = attn_output * torch.sigmoid(gate)
         attn_output = self.o_proj(attn_output)
         return attn_output, None
+
+
+def cached_forward(model):
+    """Require an explicit cache argument, including Transformers releases with past_key_values."""
+    import inspect
+
+    params = inspect.signature(model.forward).parameters
+    key = next((name for name in ("past_key_values", "cache") if name in params), None)
+    if key is None:
+        raise ValueError("Cannot identify the model's cache argument")
+
+    def forward(input_ids, cache=None, **kwargs):
+        output = model(input_ids=input_ids, **{key: cache}, **kwargs)
+        if output.past_key_values is None:
+            raise RuntimeError("Model failed to return recurrent state")
+        return output
+
+    return forward
 
 
 def get_qwen35_layers(model: nn.Module) -> nn.ModuleList:
@@ -471,7 +525,8 @@ def set_hssa_enabled(model: nn.Module, enabled: bool):
             layer.self_attn.reset_tree_cache()
 
 
-def enable_fp8_kv_cache(model: nn.Module, max_len: int, device: torch.device | None = None):
+def enable_fp8_kv_cache(model: nn.Module, max_len: int, device: torch.device | None = None,
+                        *, dtype: torch.dtype = torch.float8_e4m3fn):
     """Attach zero-copy pre-allocated FP8 KV + incremental tree buffers to all H-SSA layers."""
     for layer in get_qwen35_layers(model):
         if hasattr(layer, "self_attn") and isinstance(layer.self_attn, Qwen3_5HSSAAttention):
@@ -485,6 +540,7 @@ def enable_fp8_kv_cache(model: nn.Module, max_len: int, device: torch.device | N
                 branch_factor=attn.hssa_cfg.branch_factor,
                 device=dev,
                 min_root_nodes=attn.hssa_cfg.min_root_nodes,
+                dtype=dtype,
             )
 
 

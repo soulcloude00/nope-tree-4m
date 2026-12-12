@@ -1,0 +1,30 @@
+[
+  {
+    "length": 4000000,
+    "seed": 82,
+    "budget": 64,
+    "individual": 32,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 91.892,
+    "total_s": 93.049,
+    "output_tokens": 20,
+    "peak_gb": 82.145
+  },
+  {
+    "length": 4000000,
+    "seed": 311,
+    "budget": 64,
+    "individual": 32,
+    "expected": "960295 377362 369672",
+    "answer": "960295 377362 369672",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 89.476,
+    "total_s": 90.521,
+    "output_tokens": 20,
+    "peak_gb": 82.145
+  }
+]

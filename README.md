@@ -31,11 +31,20 @@ The aligned suffix check in the original paper missed these cases. The [regressi
 reproduce both and check unaligned prefix invariance. For new causal experiments, enable
 `HSSAConfig(strict_causal=True)`. This uses the first query of each tile and descends the complete
 children of a boundary parent without scoring its full box. The default preserves the published method.
-Quality and speed for the new Qwen mode require a fresh evaluation.
+[New Qwen experiments](QWEN.md) measure the prefix-only router on the full model, including
+the accuracy gap observed on 128K RULER and a final-query read that reduces it.
 
 ---
 
-## Key Results
+## New full-model results
+
+[Qwen3.5-4B](QWEN.md) processed four million tokens in 80.08 s on one H200 with fused normalization
+and SwiGLU. A separate three-H200 pipeline averaged 35.52 s without those fusions. Both recovered
+the three codes on two synthetic prompts. The pipeline used more aggregate GPU time than the
+single-GPU reference. See the [full-model measurements](QWEN.md) for the controls and limits.
+The [Gemma 4 experiments](gemma4/README.md) use a separate 31B model and host memory.
+
+## Historical results
 
 ### 1. Complete 2×2 Router Ablation at 4,000,000 Tokens (`Qwen3.5-4B`, Single H200, Zero-Shot)
 

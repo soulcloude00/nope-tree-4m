@@ -12,7 +12,11 @@ with both the chunked-prefill causal-mask bug and decode min_root_nodes bug FIXE
 
 Saves JSON to `/checkpoints/qwen35-4b-hssa-4m/controlled_ruler_128k.json`.
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -46,8 +50,10 @@ image = (
         "cd /opt/RULER/scripts/data/synthetic/json && python download_paulgraham_essay.py && bash download_qa_dataset.sh",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen_readout.py", "/root/qwen_readout.py")
+    .add_local_file(root / "qwen_kernels.py", "/root/qwen_kernels.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 RULER_TASKS = [
@@ -64,7 +70,8 @@ RULER_TASKS = [
     volumes={"/cache": hf_cache, "/checkpoints": ckpt_vol},
     timeout=7200,
 )
-def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
+def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: bool = False,
+                        readout: bool = False, seed: int = 42):
     import json
     import os
     import subprocess
@@ -80,12 +87,18 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
     from constants import string_match_all, string_match_part
 
     device = torch.device("cuda")
-    print(f"GPU: {torch.cuda.get_device_name(0)} | Controlled 5-Way Official NVIDIA/RULER @ {seq_len:,d}", flush=True)
+    if audit and readout:
+        raise ValueError("Select one experiment")
+    if readout and (not 8192 <= seq_len <= 262144 or not 1 <= num_samples <= 100):
+        raise ValueError("Use a native context length and 1 to 100 samples")
+    label = "Readout" if readout else "Three-way audit" if audit else "Controlled five-way"
+    selected = RULER_TASKS + (["cwe"] if readout else [])
+    print(f"GPU: {torch.cuda.get_device_name(0)} | {label} NVIDIA/RULER @ {seq_len:,d}", flush=True)
 
     # 1. Prepare official RULER 128K tasks once
     save_dir = f"/tmp/ruler_{seq_len}"
     os.makedirs(save_dir, exist_ok=True)
-    for task in RULER_TASKS:
+    for task in selected:
         tdir = os.path.join(save_dir, task)
         os.makedirs(tdir, exist_ok=True)
         cmd = [
@@ -99,22 +112,29 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
             "--max_seq_length", str(seq_len),
             "--model_template_type", "base",
             "--num_samples", str(num_samples),
-            "--random_seed", "42",
+            "--random_seed", str(seed),
         ]
-        subprocess.run(cmd, cwd="/opt/RULER/scripts/data", capture_output=True, text=True)
+        process = subprocess.run(cmd, cwd="/opt/RULER/scripts/data", capture_output=True, text=True)
+        if process.returncode:
+            raise RuntimeError(f"{task} generation failed: {process.stderr[-600:]}")
 
     task_files = {}
-    for task in RULER_TASKS:
+    for task in selected:
         cands = list(Path(save_dir, task).rglob("*.jsonl"))
-        if cands:
-            with open(cands[0]) as f:
-                task_files[task] = [json.loads(line) for line in f]
+        if len(cands) != 1:
+            raise ValueError(f"Expected one validation set for {task}, got {len(cands)}")
+        with open(cands[0]) as f:
+            task_files[task] = [json.loads(line) for line in f]
+        if len(task_files[task]) != num_samples:
+            raise ValueError(f"Wrong sample count for {task}")
     print(f"Prepared {len(task_files)} official RULER tasks @ {seq_len:,d} ({num_samples} samples each)", flush=True)
 
     cfg = AutoConfig.from_pretrained(BASE_ID)
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
         block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=64, beam_width=64,
@@ -133,7 +153,7 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
             attn.hssa_cfg.radius_weight = lam
             attn.reset_tree_cache()
 
-    def generate_one(prompt: str, max_new: int = 64) -> str:
+    def generate_one(prompt: str, max_new: int = 64, exact_suffix: int = 0) -> str:
         chat_txt = tok.apply_chat_template(
             [{"role": "user", "content": prompt}],
             tokenize=False, add_generation_prompt=True, enable_thinking=False,
@@ -143,18 +163,25 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
         L = x.shape[1]
         with torch.inference_mode():
             cache = None
-            for s0 in range(0, L - 1, 16384):
-                s1 = min(s0 + 16384, L - 1)
-                out = model(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
+            prefix_end = L - 1 - exact_suffix
+            for s0 in range(0, prefix_end, 16384):
+                s1 = min(s0 + 16384, prefix_end)
+                out = forward(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 del out
-            out = model(input_ids=x[:, -1:], cache=cache, use_cache=True, logits_to_keep=1)
+            if exact_suffix:
+                # The last question tokens can attend to any past state. This
+                # dense read is bounded to a fixed number of prefill rows.
+                set_hssa_enabled(model, False)
+            out = forward(input_ids=x[:, prefix_end:], cache=cache, use_cache=True, logits_to_keep=1)
+            if exact_suffix:
+                set_hssa_enabled(model, True)
             gen = [out.logits[:, -1, :].argmax(dim=-1).item()]
             cache = out.past_key_values
             for _ in range(max_new - 1):
                 if gen[-1] == tok.eos_token_id:
                     break
-                out = model(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 gen.append(out.logits[:, -1, :].argmax(dim=-1).item())
             del cache, out
@@ -168,6 +195,35 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10):
         ("NoPE-Tree (NoPE 2-lvl, λ=0.1)", True, "nope", 4096, 0.10),
         ("NoPE-Centroid (NoPE, λ=0.0)", True, "nope", 65536, 0.0),
     ]
+
+    if readout:
+        from qwen_readout import benchmark_readout
+        benchmark_readout(model, tok, task_files, patched, string_match_all, string_match_part, seed, seq_len)
+        return
+
+    if audit:
+        # Fresh paired data. Never overwrite the original five-way results.
+        for idx in patched:
+            attn = layers[idx].self_attn
+            attn.hssa_cfg.strict_causal = True
+            attn.hssa_cfg.fused_children = True
+            attn.hssa_cfg.heads_per_program = 2
+        candidates = ("dense", "strict", "strict_final64")
+        results = {name: {} for name in candidates}
+        for t, (task, rows) in enumerate(task_files.items()):
+            max_new = 128 if task in ("fwe", "vt") else 64
+            fn = string_match_part if task.startswith("qa") else string_match_all
+            for name in candidates[t % 3:] + candidates[:t % 3]:
+                configure(name != "dense", "nope", 4096, 0.10)
+                torch.cuda.synchronize()
+                start = time.perf_counter()
+                pred = [generate_one(r["input"], max_new, 64 if name == "strict_final64" else 0) for r in rows]
+                torch.cuda.synchronize()
+                results[name][task] = dict(score=float(fn(pred, [r["outputs"] for r in rows])),
+                                           seconds=round(time.perf_counter()-start, 3))
+                print("TASK", name, task, results[name][task], flush=True)
+        print("AUDIT", json.dumps(dict(seq_len=seq_len, samples=num_samples, seed=seed, results=results)), flush=True)
+        return
 
     results = {}
     for mname, use_hssa, rmode, mroot, lam in methods:

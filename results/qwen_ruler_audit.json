@@ -1,0 +1,157 @@
+{
+  "seq_len": 131072,
+  "samples": 3,
+  "seed": 42,
+  "results": {
+    "dense": {
+      "niah_single_1": {
+        "score": 100,
+        "seconds": 152.6
+      },
+      "niah_single_2": {
+        "score": 100,
+        "seconds": 30.602
+      },
+      "niah_single_3": {
+        "score": 100,
+        "seconds": 39.343
+      },
+      "niah_multikey_1": {
+        "score": 100,
+        "seconds": 41.017
+      },
+      "niah_multikey_2": {
+        "score": 100,
+        "seconds": 44.663
+      },
+      "niah_multikey_3": {
+        "score": 33.33,
+        "seconds": 42.59
+      },
+      "niah_multivalue": {
+        "score": 83.33,
+        "seconds": 46.833
+      },
+      "niah_multiquery": {
+        "score": 58.33,
+        "seconds": 54.992
+      },
+      "vt": {
+        "score": 66.67,
+        "seconds": 47.922
+      },
+      "fwe": {
+        "score": 100,
+        "seconds": 30.315
+      },
+      "qa_1": {
+        "score": 66.67,
+        "seconds": 35.944
+      },
+      "qa_2": {
+        "score": 33.33,
+        "seconds": 30.194
+      }
+    },
+    "strict": {
+      "niah_single_1": {
+        "score": 100,
+        "seconds": 22.521
+      },
+      "niah_single_2": {
+        "score": 66.67,
+        "seconds": 18.985
+      },
+      "niah_single_3": {
+        "score": 33.33,
+        "seconds": 19.686
+      },
+      "niah_multikey_1": {
+        "score": 0,
+        "seconds": 33.574
+      },
+      "niah_multikey_2": {
+        "score": 33.33,
+        "seconds": 27.068
+      },
+      "niah_multikey_3": {
+        "score": 0,
+        "seconds": 19.726
+      },
+      "niah_multivalue": {
+        "score": 0,
+        "seconds": 21.775
+      },
+      "niah_multiquery": {
+        "score": 41.67,
+        "seconds": 22.046
+      },
+      "vt": {
+        "score": 46.67,
+        "seconds": 26.553
+      },
+      "fwe": {
+        "score": 100,
+        "seconds": 15.791
+      },
+      "qa_1": {
+        "score": 66.67,
+        "seconds": 11.689
+      },
+      "qa_2": {
+        "score": 33.33,
+        "seconds": 18.801
+      }
+    },
+    "strict_final64": {
+      "niah_single_1": {
+        "score": 100,
+        "seconds": 16.421
+      },
+      "niah_single_2": {
+        "score": 100,
+        "seconds": 15.236
+      },
+      "niah_single_3": {
+        "score": 100,
+        "seconds": 18.184
+      },
+      "niah_multikey_1": {
+        "score": 100,
+        "seconds": 21.537
+      },
+      "niah_multikey_2": {
+        "score": 100,
+        "seconds": 12.764
+      },
+      "niah_multikey_3": {
+        "score": 33.33,
+        "seconds": 20.044
+      },
+      "niah_multivalue": {
+        "score": 58.33,
+        "seconds": 34.307
+      },
+      "niah_multiquery": {
+        "score": 50,
+        "seconds": 30.541
+      },
+      "vt": {
+        "score": 53.33,
+        "seconds": 34.839
+      },
+      "fwe": {
+        "score": 100,
+        "seconds": 23.713
+      },
+      "qa_1": {
+        "score": 66.67,
+        "seconds": 20.02
+      },
+      "qa_2": {
+        "score": 0,
+        "seconds": 27.437
+      }
+    }
+  }
+}

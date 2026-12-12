@@ -82,6 +82,8 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=dtype, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
         block_size=64,
@@ -165,7 +167,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
             for start in range(0, L - 1, chunk_size):
                 end = min(start + chunk_size, L - 1)
                 cache_pos = torch.arange(start, end, device=device, dtype=torch.long)
-                out = model(input_ids=input_ids[:, start:end], cache_position=cache_pos, cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=input_ids[:, start:end], cache_position=cache_pos, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 cache.get_seq_length = lambda layer_idx=None: first_fp8_buf.seq_len
                 del out
@@ -175,7 +177,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
             gen = []
             for _ in range(64):
                 cache_pos = torch.tensor([cur_pos], device=device, dtype=torch.long)
-                out = model(input_ids=next_tok, cache_position=cache_pos, cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=next_tok, cache_position=cache_pos, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 next_tok = out.logits[:, -1:, :].argmax(dim=-1)
                 tid = next_tok.item()
