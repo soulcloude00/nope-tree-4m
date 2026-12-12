@@ -1,0 +1,54 @@
+[
+  {
+    "length": 4000000,
+    "seed": 82,
+    "budget": 64,
+    "individual": 65,
+    "expected": "251750 906769 613694",
+    "answer": "251750 906769 613694",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 86.323,
+    "total_s": 87.859,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cuts": [],
+    "gpu_seconds": 86.323,
+    "fused_pointwise": true,
+    "chunk": 16384,
+    "scan_fp8": true,
+    "dense": false,
+    "dense_suffix": true,
+    "kv": "torch.float8_e4m3fn",
+    "peak_gb": 80.203,
+    "per_device_gb": [
+      80.203
+    ]
+  },
+  {
+    "length": 4000000,
+    "seed": 311,
+    "budget": 64,
+    "individual": 65,
+    "expected": "960295 377362 369672",
+    "answer": "960295 377362 369672",
+    "exact": true,
+    "matches": 3,
+    "prefill_s": 84.752,
+    "total_s": 85.905,
+    "output_tokens": 20,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cuts": [],
+    "gpu_seconds": 84.752,
+    "fused_pointwise": true,
+    "chunk": 16384,
+    "scan_fp8": true,
+    "dense": false,
+    "dense_suffix": true,
+    "kv": "torch.float8_e4m3fn",
+    "peak_gb": 80.203,
+    "per_device_gb": [
+      80.203
+    ]
+  }
+]

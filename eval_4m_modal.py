@@ -30,6 +30,7 @@ image = (
     .add_local_file(root / "qwen_pipeline.py", "/root/qwen_pipeline.py")
     .add_local_file(root / "qwen_kernels.py", "/root/qwen_kernels.py")
     .add_local_file(root / "score_probes.py", "/root/score_probes.py")
+    .add_local_file(root / "incremental_tree.py", "/root/incremental_tree.py")
     .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
     .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
@@ -192,7 +193,9 @@ def main():
 @app.function(image=image, gpu=os.getenv("QWEN_GPU", "H200"), volumes={"/cache": hf_cache}, timeout=7200)
 def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int = 32, budget: int = 64,
                  profile: bool = False, cuts: str = "", fused: bool = False, paired: bool = False,
-                 compare_dense: bool = False, dense_suffix: bool = False):
+                 compare_dense: bool = False, dense_suffix: bool = False,
+                 scan_fp8: bool = False, chunk: int = 32768, reverse: bool = False, incremental: bool = False,
+                 index_pair: bool = False):
     """End-to-end zero-shot probe with a held-out code set and synchronized timing."""
     import json
     import time
@@ -212,8 +215,12 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
     devices = [torch.device("cuda", i) for i in range(torch.cuda.device_count())]
     if len(devices) != len(boundaries) + 1 or (profile and cuts):
         raise ValueError("Use one stage per GPU, and profile on a single GPU")
-    if compare_dense and paired:
-        raise ValueError("Compare either routing or pointwise kernels at a time")
+    if chunk not in (8192, 16384, 32768) or (profile and chunk != 32768):
+        raise ValueError("Choose a supported chunk length")
+    if scan_fp8 and (compare_dense or not dense_suffix):
+        raise ValueError("The FP8 scan is for sparse prefill followed by a dense suffix")
+    if sum((compare_dense, paired, index_pair)) > 1 or (index_pair and incremental):
+        raise ValueError("Vary a single method at a time")
     kv_dtype = torch.bfloat16 if compare_dense else torch.float8_e4m3fn
     torch.manual_seed(11)
     transformers.logging.disable_progress_bar()
@@ -240,6 +247,22 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
         if not err < .005:
             raise RuntimeError(f"Flash alignment check failed: {err}")
         print("DENSE_CHECK", json.dumps(dict(rows=65, keys=2051, max_abs=err)), flush=True)
+        if scan_fp8:
+            from qwen_kernels import full_read_fp8
+            a, b = k.to(torch.float8_e4m3fn), v.to(torch.float8_e4m3fn)
+            # The final split has only three keys. Earlier queries cannot see it.
+            for rows in (1, 32, 65):
+                query = q[:, :, -rows:]
+                expected = dense_chunk(query, a, b, 1/16).float()
+                actual = full_read_fp8(query, a, b, 1/16, split=512).float()
+                rel = (actual - expected).norm() / expected.norm()
+                if not rel < .008:
+                    raise RuntimeError(f"FP8 scan relative error too high: {rel.item()}")
+                print("SCAN", json.dumps(dict(rows=rows, keys=2051, relative_l2=rel.item(),
+                                             max_abs=(actual-expected).abs().max().item())), flush=True)
+            for idx in patched:
+                get_qwen35_layers(model)[idx].self_attn.scan_fp8 = True
+            del a, b, actual, expected, query
         del q, k, v, valid, ref
     pipeline = None
     mask = {"linear_attention": None, "full_attention": None}
@@ -261,7 +284,7 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
             for i in patched:
                 get_qwen35_layers(model)[i].self_attn.fp8_kv = None
             pipeline = Pipeline(model, boundaries, devices)
-    enable_fp8_kv_cache(model, max_len=max(65536, length+256), dtype=kv_dtype)
+    enable_fp8_kv_cache(model, max_len=max(65536, length+256), dtype=kv_dtype, incremental=incremental)
     buffers = [get_qwen35_layers(model)[i].self_attn.fp8_kv for i in patched]
     assert len(buffers) == 8
     if cuts:
@@ -276,6 +299,17 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
     def sync():
         for device in devices:
             torch.cuda.synchronize(device)
+
+    def select_index(enabled):
+        if (buffers[0].incremental is not None) == enabled:
+            return
+        sync()
+        buffers.clear()
+        for i in patched:
+            get_qwen35_layers(model)[i].self_attn.fp8_kv = None
+        torch.cuda.empty_cache()
+        enable_fp8_kv_cache(model, max_len=max(65536, length+256), dtype=kv_dtype, incremental=enabled)
+        buffers.extend(get_qwen35_layers(model)[i].self_attn.fp8_kv for i in patched)
 
     def trace_chunk():
         pairs, handles = [], []
@@ -326,14 +360,14 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
         start = time.perf_counter()
         samples = []
         if pipeline is not None:
-            pipeline.forward(ids[:, :size-individual], progress=compare_dense)
-        for i in range(0, size-individual if pipeline is None else 0, 32768):
+            pipeline.forward(ids[:, :size-individual], chunk=chunk, progress=compare_dense)
+        for i in range(0, size-individual if pipeline is None else 0, chunk):
             trace = profile and not warmup and i % 524288 == 0 and size-individual-i >= 32768
             if trace:
                 pairs, handles = trace_chunk()
                 begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
                 begin.record()
-            step(ids[:, i:min(i+32768, size-individual)])
+            step(ids[:, i:min(i+chunk, size-individual)])
             if trace:
                 end.record()
                 for handle in handles:
@@ -382,17 +416,22 @@ def strict_codes(length: int = 4000000, seeds: str = "82,311", individual: int =
               matches=sum(a == b for a,b in zip(decoded.split(), expected.split())),
               prefill_s=round(prefill, 3), total_s=round(elapsed, 3), output_tokens=len(answer),
               gpu=torch.cuda.get_device_name(), cuts=boundaries, gpu_seconds=round(prefill*len(devices), 3),
-              fused_pointwise=optimize, dense=dense, dense_suffix=dense or dense_suffix, kv=str(kv_dtype),
+              fused_pointwise=optimize, chunk=chunk, scan_fp8=scan_fp8, incremental=buffers[0].incremental is not None, dense=dense, dense_suffix=dense or dense_suffix, kv=str(kv_dtype),
               peak_gb=max(peaks), per_device_gb=peaks)), flush=True)
 
     with torch.inference_mode():
         if fused or paired:
             from qwen_kernels import check_kernels, fused_pointwise
             print("KERNELS", json.dumps(check_kernels(model)), flush=True)
-        modes = [(False, False), (True, False)] if paired else [(fused, False)]
+        modes = [(fused, False, incremental)]
+        if paired:
+            modes = [(False, False, incremental), (True, False, incremental)]
         if compare_dense:
-            modes.append((fused, True))
+            modes.append((fused, True, incremental))
+        if index_pair:
+            modes.append((fused, False, True))
         for pos, value in enumerate([94] + [int(s) for s in seeds.split(",")]):
-            for optimize, dense in (modes[::-1] if pos % 2 == 0 else modes):
+            for optimize, dense, use_index in (modes[::-1] if (pos % 2 == 0) != reverse else modes):
+                select_index(use_index)
                 with fused_pointwise(model) if optimize else nullcontext():
                     trial(min(length, 65536) if pos == 0 else length, value, pos == 0, optimize, dense)

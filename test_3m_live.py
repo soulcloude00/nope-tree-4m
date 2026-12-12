@@ -4,7 +4,7 @@ import time
 import urllib.request
 
 URL = "https://huginc--hssa-4m-server-hssaserver-web.us-east.modal.run/v1/chat/completions"
-OUT_FILE = "/Users/hareshk/dev/myllm/hssa/test_3m_context.txt"
+OUT_FILE = "test_3m_context.txt"
 
 FILLER = (
     "The regional telemetry archive recorded nominal throughput across cluster nodes during scheduled maintenance windows. "
@@ -26,38 +26,44 @@ p1 = int(N * 0.18)
 p2 = int(N * 0.52)
 p3 = int(N * 0.84)
 
-doc = (
-    FILLER * p1
-    + FACT_1
-    + FILLER * (p2 - p1)
-    + FACT_2
-    + FILLER * (p3 - p2)
-    + FACT_3
-    + FILLER * (N - p3)
-)
 
-with open(OUT_FILE, "w") as f:
-    f.write(doc)
-print(f"Wrote 3M-token test file to {OUT_FILE} ({len(doc) / 1e6:.2f} MB)", flush=True)
+def main():
+    doc = (
+        FILLER * p1
+        + FACT_1
+        + FILLER * (p2 - p1)
+        + FACT_2
+        + FILLER * (p3 - p2)
+        + FACT_3
+        + FILLER * (N - p3)
+    )
 
-payload = json.dumps(
-    {
-        "model": "qwen35-4b-hssa-4m",
-        "messages": [{"role": "user", "content": doc + QUESTION}],
-        "max_tokens": 96,
-    }
-).encode("utf-8")
+    with open(OUT_FILE, "w") as f:
+        f.write(doc)
+    print(f"Wrote 3M-token test file to {OUT_FILE} ({len(doc) / 1e6:.2f} MB)", flush=True)
 
-print(f"Sending {len(payload) / 1e6:.2f} MB (~3M tokens) to {URL} ...", flush=True)
-t0 = time.perf_counter()
-req = urllib.request.Request(URL, data=payload, headers={"Content-Type": "application/json"})
-with urllib.request.urlopen(req, timeout=1800) as resp:
-    data = json.loads(resp.read().decode("utf-8"))
-dt = time.perf_counter() - t0
+    payload = json.dumps(
+        {
+            "model": "qwen35-4b-hssa-4m",
+            "messages": [{"role": "user", "content": doc + QUESTION}],
+            "max_tokens": 96,
+        }
+    ).encode("utf-8")
 
-print(f"\n=== LIVE 3M-TOKEN L40S RESPONSE (wall={dt:.1f}s) ===")
-print(f"Prompt tokens: {data['usage']['prompt_tokens']:,}")
-print(f"Output tokens: {data['usage']['completion_tokens']}")
-print(f"Server metrics: {data.get('hssa_metrics')}")
-print("\nAnswer:")
-print(data["choices"][0]["message"]["content"])
+    print(f"Sending {len(payload) / 1e6:.2f} MB (~3M tokens) to {URL} ...", flush=True)
+    t0 = time.perf_counter()
+    req = urllib.request.Request(URL, data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    dt = time.perf_counter() - t0
+
+    print(f"\n=== LIVE 3M-TOKEN L40S RESPONSE (wall={dt:.1f}s) ===")
+    print(f"Prompt tokens: {data['usage']['prompt_tokens']:,}")
+    print(f"Output tokens: {data['usage']['completion_tokens']}")
+    print(f"Server metrics: {data.get('hssa_metrics')}")
+    print("\nAnswer:")
+    print(data["choices"][0]["message"]["content"])
+
+
+if __name__ == "__main__":
+    main()

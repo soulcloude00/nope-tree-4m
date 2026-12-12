@@ -89,3 +89,85 @@ def check_kernels(model):
             raise RuntimeError(f"{name} relative L2 change exceeded tolerance: {rel.item()}")
         result[name] = dict(relative_l2=rel.item(), max_abs=(ref-actual).abs().max().item())
     return result
+
+
+@triton.jit
+def _scan_fp8(Q, K, V, Partial, Lse, Activate, bias, rows, keys, kv_stride, scale,
+              G: tl.constexpr, SPLIT: tl.constexpr, M: tl.constexpr, D: tl.constexpr):
+    # One program per group, strip of query rows and contiguous key interval.
+    part = tl.program_id(0).to(tl.int64)
+    head = tl.program_id(1).to(tl.int64)
+    row = tl.program_id(2) * M + tl.arange(0, M)
+    offset = head * G * rows + row
+    d = tl.arange(0, D)
+    valid = row < G * rows
+    q = tl.load(Q + offset[:, None] * D + d[None, :], mask=valid[:, None], other=0.)
+    query_pos = keys - rows + row % rows
+    peak = tl.full([M], float("-inf"), tl.float32)
+    total = tl.zeros([M], tl.float32)
+    acc = tl.zeros([M, D], tl.float32)
+    for block in range(0, tl.cdiv(tl.minimum(SPLIT, keys - part * SPLIT), 64)):
+        pos = part * SPLIT + block * 64 + tl.arange(0, 64)
+        addr = head * kv_stride + pos[:, None] * D + d[None, :]
+        k = tl.load(K + addr, mask=pos[:, None] < keys, other=0.).to(q.dtype)
+        logits = tl.dot(q, tl.trans(k)) * scale
+        if Activate is not None:
+            when = tl.load(Activate + part * (SPLIT // 64) + block)
+            logits += tl.where(query_pos >= when, bias, 0.)[:, None]
+        keep = pos[None, :] <= query_pos[:, None]
+        logits = tl.where(keep, logits, float("-inf"))
+        new_peak = tl.maximum(peak, tl.max(logits, 1))
+        shift = tl.where(new_peak == float("-inf"), 0., new_peak)
+        factor = tl.exp2(peak - shift)
+        probs = tl.exp2(logits - shift[:, None])
+        total = total * factor + tl.sum(probs, 1)
+        v = tl.load(V + addr, mask=pos[:, None] < keys, other=0.).to(q.dtype)
+        acc = acc * factor[:, None] + tl.dot(probs.to(q.dtype), v)
+        peak = new_peak
+    target = part * tl.num_programs(1) * G * rows + offset
+    tl.store(Partial + target[:, None] * D + d[None, :],
+             acc / tl.maximum(total[:, None], 1.e-12), mask=valid[:, None])
+    tl.store(Lse + target, (peak + tl.log2(tl.maximum(total, 1.e-12))) * 0.6931471805599453, mask=valid)
+
+
+def full_read_fp8(q, k, v, scale, split=16384, hints=None):
+    """Read FP8 in registers. Merge independent key intervals by their softmax mass."""
+    _, hq, rows, d = q.shape
+    _, hk, keys, _ = k.shape
+    if (q.size(0) != 1 or k.size(0) != 1 or k.shape != v.shape or k.dtype != torch.float8_e4m3fn
+            or k.dtype != v.dtype or q.dtype != torch.bfloat16 or d != 256 or hq % hk
+            or not 0 < rows <= min(512, keys) or k.stride() != v.stride() or k.stride()[-2:] != (d, 1)
+            or split < 64 or split % 64):
+        raise ValueError("Expected a batch-one BF16 suffix, D=256 and strided E4M3 cache")
+    n = triton.cdiv(keys, split)
+    partial = q.new_empty((n, hq, rows, d))
+    lse = q.new_empty((n, hq, rows), dtype=torch.float32)
+    group = hq // hk
+    grid = (n, hk, triton.cdiv(rows*group, 64))
+    activate, bias = hints if hints is not None else (None, 0.)
+    if activate is not None and (activate.device != q.device or activate.dtype != torch.int32
+            or not activate.is_contiguous() or activate.numel() < triton.cdiv(keys, 64)):
+        raise ValueError("Expected one activation position per key page")
+    _scan_fp8[grid](q.contiguous(), k, v, partial, lse, activate, bias*1.4426950408889634,
+                    rows, keys, k.stride(1), scale*1.4426950408889634, group, split, 64, d,
+                    num_warps=4, num_stages=2)
+    weights = torch.softmax(lse, dim=0)
+    return (partial * weights.unsqueeze(-1)).sum(0, keepdim=True).to(q.dtype)
+
+
+@torch.inference_mode()
+def check_hints():
+    """Check page activation boundaries, including a split invisible to early queries."""
+    q = torch.randn(1, 16, 65, 256, dtype=torch.bfloat16, device="cuda")
+    k, v = torch.randn(2, 1, 4, 2051, 256, device="cuda").to(torch.float8_e4m3fn)
+    rows = torch.arange(1986, 2051, device=q.device)[:, None]
+    pos = torch.arange(2051, device=q.device)[None]
+    hint = (1998 + torch.arange(33, device=q.device, dtype=torch.int32))
+    additive = torch.where(rows >= hint[pos//64], 4., 0.).masked_fill(pos > rows, -torch.inf)
+    ref = torch.nn.functional.scaled_dot_product_attention(
+        q.float(), k.float().repeat_interleave(4, 1), v.float().repeat_interleave(4, 1), attn_mask=additive)
+    observed = full_read_fp8(q, k, v, 1/16, split=512, hints=(hint, 4.)).float()
+    err = ((observed-ref).norm()/ref.norm()).item()
+    if not err < .008:
+        raise RuntimeError(f"Page hint scan error {err}")
+    return err

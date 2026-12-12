@@ -74,3 +74,29 @@ def test_adversarial_suffix_invariance(seed):
             x[:, :, cut:] *= -100
         other = hssa_attention(*changed, cfg, use_triton=False)
         torch.testing.assert_close(other[:, :, :cut], out[:, :, :cut], atol=0, rtol=0)
+
+
+@pytest.mark.parametrize("rotary", [0, 8, 16])
+def test_omitted_softmax_mass_bounds_one_head(rotary):
+    """Check the paper's error analysis on full, partial and unrotated queries."""
+    torch.manual_seed(915)
+    for scale in (.05, 1., 15.):
+        q = torch.randn(16, dtype=torch.float64) * scale
+        k = torch.randn(24, 8, 16, dtype=torch.float64)
+        v = torch.randn(24, 8, 16, dtype=torch.float64)
+        keep = torch.arange(24) % 3 == 0
+        logits = k @ q / 4
+        dense = (logits.flatten().softmax(0) @ v.flatten(0, 1))
+        sparse = (logits[keep].flatten().softmax(0) @ v[keep].flatten(0, 1))
+        low = k[..., rotary:].amin(1)
+        high = k[..., rotary:].amax(1)
+        u = (low+high) @ q[rotary:]/2 + (high-low) @ q[rotary:].abs()/2
+        u += q[:rotary].norm()*k[..., :rotary].norm(dim=-1).amax(1)
+        upper = u / 4
+        assert torch.all(upper + 1.e-10 >= logits.amax(1))
+        z_kept = logits[keep].flatten().logsumexp(0)
+        z_missing = logits[~keep].flatten().logsumexp(0)
+        z_bound = (upper[~keep] + torch.log(q.new_tensor(8.))).logsumexp(0)
+        epsilon = (z_missing - z_kept).sigmoid()
+        assert epsilon <= (z_bound - z_kept).sigmoid() + 1.e-10
+        assert (dense-sparse).norm() <= 2*epsilon*v.norm(dim=-1).amax() + 1.e-10

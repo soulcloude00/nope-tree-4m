@@ -38,10 +38,12 @@ the accuracy gap observed on 128K RULER and a final-query read that reduces it.
 
 ## New full-model results
 
-[Qwen3.5-4B](QWEN.md) processed four million tokens in 80.08 s on one H200 with fused normalization
-and SwiGLU. A separate three-H200 pipeline averaged 35.52 s without those fusions. Both recovered
-the three codes on two synthetic prompts. The pipeline used more aggregate GPU time than the
-single-GPU reference. See the [full-model measurements](QWEN.md) for the controls and limits.
+[Qwen3.5-4B](QWEN.md) processed four million tokens through all 32 layers in **29.16 s on
+three H200s**, 79.23 s on one H200 or 85.54 s on one H100. Each is the mean time to the
+first prediction on two repeated-background prompts using a GPU-resident FP8 cache and
+BF16 weights. All three codes were correct on both prompts. The three-GPU configuration
+used 10.4% more GPU-seconds than the single H200 configuration. These warmed runs exclude
+tokenization and network time. See the [matched controls and accuracy limits](QWEN.md).
 The [Gemma 4 experiments](gemma4/README.md) use a separate 31B model and host memory.
 
 ## Historical results
@@ -65,7 +67,7 @@ An aligned query can also see up to 64 tokens in its current block, for up to 5,
 | Method @ 131,072 Tokens | 12-Task Avg | `qa_1` (SQuAD) | `qa_2` (HotpotQA) | `niah_multivalue` | Runtime | Speedup vs Dense |
 | :--- | :---: | :---: | :---: | :---: | ---: | :---: |
 | Dense (exact causal) | 78.22% | 80.0% | 50.0% | 77.5% | 1,433.2 s | 1.00× |
-| **NoPE-Tree (2-lvl NoPE, $\lambda=0.10$, Ours)** | **64.24%** | **50.0%** | **40.0%** | **57.5%** | **614.9 s** | **2.33×** |
+| **NoPE-Tree (flat NoPE, $\lambda=0.10$, Ours)** | **64.24%** | **50.0%** | **40.0%** | **57.5%** | **614.9 s** | **2.33×** |
 | NoPE-Centroid (NoPE, $\lambda=0.0$) | 63.22% | 40.0% | 30.0% | 52.5% | 617.5 s | 2.32× |
 | Quest-Full (RoPE+NoPE, $\lambda=1.0$) | 58.01% | 50.0% | 10.0% | 52.5% | 637.4 s | 2.25× |
 | NoPE-Quest (NoPE only, $\lambda=1.0$) | 56.06% | 50.0% | 20.0% | 50.0% | 632.5 s | 2.27× |
@@ -170,12 +172,12 @@ modal run bench_modal.py
 
 ### 2. Run 4,000,000-Token Multi-Needle Evaluation (H200)
 ```bash
-modal run eval_4m_modal.py
+modal run eval_4m_modal.py::strict_codes
 ```
 
 ### 3. Run Controlled 5-Way Official `NVIDIA/RULER` @ 128K (H200)
 ```bash
-modal run eval_controlled_ablation_modal.py
+modal run eval_controlled_ablation_modal.py::run_controlled_128k
 ```
 
 ### 4. Run Staged Long-Context Uptraining (`KL 16K → 32K → 64K → 128K`, 6.98% Params)

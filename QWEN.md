@@ -77,3 +77,46 @@ modal run --detach eval_4m_modal.py::strict_codes --paired --seeds 82,311
 QWEN_GPU=H200:3 modal run --detach eval_4m_modal.py::strict_codes --cuts 11,22 --seeds 82,311
 modal run --detach eval_controlled_ablation_modal.py::run_controlled_128k --audit --num-samples 3
 ```
+
+## Incremental indexing and lower-memory readout
+
+The reference cache updates leaf extrema but rebuilds all parent summaries and repacks all
+visible boxes on each chunk. With a fixed chunk length this repeats work quadratic in the
+number of chunks. The [packed index](incremental_tree.py) writes a completed node once,
+retains the unfinished tail at each level, and reads strided views of the preallocated
+storage. When a parent straddles the causal boundary, the router descends its complete
+children directly. With fixed tile, page and beam sizes, this gives linear total index
+maintenance and O(N log N) search. The KV archive still grows linearly with input length.
+
+In these runs the last 65 prompt queries read the entire cache. The small suffix has linear
+cost in prompt length. Generated tokens resume sparse routing. The [E4M3 scan](qwen_kernels.py)
+converts keys and values in registers, then combines partial results by softmax mass.
+[Short rectangular checks](results/qwen_fp8_readout_check.json) compare it with BF16 attention
+on the same quantized entries. Relative L2 error was below 0.0032 for 1, 32 and 65 rows.
+These checks do not measure quantization error relative to the original BF16 entries.
+
+| Execution with fused pointwise kernels | Chunk | Index | Mean prefill | Mean GPU-seconds | Max GB per GPU | Exact |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| [One H100](results/qwen4m_h100.json) | 16,384 | Rebuilt | 85.538 s | 85.54 | 80.203 | 2/2 |
+| [Two H100s](results/qwen4m_two_h100.json) | 32,768 | Rebuilt | 51.895 s | 103.79 | 56.179 | 2/2 |
+| [One H200](results/qwen4m_index_pair.json) | 16,384 | Rebuilt | 81.698 s | 81.70 | 80.203 | 2/2 |
+| [Same H200](results/qwen4m_index_pair.json) | 16,384 | Incremental | 79.227 s | 79.23 | 77.613 | 2/2 |
+| [Three H200s](results/qwen4m_fast_pipeline.json) | 32,768 | Incremental | 29.160 s | 87.48 | 31.547 | 2/2 |
+
+The paired H200 index comparison reversed order between seeds. The new index reduced prefill
+time by 3.0% and peak allocation by 2.59 decimal GB. A request for one H100 in this experiment
+was assigned an H200. All labels reflect the hardware reported by PyTorch. Other rows are from
+separate allocations. Actual memory requirements also include reserved buffers and the CUDA
+runtime. The three-H200 setup produced the first prediction after 30.347 and 27.973 seconds.
+Time through the 20-token answers averaged 30.272 seconds. Relative to the one-H200 incremental
+run, this bought 2.72× lower latency at 10.4% more GPU-seconds, with different chunk sizes.
+[Partition checks](results/qwen_fast_parity.json) compare the unfused single-device reference
+with the unfused pipeline on a different prompt before enabling the pointwise kernels.
+
+```sh
+python -m pytest -q test_incremental_tree.py test_causal_routing.py test_qwen_cache.py
+QWEN_GPU=H100 modal run --detach eval_4m_modal.py::strict_codes --fused --dense-suffix --individual 65 --scan-fp8 --chunk 16384
+QWEN_GPU=H100:2 modal run --detach eval_4m_modal.py::strict_codes --cuts 16 --fused --dense-suffix --individual 65 --scan-fp8
+QWEN_GPU=H200 modal run --detach eval_4m_modal.py::strict_codes --fused --dense-suffix --individual 65 --scan-fp8 --chunk 16384 --index-pair
+QWEN_GPU=H200:3 modal run --detach eval_4m_modal.py::strict_codes --cuts 11,22 --fused --dense-suffix --individual 65 --scan-fp8 --incremental
+```

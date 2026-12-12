@@ -1,11 +1,11 @@
 """Hierarchical Content-Routed Sparse Attention (H-SSA).
 
-Matches SubQ SSA's core properties:
-  - Content-dependent selection from arbitrary positions (no fixed masks, no lossy SSM compression)
-  - Subquadratic O(N log N) selection via a causal [k_mid, k_rad] bounding-box tree
-    using exact upper-bound scoring: max_{k in node} q·k <= q·k_mid + |q|·k_rad
-  - Constant O(1) exact attention budget per query: sinks + top-K retrieved blocks + local window
-  - Drop-in compatible with pretrained GQA models (e.g. Qwen3.5-4B, head_dim=256)
+Bounded beam search over key boxes, followed by softmax on selected keys.
+For fixed beam, branch, root cap and tile size, search is O(N log N).
+A full-coordinate box gives an upper bound in exact arithmetic with radius
+weight 1. Damped scores or projections onto unrotated dimensions are heuristics.
+Strict mode uses only prefix information for every tile. The original mode
+retains the pooled query and crossing-parent behavior for reproducibility.
 """
 from __future__ import annotations
 
@@ -131,7 +131,7 @@ def _score_nodes_upper_bound(
 
 if HAS_TRITON:
     @triton.jit
-    def _score_children(Q, Boxes, Ids, Out, tiles, nodes, count, G: tl.constexpr,
+    def _score_children(Q, Boxes, Ids, Out, tiles, head_stride, count, G: tl.constexpr,
                         D: tl.constexpr, N: tl.constexpr, K: tl.constexpr):
         row = tl.program_id(0)
         head = row // tiles
@@ -140,7 +140,7 @@ if HAS_TRITON:
         # Each tile has different parents, but all its query heads share them.
         # Read just the selected boxes instead of expanding [head,tile,child,2D].
         ix = tl.load(Ids + row * count + col, mask=col < count, other=0).to(tl.int64)
-        offset = (head * nodes + ix) * D
+        offset = head.to(tl.int64) * head_stride + ix * D
         scores = tl.zeros((16, N), tl.float32)
         for segment in tl.static_range(0, D, K):
             d = segment + tl.arange(0, K)
@@ -160,10 +160,15 @@ def score_children(queries, boxes, ids, fused):
     if (fused and HAS_TRITON and queries.is_cuda and queries.dtype == boxes.dtype == torch.bfloat16
             and g <= 16 and d in (384, 512, 768, 1024) and torch.cuda.get_device_capability(queries.device)[0] >= 8):
         out = queries.new_empty((b, h, t, n))
+        # A packed prefix view has excess capacity between heads. Pass the
+        # physical stride so the launch does not copy the entire archive.
+        boxes = boxes.flatten(0, 1)
+        if boxes.stride()[-2:] != (d, 1):
+            boxes = boxes.contiguous()
         with torch.cuda.device(queries.device):
             _score_children[(b*h*t, triton.cdiv(n, 64))](
-                queries.contiguous(), boxes.contiguous(), ids.contiguous(), out,
-                t, boxes.size(2), n, g, d, 64, 64, num_warps=4, num_stages=2,
+                queries.contiguous(), boxes, ids.contiguous(), out,
+                t, boxes.stride(0), n, g, d, 64, 64, num_warps=4, num_stages=2,
             )
         return out
     selected = torch.gather(boxes, 2, ids.reshape(b, h, t*n, 1).expand(-1, -1, -1, d))
@@ -189,21 +194,19 @@ def route_blocks_hierarchical(
         num_blocks:    [B, H_kv, N_q_tiles] int32 valid block count per query tile
     """
     B, H_q, L_q, D = q.shape
-    H_kv = levels[0][0].shape[1]
-    G = H_q // H_kv
     device = q.device
-    B_blk = cfg.block_size
-    B_q = cfg.q_block_size
-    branch = cfg.branch_factor
-    num_leaf = levels[0][0].shape[2]
-
-    # Slice routing dimensions if using position-invariant NoPE routing
-    if cfg.routing_mode == "nope" and cfg.nope_start_dim < D:
-        q_r = q[..., cfg.nope_start_dim :]
-        route_levels = [(m[..., cfg.nope_start_dim :], r[..., cfg.nope_start_dim :]) for m, r in levels]
+    B_blk, B_q, branch = cfg.block_size, cfg.q_block_size, cfg.branch_factor
+    first = cfg.nope_start_dim if cfg.routing_mode == "nope" and cfg.nope_start_dim < D else 0
+    q_r = q[..., first:]
+    if isinstance(levels, list):
+        k_aug_levels = [torch.cat((m[..., first:], r[..., first:]), -1) for m, r in levels]
     else:
-        q_r = q
-        route_levels = levels
+        if (not cfg.strict_causal or levels.first_dim != first or levels.block_size != B_blk
+                or levels.branch != branch):
+            raise ValueError("Packed index requires matching strict routing geometry")
+        k_aug_levels = levels.levels
+    H_kv, num_leaf = k_aug_levels[0].shape[1:3]
+    G = H_q // H_kv
     D_r = q_r.shape[-1]
 
     # Group queries into tiles of size B_q (for decode L_q=1, N_q_tiles=1)
@@ -236,10 +239,8 @@ def route_blocks_hierarchical(
     # Distant region eligible for tree retrieval: [cfg.sink_blocks, local_start_blk)
     distant_end_blk = local_start_blk  # exclusive
 
-    # Pre-concatenate [k_mid, k_rad] once per level for fast gather/matmul
-    k_aug_levels = [torch.cat([m, r], dim=-1) for m, r in route_levels]
-    top_level = len(route_levels) - 1
-    n_top = route_levels[top_level][0].shape[2]
+    top_level = len(k_aug_levels) - 1
+    n_top = k_aug_levels[top_level].shape[2]
     stride_top = branch ** top_level
     node_start_top = torch.arange(n_top, device=device) * stride_top
     node_end_top = node_start_top + stride_top
