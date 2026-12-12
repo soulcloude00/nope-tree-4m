@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "age":
+        return summarize_age(env, rows, seeds)
     models = ("recurrent", "recurrent_tree", "transformer", "transformer_tree")
     if rows and "auxiliary" in rows[0]:
         return summarize_pairs(env, rows, seeds, models)
@@ -130,6 +132,42 @@ def summarize_extrapolation(env, rows, seeds, original=None):
         ref = continuous[0][trie]
         _check(all(r[trie] == ref for r in continuous), "Changed trie reads")
         result[f"continuous/{kind}/{trie}"] = ref
+    return result
+
+
+def summarize_age(env, rows, seeds):
+    result, inputs, reads = {}, {}, {}
+    policies, selected = env["policies"], env["selected"]
+    expected = {(m, s) for m in selected for s in seeds}
+    _check("recurrent_tree" in selected and len(rows) == len(expected) and
+           {(r["model"], r["seed"]) for r in rows} == expected, "Missing or duplicate age runs")
+    for row in rows:
+        first = row["train"]["first_batch"]
+        _check(inputs.setdefault(row["seed"], first) == first, "Unmatched training inputs")
+        _check(row["train"]["trace"][-1]["step"] == env["steps"], "Incomplete training")
+    for kind, choice in selected.items():
+        group = [r for r in rows if r["model"] == kind]
+        for split in ("validation", "test"):
+            options = ("persistent", "rolling", *(policies if split == "validation" else [choice]))
+            n = env["corpus"][split]["bytes"]-1
+            _check(all(set(r[split]) == set(options) for r in group), "Unexpected age policies")
+            for option in options:
+                scores = [r[split][option] for r in group]
+                for s in scores:
+                    _check(s["bytes"] == n and 0 <= s["correct"] <= n and 0 < s["bpb"] < math.inf
+                           and 0 < s["seconds"] < math.inf and s["peak_bytes"] > 0, "Invalid age scores")
+                    remote = s.get("remote", {})
+                    _check(set(remote) == set(policies.get(option, {})) and
+                           reads.setdefault((split, option), remote) == remote and
+                           all(0 <= a["correct"] <= a["reads"] for a in remote.values()) and
+                           sum(a["reads"] for a in remote.values()) <= n, "Inconsistent remote reads")
+                result[f"age/{kind}/{split}/{option}"] = dict(
+                    bpb=mean(r["bpb"] for r in scores), accuracy=mean(r["correct"]/n for r in scores),
+                    seconds=median(r["seconds"] for r in scores), peak_bytes=max(r["peak_bytes"] for r in scores),
+                    remote=scores[0].get("remote", {}))
+            if split == "validation":
+                best = min(policies, key=lambda p: result[f"age/{kind}/validation/{p}"]["bpb"])
+                _check(best == choice, "Policy differs from validation selection")
     return result
 
 

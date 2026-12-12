@@ -1,0 +1,777 @@
+{
+  "env": {
+    "task": "age",
+    "device": "NVIDIA L4",
+    "torch": "2.9.1+cu128",
+    "corpus": {
+      "train": {
+        "bytes": 10914845,
+        "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+      },
+      "validation": {
+        "bytes": 1144248,
+        "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+      },
+      "test": {
+        "bytes": 1287656,
+        "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+      }
+    },
+    "seeds": [
+      37,
+      101,
+      149
+    ],
+    "steps": 3200,
+    "length": 256,
+    "batch": 32,
+    "width": 96,
+    "layers": 3,
+    "window": 2048,
+    "chunk": 2048,
+    "policies": {
+      "soft6": {
+        "6": 0.25
+      },
+      "phrase16": {
+        "16": 0.5
+      },
+      "phrase8_16": {
+        "8": 0.25,
+        "16": 0.5
+      }
+    },
+    "selected": {
+      "recurrent_tree": "phrase8_16",
+      "transformer_tree": "phrase8_16"
+    }
+  },
+  "rows": [
+    {
+      "model": "recurrent_tree",
+      "seed": 37,
+      "train": {
+        "first_batch": "4fe66e594c6d0294491e7525e34972514dd444360faf761b7b3d72812cb51dab",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.914112,
+            "seconds": 17.363
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.669521,
+            "seconds": 33.816
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.562663,
+            "seconds": 49.944
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.499515,
+            "seconds": 66.581
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.048224,
+          "correct": 726489,
+          "bytes": 1144247,
+          "seconds": 3.3512,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.781312,
+          "correct": 740944,
+          "bytes": 1144247,
+          "seconds": 3.2997,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.754862,
+          "correct": 747095,
+          "bytes": 1144247,
+          "seconds": 3.3145,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.767753,
+          "correct": 744630,
+          "bytes": 1144247,
+          "seconds": 3.2113,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.750688,
+          "correct": 748813,
+          "bytes": 1144247,
+          "seconds": 3.3043,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.045658,
+          "correct": 818748,
+          "bytes": 1287655,
+          "seconds": 3.6706,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.789413,
+          "correct": 832017,
+          "bytes": 1287655,
+          "seconds": 3.6712,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.756748,
+          "correct": 841323,
+          "bytes": 1287655,
+          "seconds": 3.794,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "recurrent_tree",
+      "seed": 101,
+      "train": {
+        "first_batch": "3c95351ab381e7b4d0e65777be37f47bbf421b66554fcc0d45cf3915a7f0f5a7",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.911789,
+            "seconds": 16.582
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.667503,
+            "seconds": 33.392
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.561815,
+            "seconds": 50.191
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.498688,
+            "seconds": 66.95
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.050334,
+          "correct": 724897,
+          "bytes": 1144247,
+          "seconds": 3.2861,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.785425,
+          "correct": 739430,
+          "bytes": 1144247,
+          "seconds": 3.2508,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.757938,
+          "correct": 745890,
+          "bytes": 1144247,
+          "seconds": 3.3627,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.772024,
+          "correct": 743074,
+          "bytes": 1144247,
+          "seconds": 3.357,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.754406,
+          "correct": 747405,
+          "bytes": 1144247,
+          "seconds": 3.3308,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.044401,
+          "correct": 818042,
+          "bytes": 1287655,
+          "seconds": 3.6878,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.791197,
+          "correct": 830951,
+          "bytes": 1287655,
+          "seconds": 3.7039,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.758069,
+          "correct": 840547,
+          "bytes": 1287655,
+          "seconds": 3.7841,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "recurrent_tree",
+      "seed": 149,
+      "train": {
+        "first_batch": "ad34fc8af9c6ce61cca5f9bb63c2327ea6ac8e73efb8834422a80647048118f1",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.920555,
+            "seconds": 16.292
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.673137,
+            "seconds": 32.798
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.567317,
+            "seconds": 49.019
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.503539,
+            "seconds": 65.279
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.034551,
+          "correct": 725153,
+          "bytes": 1144247,
+          "seconds": 3.2771,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.785691,
+          "correct": 739504,
+          "bytes": 1144247,
+          "seconds": 3.3598,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.758037,
+          "correct": 745973,
+          "bytes": 1144247,
+          "seconds": 3.3737,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.772195,
+          "correct": 743162,
+          "bytes": 1144247,
+          "seconds": 3.354,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.754558,
+          "correct": 747497,
+          "bytes": 1144247,
+          "seconds": 3.3251,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.026223,
+          "correct": 817811,
+          "bytes": 1287655,
+          "seconds": 3.7014,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.79038,
+          "correct": 830392,
+          "bytes": 1287655,
+          "seconds": 3.6624,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.756631,
+          "correct": 840236,
+          "bytes": 1287655,
+          "seconds": 3.6024,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "transformer_tree",
+      "seed": 37,
+      "train": {
+        "first_batch": "4fe66e594c6d0294491e7525e34972514dd444360faf761b7b3d72812cb51dab",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.947449,
+            "seconds": 12.614
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.708832,
+            "seconds": 23.826
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.6052,
+            "seconds": 34.808
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.544168,
+            "seconds": 47.125
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.101907,
+          "correct": 716949,
+          "bytes": 1144247,
+          "seconds": 2.3505,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.845049,
+          "correct": 725682,
+          "bytes": 1144247,
+          "seconds": 2.3446,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.813439,
+          "correct": 733383,
+          "bytes": 1144247,
+          "seconds": 2.3527,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.830487,
+          "correct": 729723,
+          "bytes": 1144247,
+          "seconds": 2.3569,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.809967,
+          "correct": 734986,
+          "bytes": 1144247,
+          "seconds": 2.3569,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.093389,
+          "correct": 809074,
+          "bytes": 1287655,
+          "seconds": 2.6387,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.850782,
+          "correct": 815748,
+          "bytes": 1287655,
+          "seconds": 2.6361,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.81288,
+          "correct": 826774,
+          "bytes": 1287655,
+          "seconds": 2.653,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "transformer_tree",
+      "seed": 101,
+      "train": {
+        "first_batch": "3c95351ab381e7b4d0e65777be37f47bbf421b66554fcc0d45cf3915a7f0f5a7",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.960221,
+            "seconds": 11.384
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.718057,
+            "seconds": 22.321
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.613439,
+            "seconds": 33.283
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.55132,
+            "seconds": 44.081
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.113266,
+          "correct": 716123,
+          "bytes": 1144247,
+          "seconds": 2.352,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.85228,
+          "correct": 724601,
+          "bytes": 1144247,
+          "seconds": 2.3479,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.82032,
+          "correct": 732495,
+          "bytes": 1144247,
+          "seconds": 2.3543,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.837911,
+          "correct": 728428,
+          "bytes": 1144247,
+          "seconds": 2.3592,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.817349,
+          "correct": 733763,
+          "bytes": 1144247,
+          "seconds": 2.3603,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.10627,
+          "correct": 808220,
+          "bytes": 1287655,
+          "seconds": 2.6344,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.857289,
+          "correct": 814558,
+          "bytes": 1287655,
+          "seconds": 2.6344,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.820023,
+          "correct": 825623,
+          "bytes": 1287655,
+          "seconds": 2.6503,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    },
+    {
+      "model": "transformer_tree",
+      "seed": 149,
+      "train": {
+        "first_batch": "ad34fc8af9c6ce61cca5f9bb63c2327ea6ac8e73efb8834422a80647048118f1",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.961173,
+            "seconds": 11.02
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.719516,
+            "seconds": 21.808
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.616001,
+            "seconds": 32.495
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.553702,
+            "seconds": 44.336
+          }
+        ]
+      },
+      "validation": {
+        "persistent": {
+          "bpb": 2.094496,
+          "correct": 716328,
+          "bytes": 1144247,
+          "seconds": 2.3519,
+          "peak_bytes": 185976320
+        },
+        "rolling": {
+          "bpb": 1.85274,
+          "correct": 725276,
+          "bytes": 1144247,
+          "seconds": 2.3486,
+          "peak_bytes": 186119680
+        },
+        "soft6": {
+          "bpb": 1.819405,
+          "correct": 733173,
+          "bytes": 1144247,
+          "seconds": 2.3543,
+          "peak_bytes": 199851008,
+          "remote": {
+            "6": {
+              "reads": 585808,
+              "correct": 354679
+            }
+          }
+        },
+        "phrase16": {
+          "bpb": 1.838101,
+          "correct": 729200,
+          "bytes": 1144247,
+          "seconds": 2.3562,
+          "peak_bytes": 217784320,
+          "remote": {
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        },
+        "phrase8_16": {
+          "bpb": 1.816529,
+          "correct": 734744,
+          "bytes": 1144247,
+          "seconds": 2.3555,
+          "peak_bytes": 219303424,
+          "remote": {
+            "8": {
+              "reads": 325787,
+              "correct": 206950
+            },
+            "16": {
+              "reads": 40690,
+              "correct": 32505
+            }
+          }
+        }
+      },
+      "test": {
+        "persistent": {
+          "bpb": 2.090623,
+          "correct": 807847,
+          "bytes": 1287655,
+          "seconds": 2.6329,
+          "peak_bytes": 207630336
+        },
+        "rolling": {
+          "bpb": 1.861151,
+          "correct": 813793,
+          "bytes": 1287655,
+          "seconds": 2.6308,
+          "peak_bytes": 206767616
+        },
+        "phrase8_16": {
+          "bpb": 1.822016,
+          "correct": 825035,
+          "bytes": 1287655,
+          "seconds": 2.6482,
+          "peak_bytes": 245216256,
+          "remote": {
+            "8": {
+              "reads": 375671,
+              "correct": 238064
+            },
+            "16": {
+              "reads": 47236,
+              "correct": 37625
+            }
+          }
+        }
+      }
+    }
+  ]
+}

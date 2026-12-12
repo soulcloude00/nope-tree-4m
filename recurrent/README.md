@@ -1,6 +1,8 @@
 # A recurrent byte model with causal tree memory
 
-At 360,960 parameters, a recurrent model with tree memory scored 1.9467 bits per byte on WikiText-2 at its training length. A similarly sized Transformer with the same memory scored 2.0130. On three structured inputs of four million bytes each, the recurrent model got all three one-byte predictions right in a median 0.881 seconds on one L4. This task supplies exact record addresses. Keeping the tree across a long stream of prose increased prediction loss.
+At 360,960 parameters, a recurrent model with tree memory scored 1.9467 bits per byte on WikiText-2 at its training length. A similarly sized Transformer with the same memory scored 2.0130. On three structured inputs of four million bytes each, the recurrent model got all three one-byte predictions right in a median 0.881 seconds on one L4. This task supplies exact record addresses.
+
+On continuous held-out prose, an unrestricted reader made prediction worse. [Softening distant reads](#keeping-selected-distant-reads) lowered the recurrent model's loss from 2.0388 to 1.7571 bits per byte, compared with 1.7903 using only a rolling 2,048-byte index. The windowed Transformer with the same rule scored 1.8183 and processed the stream faster.
 
 The [recurrent model](model.py) has **zero self-attention blocks**. It uses a learned diagonal recurrence, a radix tree keyed by short suffixes and a learned gate. It indexes literal byte contexts and is separate from the pretrained Gemma and Qwen experiments. NoPE-Tree in the [main paper](../paper/paper.pdf) indexes projected features.
 
@@ -71,6 +73,36 @@ A second follow-up scores all 1,287,655 next-byte targets in the test stream, in
 **Keeping the trie across all chunks increased loss in both models.** Mean next-byte accuracy changed much less. Carrying the tree in addition to the neural context moved recurrent accuracy from 63.64% to 63.54% and Transformer accuracy from 62.29% to 62.78%. The six-byte contexts may repeat with different successors. The experiment does not establish that this memory improves unrestricted long-context language modelling.
 
 As the tree grew, six-byte matches rose from 18.17% to 78.41% of target positions. A CPU [audit](extrapolation.py) independently replayed the 1,009,664 six-byte matches with a dictionary. Copying the previous successor was correct in 73.01% of cases when the previous context ended within 256 bytes, 69.41% at 257–2,048, 64.32% at 2,049–32,768 and 56.30% beyond 32,768. This association motivates testing whether read age helps calibration. It does not identify the cause of the loss increase.
+
+### Keeping selected distant reads
+
+The persistent-tree error motivated an [inference-only comparison](age.py). Each architecture repeats the three original training seeds. For every option the recurrent state or the Transformer's 256-byte attention window carries across scoring chunks as above. The persistent control keeps the original reader. The rolling control searches the last 2,048 **input bytes** at each prediction, including the current byte. Both the earlier address and its successor must fit. The reader falls back to shorter recent matches as needed. The tree stays active across scoring chunks.
+
+The [opt-in rules](memory.py) allow an older match only if the rolling lookup has no six-byte hit. They interpolate the local reader update with the older successor's update, using the existing six-byte gate for the latter. Longer addresses require exact byte agreement. If both eight and sixteen bytes match, the sixteen-byte match wins. Training and the structured retrieval protocols continue to use the original reader.
+
+We chose among three candidate rules separately for each architecture by mean validation loss on 1,144,247 targets per seed. The two controls remained fixed. Only the selected rule and the controls were evaluated on the 1,287,655 test targets. The earlier test results inspired the follow-up, so an independent corpus would be useful for replication.
+
+Both models selected the same rule in the [three-seed comparison](results/age.json). It lowered continuous test loss relative to the rolling control by 0.0332 bits per byte for the recurrent model and 0.0381 for the Transformer. Both improved in all three seeds. The original persistent scores reproduced exactly. The table reports mean bits per byte. A dash marks a rule excluded by validation.
+
+| Reader | Recurrent validation | Recurrent test | Transformer validation | Transformer test |
+| --- | ---: | ---: | ---: | ---: |
+| Persistent | 2.0444 | 2.0388 | 2.1032 | 2.0968 |
+| Rolling 2,048 | 1.7841 | 1.7903 | 1.8500 | 1.8564 |
+| 25% at six bytes | 1.7569 | — | 1.8177 | — |
+| 50% at sixteen bytes | 1.7707 | — | 1.8355 | — |
+| 25% at eight or 50% at sixteen | 1.7532 | **1.7571** | 1.8146 | **1.8183** |
+
+The selected rule mixed in 375,671 eight-byte and 47,236 sixteen-byte reads, together covering 32.84% of test positions. The respective raw successor accuracies were 63.37% and 79.65%. The improvement over quarter-strength six-byte reads on validation was small, about 0.004 bits per byte or less.
+
+| Reader | Recurrent accuracy | Seconds | Peak MB | Transformer accuracy | Seconds | Peak MB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Persistent | 63.54% | 3.69 | 207.6 | 62.78% | 2.63 | 207.6 |
+| Rolling 2,048 | 64.55% | 3.67 | 206.8 | 63.27% | 2.63 | 206.8 |
+| 25% at eight or 50% at sixteen | 65.29% | 3.78 | 245.2 | 64.13% | 2.65 | 245.2 |
+
+Test accuracy is the mean across seeds. Seconds are the median of one synchronized pass per seed on the L4, including index construction, logits and loss for every target. Peak MB is the maximum PyTorch allocation, including the corpus and all three trained models of one architecture. The rolling limit governs visibility. All methods sort the full split in memory. The selected rule cost an extra 38.4 MB of peak allocation relative to rolling, and the windowed Transformer was faster here. These timings measure teacher-forced scoring with the entire input available.
+
+To opt in, pass `rolling(ids, window=2048, policy="phrase8_16")` from [memory.py](memory.py) as the reads argument to [segments](extrapolation.py), with `carry=True`.
 
 ## Associative retrieval
 
@@ -146,6 +178,7 @@ modal run --detach --write-result /tmp/recall.json recurrent/modal_run.py::synth
 modal run --detach --write-result /tmp/pairs.json recurrent/modal_run.py::pairs
 modal run --detach --write-result /tmp/positions.json recurrent/modal_run.py::extrapolation
 modal run --detach --write-result /tmp/continuous.json recurrent/modal_run.py::continuous
+modal run --detach --write-result /tmp/age.json recurrent/modal_run.py::age
 ```
 
 For a local PyTorch installation the same [runner](run.py) accepts CPU or CUDA. Training on prose also requires the datasets package. The following command is a shorter smoke run.

@@ -107,9 +107,14 @@ class Read(nn.Module):
         self.bias = nn.Embedding(4, width)
         self.value = nn.Embedding(256, width)
 
-    def forward(self, x, value, depth):
-        g = torch.sigmoid(self.gate(self.norm(x))+self.bias(depth))
-        return x + (depth != 0).unsqueeze(-1)*g*self.value(value)
+    def forward(self, x, value, depth, remote=None, weight=None):
+        gate = self.gate(self.norm(x))
+        g = torch.sigmoid(gate+self.bias(depth))
+        update = (depth != 0).unsqueeze(-1)*g*self.value(value)
+        if remote is not None:
+            distant = torch.sigmoid(gate+self.bias.weight[3])*self.value(remote)
+            update = torch.lerp(update, distant, weight.unsqueeze(-1))
+        return x + update
 
 
 class Block(nn.Module):

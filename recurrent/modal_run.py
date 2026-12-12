@@ -8,7 +8,7 @@ app = modal.App("nope-tree-recurrent")
 image = (modal.Image.from_registry("pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel")
          .pip_install("datasets==5.2.0")
          .env({"HF_DATASETS_DISABLE_PROGRESS_BARS": "1", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1"}))
-for name in ("__init__", "model", "memory", "data", "run", "pairs", "extrapolation"):
+for name in ("__init__", "model", "memory", "data", "run", "pairs", "extrapolation", "age"):
     image = image.add_local_file(root / f"{name}.py", f"/root/recurrent/{name}.py")
 
 
@@ -53,3 +53,10 @@ def continuous():
     import json
     from recurrent.extrapolation import compare
     return json.dumps(compare("recurrent_tree"), indent=2, allow_nan=False)+"\n"
+
+
+@app.function(image=image, gpu="L4", cpu=2, memory=12288, retries=0, max_containers=1, timeout=900)
+def age():
+    import json
+    from recurrent.age import compare
+    return json.dumps(compare(), indent=2, allow_nan=False)+"\n"

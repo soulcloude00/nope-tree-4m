@@ -1,6 +1,7 @@
 """Window and stream controls with a CPU audit of the longest suffix matches."""
 from bisect import bisect_left
 import json
+import math
 
 import torch
 import torch.nn.functional as F
@@ -45,10 +46,24 @@ def segments(model, ids, reads, chunk, carry):
 
 
 @torch.inference_mode()
+def stream_score(model, ids, targets, reads, chunk, carry):
+    totals = torch.zeros(2, device=ids.device, dtype=torch.float64)
+    count = 0
+    with precision(ids.device):
+        for start, logits in segments(model, ids, reads, chunk, carry):
+            labels = targets[start:start+chunk]
+            loss = F.cross_entropy(logits[0].float(), labels, reduction="sum")
+            totals += torch.stack([loss, (logits[0].argmax(-1) == labels).sum()])
+            count += len(labels)
+    if count != len(targets):
+        raise RuntimeError("Continuous scoring missed a target")
+    nats, correct = totals.tolist()
+    return dict(bpb=round(nats/(count*math.log(2)), 6), correct=int(correct))
+
+
+@torch.inference_mode()
 def continuous(model, stream, chunk=2048):
     """Independently carry or reset tree reads and neural state on the same targets."""
-    import math
-
     ids, targets = stream[None, :-1].long(), stream[1:].long()
     local = tuple(torch.cat(z, 1) for z in zip(*(lookup(x) for x in ids.split(chunk, dim=1))))
     result = dict(bytes=len(targets), chunk=chunk)
@@ -58,19 +73,8 @@ def continuous(model, stream, chunk=2048):
             hits=int((depth > 0).sum()), depth_six=int((depth == 3).sum()),
             copy_correct=int(((value == targets[None]) & (depth > 0)).sum()))
         for keep_state in (False, True):
-            totals = torch.zeros(2, device=stream.device, dtype=torch.float64)
-            count = 0
-            with precision(stream.device):
-                for start, logits in segments(model, ids, reads, chunk, keep_state):
-                    labels = targets[start:start+chunk]
-                    loss = F.cross_entropy(logits[0].float(), labels, reduction="sum")
-                    totals += torch.stack([loss, (logits[0].argmax(-1) == labels).sum()])
-                    count += len(labels)
-            if count != len(targets):
-                raise RuntimeError("Continuous scoring missed a target")
-            nats, correct = totals.tolist()
             key = ("reset", "state", "tree", "both")[2*int(keep_tree)+int(keep_state)]
-            result[key] = dict(bpb=round(nats/(count*math.log(2)), 6), correct=int(correct))
+            result[key] = stream_score(model, ids, targets, reads, chunk, keep_state)
     return result
 
 
