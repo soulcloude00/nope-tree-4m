@@ -42,3 +42,51 @@ def full_read(index, query, start, layer, rotary, batch=16384):
         acc = acc * keep + (weights.to(q.dtype) @ layer.v_norm(raw)).float()
         peak = new_peak
     return (acc / total).to(q.dtype).view(hq, length, dim).transpose(0, 1).unsqueeze(0)
+
+
+def grouped_read(q, k, v, mask, scale):
+    """Flatten query groups into rows. The KV head axis stays unexpanded."""
+    batch, heads, rows, width = q.shape
+    kv = k.size(1)
+    if (heads % kv or k.shape != v.shape or k.size(0) != batch or k.size(3) != width
+            or rows > k.size(2) or rows < 1):
+        raise ValueError("Expected a suffix with evenly grouped query heads")
+    groups = heads // kv
+    packed = q.reshape(batch, kv, rows*groups, width)
+    if mask is None:
+        if rows != 1:
+            raise ValueError("Multi-row reads require a causal mask")
+    else:
+        if mask.shape != (1, 1, rows, k.size(2)):
+            raise ValueError("Expected one shared suffix mask")
+        mask = mask.repeat(1, 1, groups, 1)
+    y = torch.nn.functional.scaled_dot_product_attention(packed, k, v, attn_mask=mask, scale=scale)
+    return y.reshape_as(q).transpose(1,2)
+
+
+@torch.inference_mode()
+def check_readout():
+    """Compare each kernel with explicit full-precision attention, including a partial split."""
+    from hssa_core import split_read
+
+    torch.manual_seed(568)
+    errors = {}
+    for dim, dtype, group in ((256, torch.float8_e4m3fn, 4), (512, torch.bfloat16, 8)):
+        k, v = torch.randn(2, 1, 4, 2180, dim, device="cuda").to(dtype)
+        k, v = k[:, :, :2051], v[:, :, :2051]
+        for rows in (1, 35, 65):
+            q = torch.randn(1, 4*group, rows, dim, dtype=torch.bfloat16, device="cuda")
+            mask = (torch.arange(2051, device="cuda")[None, :] <=
+                    torch.arange(2051-rows, 2051, device="cuda")[:, None])[None,None]
+            scale = dim**-.5
+            logits = (q.float() @ k.float().repeat_interleave(group,1).transpose(-1,-2))*scale
+            expected = logits.masked_fill(~mask,-torch.inf).softmax(-1) @ v.float().repeat_interleave(group,1)
+            outputs = {"split": split_read(q,k,v,scale,split=2048)}
+            if dim == 512:
+                outputs["grouped"] = grouped_read(q,k,v,mask,scale).transpose(1,2)
+            for name, output in outputs.items():
+                err = float((output.float()-expected).norm()/expected.norm())
+                if not err < .008:
+                    raise RuntimeError(f"Readout check failed at {dim}d, {name}, {rows} rows: {err}")
+                errors[f"{name}_{dim}_{rows}"] = err
+    return errors

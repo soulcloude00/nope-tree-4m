@@ -213,3 +213,43 @@ This path needs resident KV and no position compression. It gives no estimate
 of the time to read all four million keys from a host archive. The same job ran
 a separate [text search experiment](SEARCH.md#following-references) and the
 command there reproduces both comparisons.
+
+## Faster reads from a resident prefix
+
+We [repeated the 40 questions](../results/gemma4_readout_kernels.json) on one H100.
+All eight 65,536-token prefix hashes matched the previous run. Each prefix was
+computed once with sparse attention. Three implementations then read every
+visible key for the question and throughout greedy decoding. The test rotated
+their order after warming all three. Each question had a 40-token limit.
+
+| Full read | Exact | Median first | Median finish | Total for 40 answers | Peak allocated GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SDPA | 31/40 | 174 ms | 383 ms | 29.93 s | 69.49 |
+| Grouped SDPA | 31/40 | 117 ms | 333 ms | 27.61 s | 65.58 |
+| Split by key range | 31/40 | 69 ms | 187 ms | 17.15 s | 65.60 |
+
+[Grouped SDPA](readout.py) folds the heads sharing a KV head into the query
+rows, repeating the causal mask instead of the KV tensors. The [Triton
+kernel](../hssa_core.py) also splits the keys into 2,048-token ranges and
+merges the partial outputs according to their softmax weights. Against
+FP32 attention on the same stored inputs, the largest relative L2 error in
+nine checks was 0.00284. These checks include 512-dimensional BF16 Gemma
+and 256-dimensional FP8 Qwen caches, with a partial final key range.
+
+The split implementation reduced median time to the first token by 61%
+and total time for all answers by 43% versus SDPA. **All decoded answer
+hashes and lengths matched**, including the nine failures. Hashes use
+decoded text after trimming surrounding whitespace. Floating-point logits
+can still differ. These are repeated questions, with prefix construction
+and model load excluded. The 4M host archive was not used.
+
+To opt in, set `ctx.read_kernel = "split"` on a resident BF16 tree context
+and use `branch(..., mode="through", limit=40)` as in [the driver](answers.py).
+This path needs CUDA, Triton and a suffix of at most 512 tokens. The portable
+alternative uses `"grouped"`. The default remains `"sdpa"`.
+
+```sh
+python -m pytest -q gemma4/test_answers.py gemma4/test_tree.py
+export MODEL_VOLUME
+GEMMA_TIMEOUT=420 GEMMA_CPUS=4 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/kernels.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment kernels
+```

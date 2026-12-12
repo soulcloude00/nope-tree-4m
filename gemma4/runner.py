@@ -34,11 +34,12 @@ class Context:
         self.cache = {}
         self.offset = 0
         self.readout = False
+        self.read_kernel = "sdpa"
         self.window = model.config.sliding_window
         self.positions = torch.arange(capacity, device=model.device)
-        self.global_length = capacity
-        if cfg and not (cfg.fused and capacity <= min(cfg.offload_after, model.config.max_position_embeddings // 2)):
-            self.global_length = min(capacity, cfg.dense)
+        self.resident = cfg is None or (
+            cfg.fused and capacity <= min(cfg.offload_after, model.config.max_position_embeddings // 2))
+        self.global_length = capacity if self.resident else min(capacity, cfg.dense)
         rotary = model.model.rotary_emb
         if model.config.num_kv_shared_layers:
             raise ValueError("Cross-layer KV sharing is unsupported")
@@ -87,6 +88,13 @@ class Context:
         end = start + ids.numel()
         if ids.ndim != 1 or not start < end <= self.capacity:
             raise ValueError("Expected a nonempty chunk within capacity")
+        if self.readout and self.read_kernel != "sdpa":
+            if self.read_kernel not in ("grouped", "split"):
+                raise ValueError("Expected sdpa, grouped or split for the full read")
+            if not self.cfg or not self.resident:
+                raise ValueError("A packed read requires a resident tree context")
+            if self.read_kernel == "split" and (not ids.is_cuda or ids.numel() > 512):
+                raise ValueError("Split reads require a CUDA suffix of at most 512 rows")
         if self.cfg and route_tile is None and start < self.cfg.dense < end:
             n = self.cfg.dense - start
             self.step(ids[:n])
@@ -103,7 +111,9 @@ class Context:
             local = self.positions[max(0, start + 1 - self.window):end]
             delta = pos[:, None] - local
             masks["sliding_attention"] = ((delta >= 0) & (delta < self.window))[None, None]
-        if start and (self.cfg is None or end <= self.cfg.dense or (self.readout and self.global_length == self.capacity)):
+        packed = self.readout and self.read_kernel == "grouped"
+        if packed or (start and (self.cfg is None or end <= self.cfg.dense or
+                (self.readout and self.resident and self.read_kernel == "sdpa"))):
             masks["full_attention"] = (pos[:, None] >= self.positions[:end])[None, None]
         args = dict(input_ids=ids[None], position_ids=pos[None], attention_mask=masks,
                     use_cache=True, past_key_values=self)

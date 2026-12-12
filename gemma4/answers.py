@@ -124,7 +124,7 @@ def matched(model, tok, ids, turns, seed, trial, weights, env, rows):
 
 
 def resident(model, tok, ids, turns, seed, trial, env, rows):
-    """Reuse one sparse prefill. Read all cached keys for one branch of each turn."""
+    """Compare answer strategies from a single unchanged sparse prefix."""
     cfg = TreeConfig(fused=True, sliding_kernel=True, offload_after=131072)
     ctx = Context(model, len(ids)+256, cfg)
     if ctx.global_length != ctx.capacity:
@@ -137,13 +137,20 @@ def resident(model, tok, ids, turns, seed, trial, env, rows):
     torch.cuda.synchronize()
     elapsed = time.perf_counter()-start
     prefix = ctx.cache.copy()
-    for mode in ("1", "through"):
+    methods = [("resident_sparse", "1", "sdpa"), ("resident_full", "through", "sdpa")]
+    if env.get("kernels"):
+        methods = [("resident_full","through","sdpa"), ("grouped","through","grouped"),
+                   ("split","through","split")]
+    for _, mode, kernel in methods:
+        ctx.read_kernel = kernel
         branch(ctx, tok, len(ids), prefix, turns[0][1][:5], mode, 2)
     for i, (kind, suffix, expected) in enumerate(turns):
-        methods = [("resident_sparse","1"), ("resident_full","through")]
-        if (trial+i) % 2:
-            methods.reverse()
-        for name, mode in methods:
+        j = (trial+i) % len(methods)
+        order = methods[j:]+methods[:j]
+        if env.get("kernels") and (trial+i) % 6 >= 3:
+            order = order[::-1]
+        for name, mode, kernel in order:
+            ctx.read_kernel = kernel
             answer, stats = branch(ctx, tok, len(ids), prefix, suffix, mode, env["limit"])
             record(rows, seed, len(ids), kind, name, expected, answer, new=len(suffix), **stats)
     return dict(shared_sparse=round(elapsed, 5))
@@ -191,7 +198,7 @@ def archive(session, tok, ids, turns, bounds, support, seed, trial, env, rows):
 
 
 @torch.inference_mode()
-def evaluate(path, weights, *, references=False):
+def evaluate(path, weights, *, references=False, kernels=False):
     from datasets import load_dataset
 
     model, tok = load(path)
@@ -202,8 +209,12 @@ def evaluate(path, weights, *, references=False):
     source = iter(corpus.skip(env["skip_rows"]))
     rows, archives = [], []
     seeds = (509, 613, 877, 1129)
-    if references:
-        env["references"] = True
+    if kernels:
+        from .readout import check_readout
+        env["kernels"] = check_readout()
+        print("KERNELS", json.dumps(env["kernels"]), flush=True)
+    if references or kernels:
+        env["references"] = references
         seeds += (1303, 1409, 1511, 1621)
     for trial, seed in enumerate(seeds):
         background = []
@@ -215,13 +226,15 @@ def evaluate(path, weights, *, references=False):
         history = dict(seed=seed, dataset_and_tokenize_s=round(time.perf_counter()-start, 5))
         alternate = trial >= 4
         ids, turns, _, _ = questions(tok, env["matched_length"], seed, background, alternate=alternate)
-        case = questions(tok, env["archive_length"], seed, background, alternate=alternate)
-        if turns != case[1]:
-            raise ValueError("Mismatched questions")
+        history.update(matched_digest=history_digest(ids))
+        if not kernels:
+            case = questions(tok, env["archive_length"], seed, background, alternate=alternate)
+            if turns != case[1]:
+                raise ValueError("Mismatched questions")
+            archives.append(case)
+            history["archive_digest"] = history_digest(case[0])
         del background
-        archives.append(case)
-        history.update(matched_digest=history_digest(ids), archive_digest=history_digest(case[0]))
-        if references:
+        if references or kernels:
             history["alternate"] = alternate
             history["prefill_s"] = resident(model, tok, ids, turns, seed, trial, env, rows)
         else:
@@ -229,6 +242,8 @@ def evaluate(path, weights, *, references=False):
         print("MATCHED", json.dumps(history), flush=True)
         env["history"].append(history)
 
+    if kernels:
+        return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
     # Reconstruct dense attention before capturing any graphs.
     session = ChatSession(model, 4096)
     for bucket in (512, 1024, 2048, 4096):

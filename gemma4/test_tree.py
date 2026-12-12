@@ -334,8 +334,9 @@ def test_stream_reuses_only_the_exact_prefix_and_handles_edits_and_cancellation(
         session.prepare(49)
 
 
+@pytest.mark.parametrize("kernel", ["sdpa", "grouped"])
 @torch.inference_mode()
-def test_resident_readout_after_sparse_history_and_during_generation(monkeypatch):
+def test_resident_readout_after_sparse_history_and_during_generation(monkeypatch, kernel):
     from .runner import Context
     from . import tree
 
@@ -354,6 +355,7 @@ def test_resident_readout_after_sparse_history_and_during_generation(monkeypatch
     ids = torch.randint(3, 90, (103,))
     logits = m(ids[None], use_cache=False).logits[0]
     ctx = Context(m, 120, replace(CFG, fused=True))
+    ctx.read_kernel = kernel
     ctx.step(ids[:52])
     ctx.step(ids[52:70], route_tile=1)
     ctx.readout = True
@@ -365,3 +367,38 @@ def test_resident_readout_after_sparse_history_and_during_generation(monkeypatch
         torch.testing.assert_close(result, logits[b-1], atol=1e-5, rtol=1e-5)
     ctx.readout = False
     assert torch.isfinite(ctx.step(ids[97:], logits=True, route_tile=1)).all()
+
+
+@pytest.mark.parametrize("group,rows", [(1,1), (4,1), (8,35), (2,65)])
+def test_grouped_query_read_preserves_per_head_masks(group, rows):
+    from .readout import grouped_read
+
+    torch.manual_seed(810)
+    q = torch.randn(2,rows,2*group,32).transpose(1,2)
+    k,v = torch.randn(2,2,2,101,32)[:,:,:,:87]
+    mask = (torch.arange(87)[None] <= torch.arange(87-rows,87)[:,None])[None,None]
+    expected = torch.nn.functional.scaled_dot_product_attention(
+        q,k.repeat_interleave(group,1),v.repeat_interleave(group,1),attn_mask=mask,scale=.15)
+    actual = grouped_read(q, k, v, mask, .15).transpose(1,2)
+    torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
+    if rows > 1:
+        with pytest.raises(ValueError):
+            grouped_read(q, k, v, None, .15)
+
+
+def test_readout_validates_placement_before_writing_any_layer():
+    from .runner import Context
+
+    ids = torch.tensor([12, 23, 34, 45])
+    for kernel, cfg in (("bad", CFG), ("grouped", CFG), ("grouped", None),
+                        ("split", replace(CFG, fused=True))):
+        ctx = Context(model(), 120, cfg)
+        ctx.readout, ctx.read_kernel = True, kernel
+        with pytest.raises(ValueError):
+            ctx.step(ids)
+        assert ctx.offset == 0 and not ctx.cache
+    m = model()
+    expected = m(ids[None], use_cache=False).logits[0, -1]
+    ctx = Context(m, 120, replace(CFG, fused=True))
+    ctx.readout, ctx.read_kernel = True, "grouped"
+    torch.testing.assert_close(ctx.step(ids, logits=True), expected, atol=1e-5, rtol=1e-5)

@@ -302,6 +302,8 @@ at 65,536 tokens the original and learned weighted methods both scored
 With a [65,536-token sparse prefix on the GPU](ROUTING.md#reusing-the-sparse-prefix-and-reading-all-keys-at-answer-time),
 reading all keys for the question and answer improved exact matches from
 20/40 to 31/40. Median first-token time rose from 68 to 174 ms after prefill.
+A [split read over the same keys](ROUTING.md#faster-reads-from-a-resident-prefix)
+reduced the full read from 174 to 69 ms and matched all 40 decoded answers.
 With a [4M-token text archive on the CPU](SEARCH.md#following-references),
 following code references and diversifying name matches increased the score
 from 25/40 to 34/40, including 10/20 to 15/20 on fresh cases. This path feeds

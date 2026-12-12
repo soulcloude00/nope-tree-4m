@@ -137,3 +137,29 @@ def test_followup_pairs_resident_and_archive_readouts_on_both_panels():
         assert (scores[False, method], scores[True, method]) == counts
     assert evidence == {(False,"nearby"):39, (True,"nearby"):27,
                         (False,"references"):43, (True,"references"):41}
+
+
+def test_readout_kernels_repeat_the_same_decoded_answers():
+    import json
+    from hashlib import sha256
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "results"
+    original = json.loads((root / "gemma4_reference_check.json").read_text())
+    report = json.loads((root / "gemma4_readout_kernels.json").read_text())
+    env = report["env"]
+    assert len(env["kernels"]) == 9 and max(env["kernels"].values()) < .003
+    for key in ("dataset_fingerprint", "skip_rows", "matched_length", "limit", "chunk"):
+        assert env[key] == original["env"][key]
+    for key in ("seed", "matched_digest", "alternate"):
+        assert [h[key] for h in env["history"]] == [h[key] for h in original["env"]["history"]]
+    controls = {(r["seed"], r["task"]): r for r in original["rows"] if r["method"] == "resident_full"}
+    assert len(controls) == 40 and len(report["rows"]) == 120
+    for key, expected in controls.items():
+        group = [r for r in report["rows"] if (r["seed"], r["task"]) == key]
+        assert {r["method"] for r in group} == {"resident_full", "grouped", "split"}
+        for r in group:
+            for field in ("length", "expected", "answer_digest", "exact", "new", "output"):
+                assert r[field] == expected[field]
+            assert r["exact"] == (sha256(r["expected"].encode()).hexdigest() == r["answer_digest"])
+            assert 0 < r["first_s"] <= r["total_s"] and r["peak_gib"] > 0

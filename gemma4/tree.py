@@ -368,6 +368,9 @@ class TreeAttention(torch.nn.Module):
             k = apply_rotary_pos_emb(layer.k_norm(raw), *position_embeddings, unsqueeze_dim=2)
             k, v = past_key_values.update(k.transpose(1, 2), layer.v_norm(raw).transpose(1, 2), layer.layer_idx)
         readout = getattr(past_key_values, "readout", False)
+        kernel = getattr(past_key_values, "read_kernel", "sdpa")
+        if readout and kernel != "sdpa" and not resident:
+            raise ValueError("A packed full read requires resident keys and values")
         if readout and not resident:
             from .readout import full_read
             out = full_read(self.index, q[0], start, layer, self.rotary)
@@ -375,7 +378,13 @@ class TreeAttention(torch.nn.Module):
         if resident:
             lo, hi = start // c.block, end // c.block
             self.index.close(lo, hi, k[0, :, lo*c.block:hi*c.block])
-        if end <= c.dense or readout:
+        if readout and kernel == "grouped":
+            from .readout import grouped_read
+            out = grouped_read(q, k, v, attention_mask, layer.scaling)
+        elif readout and kernel == "split":
+            from hssa_core import split_read
+            out = split_read(q, k, v, layer.scaling, split=2048).transpose(1, 2)
+        elif end <= c.dense or readout:
             out, _ = sdpa_attention_forward(layer, q, k, v, attention_mask, scaling=layer.scaling)
         elif resident:
             tile = past_key_values.route_tile or c.tile
