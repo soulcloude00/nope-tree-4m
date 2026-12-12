@@ -1,0 +1,159 @@
+# A recurrent byte model with causal tree memory
+
+At 360,960 parameters, a recurrent model with tree memory scored 1.9467 bits per byte on WikiText-2 at its training length. A similarly sized Transformer with the same memory scored 2.0130. On three structured inputs of four million bytes each, the recurrent model got all three one-byte predictions right in a median 0.881 seconds on one L4. This task supplies exact record addresses. Keeping the tree across a long stream of prose increased prediction loss.
+
+The [recurrent model](model.py) has **zero self-attention blocks**. It uses a learned diagonal recurrence, a radix tree keyed by short suffixes and a learned gate. It indexes literal byte contexts and is separate from the pretrained Gemma and Qwen experiments. NoPE-Tree in the [main paper](../paper/paper.pdf) indexes projected features.
+
+## What the model can read
+
+At each position, the [tree](memory.py) stores the last observed successor of the previous two, four and six bytes. For a prediction after byte $t$, the reader chooses the longest matching suffix whose previous end was $i<t$. The returned byte is at $i+1\le t$. Every read belongs to the same input sequence. A missing match contributes zero. Training learns embeddings for the returned value, a depth-dependent gate, the recurrence and the output distribution. The addressing rule is fixed.
+
+The streaming reference uses a reversed trie with two bytes per edge. Each update traverses at most three edges in each direction. The batched implementation computes the same reads with stable sorts on three packed node addresses per byte. Equal addresses preserve time order. This takes linear storage and $O(n\log n)$ comparison-sort work. The online trie itself grows with the number of distinct contexts. It cannot use context beyond the six-byte address to resolve a collision. Lookup over four million bytes therefore differs from semantic reasoning across a document.
+
+The reader adds a gated value embedding after the first block. Its weights are separate from the input and output embeddings. The recurrent block computes $h_t=f_t h_{t-1}+(1-f_t)v_t$, with elementwise retention $f_t$ in $[0.5,1]$ and an output gate. A parallel scan uses groups of 32 and a binary reduction of the group summaries. FP32 products inside a group are bounded below by $2^{-32}$. With fixed width and depth, this part has linear work. Recurrent state alone has constant size. Its implementation builds no query-by-key matrix.
+
+## Relationship to prior work
+
+The building blocks have precedents. [Feng et al.](https://arxiv.org/abs/2410.01201) study parallelizable gated recurrence. [Shareghi et al.](https://arxiv.org/abs/1608.04465) use suffix trees for language modelling. [Engram](https://arxiv.org/abs/2601.07372) uses learned n-gram embeddings. Here the reader retrieves a recently observed successor byte from the current input sequence and the model learns how to use it. We make no priority claim for recurrence, suffix retrieval or their combination. The goal is a controlled comparison on the same data and parameter budget.
+
+## Matched controls
+
+The primary runs use one NVIDIA L4 and PyTorch 2.9.1 with CUDA 12.8 and BF16 autocast. Each model has three blocks, width 96, a 256-byte vocabulary and untied input and output weights. The Transformer control uses causal scaled dot-product attention with three 32-dimensional heads and ordinary RoPE. The two controls without tree memory use wider feed-forward layers to spend the same parameter budget. The difference between the largest and smallest networks is 480 parameters, about 0.13%.
+
+| Network | Parameters | Feed-forward width |
+| --- | ---: | ---: |
+| Recurrent | 361,152 | 232 |
+| Recurrent with tree | 360,960 | 192 |
+| Transformer | 360,864 | 232 |
+| Transformer with tree | 360,672 | 192 |
+
+The primary prose and retrieval tasks train separate models with seeds 37, 101 and 149, reversing model order for the second seed. A dedicated random generator supplies the same examples to each model within a seed. Logs include a digest of the first input batch. All models use AdamW, peak learning rate 0.003, a 5% warm-up, cosine decay, weight decay 0.05 and gradient clipping at 1.0. Results use the final optimizer step. Equal update counts and token budgets do not equalize runtime.
+
+## Byte prediction in prose
+
+We concatenate the raw text fields of each [WikiText-2 split](https://huggingface.co/datasets/Salesforce/wikitext) in order, encoding them as UTF-8. Each run uses 3,200 updates on batches of 32 random 256-byte training windows, or 26,214,400 next-byte targets. The [results](results/text.json) include split sizes and hashes. Evaluation resets state between disjoint windows and excludes the final incomplete window. The two lengths score 1,287,424 and 1,286,144 test bytes respectively. Bits per byte measure mean negative log probability in base two. Lower is better.
+
+| Network | Mean training time | Validation at 256 | Test at 256 | Test at 2,048 | 2,048 without memory at test time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Recurrent | 64.7 s | 1.9504 | 1.9869 | 1.9661 | 1.9661 |
+| Recurrent with tree | 73.5 s | 1.9219 | **1.9467** | **1.8282** | 1.9869 |
+| Transformer | 39.4 s | 2.0253 | 2.0607 | 4.7489 | 4.7489 |
+| Transformer with tree | 48.2 s | 1.9882 | 2.0130 | 4.0804 | 4.8532 |
+
+At the 256-byte training length, the recurrent model with tree memory scored 1.9453–1.9477 bits per byte across three seeds. Its test score was best in each seed. It took 52% longer to train than the Transformer with the same tree. At 2,048 bytes its next-byte accuracy was 63.58%, compared with 60.33% for the plain recurrence. The last column turns off the memory signal after training, leaving the parameters unchanged.
+
+The 2,048-byte columns test extrapolation to eight times the training length. The initial Transformer runs used unscaled RoPE, and their losses rose sharply. We treat the 256-byte comparison as primary.
+
+### Follow-up on extrapolation
+
+After seeing the unscaled Transformer errors, we [reran the Transformer with tree memory](results/extrapolation.json) and tested three inference changes on the same weights for each seed. Its 256-byte and unscaled 2,048-byte scores reproduced the original records in all three seeds. The reader could search the whole current window in each case. A causal attention window of 256 bytes recovered most of the difference.
+
+| Transformer with tree, 2,048-byte test | Bits per byte | Next-byte accuracy |
+| --- | ---: | ---: |
+| Unscaled, all visible positions | 4.0804 | 33.17% |
+| Divide every frequency by eight | 4.4893 | 28.75% |
+| Divide frequency pair $i$ by $8^{i/15}$ for $i=0,…,15$ | 3.1266 | 44.35% |
+| Attend to the most recent 256 bytes including the current one | **1.8956** | **62.24%** |
+
+The sliding-window configuration is the strongest tested Transformer reference for this length. This follow-up was motivated by test errors. A new dataset and a larger training budget would help assess whether the 0.0674 bit difference to the recurrent model generalizes.
+
+### Continuous held-out text
+
+A second follow-up scores all 1,287,655 next-byte targets in the test stream, including the final partial chunk. Each model receives identical bytes. We independently carry or reset its neural context and tree at 2,048-byte boundaries. The [recurrent model](results/continuous.json) can carry its hidden state across the entire stream. For the [Transformer](results/extrapolation.json) the retained condition recomputes 765 previous bytes to cover three layers of 256-byte causal windows. The overlap keeps the same tree reads and is excluded from scoring. RoPE positions restart in each overlapping segment, preserving relative distances in exact arithmetic. All configurations use a causal index and can only read earlier observations.
+
+| Carry across boundaries | Recurrent with tree, bits per byte | Windowed Transformer with tree, bits per byte |
+| --- | ---: | ---: |
+| Neither | 1.8281 | 1.8955 |
+| Neural context only | **1.8252** | **1.8931** |
+| Tree only | 2.0400 | 2.0975 |
+| Both | 2.0388 | 2.0968 |
+
+**Keeping the trie across all chunks increased loss in both models.** Mean next-byte accuracy changed much less. Carrying the tree in addition to the neural context moved recurrent accuracy from 63.64% to 63.54% and Transformer accuracy from 62.29% to 62.78%. The six-byte contexts may repeat with different successors. The experiment does not establish that this memory improves unrestricted long-context language modelling.
+
+As the tree grew, six-byte matches rose from 18.17% to 78.41% of target positions. A CPU [audit](extrapolation.py) independently replayed the 1,009,664 six-byte matches with a dictionary. Copying the previous successor was correct in 73.01% of cases when the previous context ended within 256 bytes, 69.41% at 257–2,048, 64.32% at 2,049–32,768 and 56.30% beyond 32,768. This association motivates testing whether read age helps calibration. It does not identify the cause of the loss increase.
+
+## Associative retrieval
+
+The [generator](data.py) assigns random values to five-symbol names. Training and testing use opposite parities of the sum of name symbols. A query requests the stored value $v$ or $(13v+7)\bmod 32$, with $v$ between 0 and 31. The model must emit the correct one of 256 bytes. The transformation has no fixed point, so always copying solves just the identity queries. The answer changes with the operation marker six bytes before the delimiter. Data generation places the **exact six-byte address** in both the assignment and the query, giving the tree a strong structural advantage.
+
+Each 256-byte training example contains 24 writes and eight questions. Loss covers only the eight answers. A model sees 1,600 batches of 32 histories, or 409,600 targets. Held-out cases include random addresses, near matches that differ only in the first symbol, newer assignments overriding earlier ones and queries for the earliest records. We use 128 histories per case, length and seed. Prior answers in a history are teacher-forced. The last answer is excluded from the input. Responses from one history are correlated.
+
+[Exact answers](results/recall.json) are pooled over 1,536 histories and 12,288 questions per length. These lengths include a one-byte final target that is withheld from the input.
+
+| Method | 256 bytes | 2,048 bytes |
+| --- | ---: | ---: |
+| Always copy the retrieved byte | 6,148 | 6,141 |
+| Recurrent | 1,189 | 449 |
+| Recurrent with tree | **12,288** | **12,288** |
+| Same weights with reads disabled | 392 | 347 |
+| Transformer | 776 | 412 |
+| Transformer with tree | **12,288** | 11,242 |
+| Same weights with reads disabled | 396 | 398 |
+
+The lookup found an exact six-byte match at every scored question. Both architectures learned to use the retrieved value at the training length. At 2,048 bytes, the Transformer with the tree missed 1,046 answers. A single seed accounted for 1,041 of those misses. These tasks favor exact matching. They do not test paraphrases, missing records or arbitrary reasoning.
+
+## Timing
+
+The timing probe asks one question about the first record in an otherwise longer list. One leading zero byte makes the actual input length match the reported byte count exactly. We time one history at a time with input IDs on the GPU, including construction of the complete memory index, all model blocks on every byte, output projection at the final position and greedy selection. Timing excludes input generation, model initialization and host transfers. The recurrent path uses segments of 32,768 bytes with state carried across them. The Transformer uses full causal attention, explicitly requesting FlashAttention above 8,192 bytes. GPU memory measures peak PyTorch allocations during the timed call.
+
+Each length uses three synthetic questions, one per training seed. The [run log](results/recall.json) records one prediction per prompt and repeated timings of that same prediction. We take the median time per prompt and then the median of those three medians. There is one warm-up call and seven timed calls through 65,536 bytes, three timed calls above that length. Times are in milliseconds and parentheses show correct answers out of three.
+
+| Input bytes | Recurrent | Recurrent with tree | Transformer | Transformer with tree |
+| ---: | ---: | ---: | ---: | ---: |
+| 256 | 4.15 (0) | 5.64 (3) | 2.90 (0) | 4.54 (3) |
+| 2,048 | 5.44 (0) | 6.86 (3) | 2.92 (0) | 4.60 (3) |
+| 8,192 | 6.22 (0) | 7.76 (3) | 2.90 (0) | 4.72 (3) |
+| 65,536 | 14.02 (0) | 15.93 (3) | 59.80 (0) | 60.77 (2) |
+| 262,144 | 54.18 (0) | 58.42 (3) | 881.20 (0) | 883.30 (1) |
+| 4,000,000 | 818.04 (0) | 881.48 (3) | — | — |
+
+The Transformer with the tree was faster on the three shorter lengths. At 262,144 bytes the ratio of median times favored recurrence with the same tree by **15.12×**. Peak GPU allocations there were 159.8 MB recurrent with tree and 680.7 MB Transformer with tree, using decimal units. At four million bytes the recurrent model with tree memory peaked at 477.1 MB and answered one copy and two transformed questions. There is no 4M dense timing. The 4M measurement applies to one-byte prediction on a 360,960-parameter model with exact record addresses. It cannot predict the response time or accuracy of Gemma or Qwen on four million text tokens.
+
+### Independent L4 run
+
+An [AWS g6.xlarge run](results/aws_s73.json) repeated the 1,600-step retrieval protocol with seed 73, PyTorch 2.12.1 and CUDA 13.0. We keep these times separate. At 2,048 bytes the recurrent model with the tree answered 4,096/4,096 correctly. The Transformer with the same tree answered 4,039/4,096. Both tree models answered the 262,144-byte timing question correctly. The recurrent model took 52.78 ms and the Transformer 888.12 ms, a 16.83× ratio. At 256 bytes the Transformer with the tree was faster at 2.84 ms compared with 3.68 ms. At 4,000,000 bytes the recurrent model with the tree answered the single question correctly in 0.827 s.
+
+The [400-step pilot](results/pilot.json) used seed 17 to check training, data flow and the 4M-byte timing method. We exclude it from the main comparisons.
+
+## Combining two retrieved values
+
+The [follow-up](pairs.py) asks for the bitwise XOR of the low four bits of two stored values. The first query gets a fixed placeholder. The second query requires the answer in a distinct alphabet of 16 output bytes. The two keys appear eight bytes apart, even when the original assignments are much further away. This tests a learned operation on two explicitly named records. It does not require finding an unknown intermediate name.
+
+We selected this experiment after the single-value pilot. Both training conditions use the same initialization and input stream for each architecture and seed. Each model has 32 extra training logits for two 16-class operand predictions from the same final state. Direct training minimizes next-byte loss alone. The second condition adds the mean of the two operand losses. Neither auxiliary prediction is supplied to the network or allowed to determine the output byte. All 256 byte logits compete at test time.
+
+The [runs](results/pairs.json) use seeds 37 and 101 with separate random streams from the first recall test, 1,000 updates per model and four answers per training history. Each test length has 4,096 answers over two seeds and the same four held-out conditions.
+
+| Architecture | Direct at 256 | Auxiliary at 256 | Direct at 2,048 | Auxiliary at 2,048 |
+| --- | ---: | ---: | ---: | ---: |
+| Recurrent | 254 | 247 | 240 | 249 |
+| Recurrent with tree | 254 | **4,096** | 240 | **4,096** |
+| Transformer | 254 | 276 | 240 | 232 |
+| Transformer with tree | 256 | **4,096** | 256 | 2,864 |
+
+The two models with tree memory learned the operation at the training length with auxiliary supervision. Disabling the recurrent model's reads at 2,048 bytes reduced its score from 4,096 to 238. A uniform guess among 16 possible answers has expected accuracy 6.25%. At 4,000,000 bytes the recurrent model with tree memory answered one of two questions after direct training and both after auxiliary training. With auxiliary training the two 4M predictions took 0.892 and 0.865 seconds, each the median of three timed calls. Two examples are too few to estimate reliability.
+
+These scores concern structured retrieval and a known operation. The tree can always match the exact names. This task says little about paraphrases or semantic relationships.
+
+## Reproduction
+
+From the repository root, CPU tests and report checks need no network. Training jobs incur cloud charges. Each [Modal entry point](modal_run.py) requests one L4, two CPUs and 12 GiB of host RAM, with a single container, no retries and a hard timeout.
+
+```sh
+python -m pytest -q recurrent
+python -m recurrent.summarize recurrent/results/*.json
+modal run --detach --write-result /tmp/prose.json recurrent/modal_run.py::text
+modal run --detach --write-result /tmp/recall.json recurrent/modal_run.py::synthetic
+modal run --detach --write-result /tmp/pairs.json recurrent/modal_run.py::pairs
+modal run --detach --write-result /tmp/positions.json recurrent/modal_run.py::extrapolation
+modal run --detach --write-result /tmp/continuous.json recurrent/modal_run.py::continuous
+```
+
+For a local PyTorch installation the same [runner](run.py) accepts CPU or CUDA. Training on prose also requires the datasets package. The following command is a shorter smoke run.
+
+```sh
+python -m recurrent.run --task recall --seeds 73 --steps 100 --width 64 --layers 2 --length 128 --batch 8 --write /tmp/check.json
+```
+
+For a CPU check of successor matches by age, run `python -m recurrent.extrapolation`. This reads the public WikiText-2 dataset and downloads it if needed.
+
+The [tests](test_recurrent.py) check the batched trie against sequential updates, recurrence values and gradients against a serial loop, prefix invariance under future mutations, agreement between streaming and batched inference, training gradients, label placement, parameter budgets and malformed result rejection.

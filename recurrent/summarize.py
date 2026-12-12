@@ -1,0 +1,172 @@
+"""Check matched training budgets and reproduce the reported comparisons."""
+from collections import defaultdict
+import json
+import math
+from pathlib import Path
+from statistics import mean, median
+import sys
+
+
+def _check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def summarize(data):
+    """Return per-method scores, keeping different tasks and lengths separate."""
+    env, rows = data["env"], data["rows"]
+    seeds = set(env["seeds"])
+    models = ("recurrent", "recurrent_tree", "transformer", "transformer_tree")
+    if rows and "auxiliary" in rows[0]:
+        return summarize_pairs(env, rows, seeds, models)
+    if rows and "native" in rows[0]:
+        return summarize_extrapolation(env, rows, seeds)
+    tasks = {"text", "recall"} if env["task"] == "both" else {env["task"]}
+    expected = {(t, s, m) for t in tasks for s in seeds for m in models}
+    seen = {(r["task"], r["seed"], r["model"]) for r in rows}
+    _check(seen == expected and len(rows) == len(seen), "Missing or duplicate runs")
+    params = [r["parameters"] for r in rows]
+    _check(max(params) <= min(params)*1.01, "Unequal parameter budgets")
+    inputs, recall, speed, text = {}, defaultdict(list), defaultdict(list), defaultdict(list)
+
+    def paired(key, value):
+        _check(inputs.setdefault(key, value) == value, "Unmatched inputs")
+
+    for r in rows:
+        kind, task, seed = r["model"], r["task"], r["seed"]
+        paired((task, seed), r["train"]["first_batch"])
+        _check(r["train"]["trace"][-1]["step"] == env["steps"], "Incomplete training")
+        rows_per_trial = set()
+        for row in r["metrics"]:
+            length = row["length"]
+            if task == "text":
+                split = row["split"]
+                paired((task, split, length), row["bytes"])
+                _check(row["bytes"] > 0 and all(0 < row[k] < math.inf for k in
+                       ("bpb", "without_memory_bpb", "second_half_bpb")), "Invalid test score")
+                rows_per_trial.add((length, split))
+                text[(kind, length, split)].append(row)
+            else:
+                mode = row["mode"]
+                paired((task, seed, length, mode), (row["echo"], row["mapped"], row["sequences"]))
+                n = row["echo"] + row["mapped"]
+                _check(n == row["full_depth"] and row["copy_correct"] == row["echo"] and
+                       n == row["sequences"]*min(8, 2*(length//64)) and
+                       all(0 <= row[k+"_correct"] <= row[k] for k in ("echo", "mapped")) and
+                       0 <= row["memory_disabled"] <= n, "Invalid recall counts")
+                rows_per_trial.add((length, mode))
+                recall[(kind, length)].append(row)
+        paired((task, "metrics"), rows_per_trial)
+        _check(len(rows_per_trial) == len(r["metrics"]) == (3 if task == "text" else 8),
+               "Incomplete metric panel")
+        if task == "recall":
+            lengths = set()
+            for probe in r["speed"]:
+                n = probe["tokens"]
+                paired(("probe", seed, n), (probe["op"], probe["label"]))
+                _check(n not in lengths and probe["seconds"] and
+                       all(0 < t < math.inf for t in probe["seconds"]), "Invalid timing")
+                lengths.add(n)
+                speed[(kind, n)].append(probe)
+            paired(("sizes", kind.startswith("recurrent")), lengths)
+
+    result = {}
+    for task in sorted(tasks):
+        for kind in models:
+            panel = [r for r in rows if r["task"] == task and r["model"] == kind]
+            seconds = [r["train"]["trace"][-1]["seconds"] for r in panel]
+            _check(len({r["parameters"] for r in panel}) == 1 and all(0 < t < math.inf for t in seconds),
+                   "Inconsistent model or timing")
+            result[f"training/{task}/{kind}"] = dict(parameters=panel[0]["parameters"], seconds=mean(seconds))
+    for (kind, length), values in sorted(recall.items()):
+        total = {k: sum(r[k] for r in values) for k in ("echo", "mapped", "echo_correct", "mapped_correct",
+                                                        "memory_disabled", "copy_correct", "all_correct_seqs")}
+        total["correct"] = total["echo_correct"]+total["mapped_correct"]
+        total["n"] = total["echo"]+total["mapped"]
+        result[f"recall/{length}/{kind}"] = total
+    for (kind, length, split), values in sorted(text.items()):
+        scores = [r["bpb"] for r in values]
+        result[f"text/{split}/{length}/{kind}"] = dict(bpb=mean(scores), low=min(scores), high=max(scores),
+            disabled_bpb=mean(r["without_memory_bpb"] for r in values),
+            accuracy=mean(r["correct"]/r["bytes"] for r in values))
+    for (kind, length), probes in sorted(speed.items()):
+        _check(len(probes) == len(seeds), "Missing timing")
+        times = [median(p["seconds"]) for p in probes]
+        result[f"speed/{length}/{kind}"] = dict(seconds=median(times), low=min(times), high=max(times),
+            peak_bytes=max(p["peak_bytes"] or 0 for p in probes) or None,
+            correct=sum(p["prediction"] == p["label"] for p in probes), n=len(probes))
+    return result
+
+
+def summarize_extrapolation(env, rows, seeds, original=None):
+    kind = env["model"]
+    _check(len(rows) == len(seeds) and {r["seed"] for r in rows} == seeds, "Missing repeat")
+    if original is not None:
+        _check(original["env"]["corpus"] == env["corpus"], "Corpus changed")
+        train = {r["seed"]: r["train"]["first_batch"] for r in original["rows"]
+                 if r["model"] == kind}
+        _check(all(train[r["seed"]] == r["train"]["first_batch"] for r in rows), "Training inputs changed")
+    _check(all(r["train"]["trace"][-1]["step"] == env["steps"] for r in rows), "Incomplete training")
+    result = {}
+    policies = ("native",) if kind == "recurrent_tree" else ("native", "unscaled", "window", "uniform", "graded")
+    for policy in policies:
+        n = env["length"] if policy == "native" else env["test_length"]
+        count = ((env["corpus"]["test"]["bytes"]-1)//n)*n
+        scores = [r[policy] for r in rows]
+        _check(all(r["split"] == "test" and r["length"] == n and r["bytes"] == count and
+                   0 < r["bpb"] < math.inf for r in scores), "Different evaluation windows")
+        result[f"positions/{kind}/{policy}"] = dict(bpb=mean(r["bpb"] for r in scores),
+            accuracy=mean(r["correct"]/count for r in scores))
+    count = env["corpus"]["test"]["bytes"]-1
+    continuous = [r["continuous"] for r in rows]
+    _check(all(r["bytes"] == count and r["chunk"] == 2048 for r in continuous), "Missing stream targets")
+    for variant in ("reset", "state", "tree", "both"):
+        scores = [r[variant] for r in continuous]
+        _check(all(0 <= r["correct"] <= count and 0 < r["bpb"] < math.inf for r in scores),
+               "Invalid stream metrics")
+        result[f"continuous/{kind}/{variant}"] = dict(bpb=mean(r["bpb"] for r in scores),
+            accuracy=mean(r["correct"]/count for r in scores))
+    for trie in ("trie_all", "trie_local"):
+        ref = continuous[0][trie]
+        _check(all(r[trie] == ref for r in continuous), "Changed trie reads")
+        result[f"continuous/{kind}/{trie}"] = ref
+    return result
+
+
+def summarize_pairs(env, rows, seeds, models):
+    expected = {(s, m, a) for s in seeds for m in models for a in (False, True)}
+    seen = {(r["seed"], r["model"], r["auxiliary"]) for r in rows}
+    _check(seen == expected and len(rows) == len(seen), "Missing or duplicate two-read runs")
+    scores = defaultdict(lambda: defaultdict(int))
+    labels, inputs = {}, {}
+    for r in rows:
+        seed, model, aux = r["seed"], r["model"], r["auxiliary"]
+        first = r["train"]["first_batch"]
+        _check(inputs.setdefault(seed, first) == first, "Unmatched training inputs")
+        _check(r["train"]["trace"][-1]["step"] == env["steps"], "Incomplete training")
+        method = model+("/auxiliary" if aux else "/direct")
+        panel = {(n, m) for n in (256, 2048) for m in ("random", "near", "early", "update")}
+        _check(len(r["metrics"]) == 8 and {(t["length"], t["mode"]) for t in r["metrics"]} == panel,
+               "Incomplete two-read tests")
+        for t in r["metrics"]:
+            target = scores[f"pairs/{t['length']}/{method}"]
+            _check(t["questions"] == 512 and 0 <= t["correct"] <= 512 and
+                   0 <= t["memory_disabled"] <= 512, "Invalid two-read counts")
+            for key in ("questions", "correct", "memory_disabled"):
+                target[key] += t[key]
+            if aux:
+                _check(0 <= t["operands_correct"] <= 1024, "Invalid auxiliary counts")
+                target["operands_correct"] += t["operands_correct"]
+        if model.startswith("recurrent"):
+            probe = r["long"]
+            _check(labels.setdefault(seed, probe["label"]) == probe["label"] and
+                   probe["tokens"] == 4000000 and probe["op"] == "xor", "Unmatched long probes")
+            target = scores[f"pairs/4000000/{method}"]
+            target["questions"] += 1
+            target["correct"] += int(probe["prediction"] == probe["label"])
+    return scores
+
+
+if __name__ == "__main__":
+    for file in sys.argv[1:]:
+        print(json.dumps(summarize(json.loads(Path(file).read_text())), indent=2, allow_nan=False))

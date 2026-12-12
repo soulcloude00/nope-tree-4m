@@ -1,0 +1,343 @@
+{
+  "env": {
+    "model": "transformer_tree",
+    "device": "NVIDIA L4",
+    "torch": "2.9.1+cu128",
+    "corpus": {
+      "train": {
+        "bytes": 10914845,
+        "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+      },
+      "validation": {
+        "bytes": 1144248,
+        "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+      },
+      "test": {
+        "bytes": 1287656,
+        "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+      }
+    },
+    "seeds": [
+      37,
+      101,
+      149
+    ],
+    "steps": 3200,
+    "length": 256,
+    "test_length": 2048,
+    "batch": 32,
+    "width": 96,
+    "layers": 3
+  },
+  "rows": [
+    {
+      "seed": 37,
+      "train": {
+        "first_batch": "4fe66e594c6d0294491e7525e34972514dd444360faf761b7b3d72812cb51dab",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.947449,
+            "seconds": 12.091
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.708832,
+            "seconds": 22.479
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.6052,
+            "seconds": 33.025
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.544168,
+            "seconds": 43.426
+          }
+        ]
+      },
+      "native": {
+        "split": "test",
+        "length": 256,
+        "bytes": 1287424,
+        "bpb": 2.00762,
+        "without_memory_bpb": 2.066793,
+        "correct": 766669,
+        "second_half_bpb": 1.958554
+      },
+      "unscaled": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.003793,
+        "without_memory_bpb": 4.792042,
+        "correct": 439333,
+        "second_half_bpb": 4.353751
+      },
+      "window": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 1.890257,
+        "without_memory_bpb": 2.050566,
+        "correct": 801129,
+        "second_half_bpb": 1.864404
+      },
+      "uniform": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.504184,
+        "without_memory_bpb": 5.41161,
+        "correct": 366687,
+        "second_half_bpb": 4.292865
+      },
+      "graded": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 3.156626,
+        "without_memory_bpb": 3.762673,
+        "correct": 564090,
+        "second_half_bpb": 4.024738
+      },
+      "continuous": {
+        "bytes": 1287655,
+        "chunk": 2048,
+        "trie_local": {
+          "hits": 1064689,
+          "depth_six": 234020,
+          "copy_correct": 471951
+        },
+        "reset": {
+          "bpb": 1.890144,
+          "correct": 802089
+        },
+        "state": {
+          "bpb": 1.887742,
+          "correct": 802679
+        },
+        "trie_all": {
+          "hits": 1285392,
+          "depth_six": 1009664,
+          "copy_correct": 781240
+        },
+        "tree": {
+          "bpb": 2.094122,
+          "correct": 808931
+        },
+        "both": {
+          "bpb": 2.093389,
+          "correct": 809074
+        }
+      }
+    },
+    {
+      "seed": 101,
+      "train": {
+        "first_batch": "3c95351ab381e7b4d0e65777be37f47bbf421b66554fcc0d45cf3915a7f0f5a7",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.960221,
+            "seconds": 10.719
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.718057,
+            "seconds": 20.817
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.613439,
+            "seconds": 30.651
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.55132,
+            "seconds": 40.681
+          }
+        ]
+      },
+      "native": {
+        "split": "test",
+        "length": 256,
+        "bytes": 1287424,
+        "bpb": 2.013432,
+        "without_memory_bpb": 2.072351,
+        "correct": 765524,
+        "second_half_bpb": 1.96407
+      },
+      "unscaled": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.129203,
+        "without_memory_bpb": 4.967387,
+        "correct": 425675,
+        "second_half_bpb": 4.563853
+      },
+      "window": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 1.896291,
+        "without_memory_bpb": 2.055891,
+        "correct": 800133,
+        "second_half_bpb": 1.870353
+      },
+      "uniform": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.622186,
+        "without_memory_bpb": 5.624595,
+        "correct": 366993,
+        "second_half_bpb": 4.392551
+      },
+      "graded": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 3.037043,
+        "without_memory_bpb": 3.64073,
+        "correct": 591286,
+        "second_half_bpb": 3.883511
+      },
+      "continuous": {
+        "bytes": 1287655,
+        "chunk": 2048,
+        "trie_local": {
+          "hits": 1064689,
+          "depth_six": 234020,
+          "copy_correct": 471951
+        },
+        "reset": {
+          "bpb": 1.896218,
+          "correct": 801079
+        },
+        "state": {
+          "bpb": 1.893756,
+          "correct": 801716
+        },
+        "trie_all": {
+          "hits": 1285392,
+          "depth_six": 1009664,
+          "copy_correct": 781240
+        },
+        "tree": {
+          "bpb": 2.107077,
+          "correct": 807996
+        },
+        "both": {
+          "bpb": 2.10627,
+          "correct": 808220
+        }
+      }
+    },
+    {
+      "seed": 149,
+      "train": {
+        "first_batch": "ad34fc8af9c6ce61cca5f9bb63c2327ea6ac8e73efb8834422a80647048118f1",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.961173,
+            "seconds": 10.232
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.719516,
+            "seconds": 21.036
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.616001,
+            "seconds": 31.343
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.553702,
+            "seconds": 41.34
+          }
+        ]
+      },
+      "native": {
+        "split": "test",
+        "length": 256,
+        "bytes": 1287424,
+        "bpb": 2.017825,
+        "without_memory_bpb": 2.07607,
+        "correct": 765808,
+        "second_half_bpb": 1.969148
+      },
+      "unscaled": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.108157,
+        "without_memory_bpb": 4.800098,
+        "correct": 414826,
+        "second_half_bpb": 4.584268
+      },
+      "window": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 1.900322,
+        "without_memory_bpb": 2.059376,
+        "correct": 800239,
+        "second_half_bpb": 1.873338
+      },
+      "uniform": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 4.341666,
+        "without_memory_bpb": 5.241932,
+        "correct": 375578,
+        "second_half_bpb": 4.128651
+      },
+      "graded": {
+        "split": "test",
+        "length": 2048,
+        "bytes": 1286144,
+        "bpb": 3.186064,
+        "without_memory_bpb": 3.737974,
+        "correct": 555965,
+        "second_half_bpb": 4.129105
+      },
+      "continuous": {
+        "bytes": 1287655,
+        "chunk": 2048,
+        "trie_local": {
+          "hits": 1064689,
+          "depth_six": 234020,
+          "copy_correct": 471951
+        },
+        "reset": {
+          "bpb": 1.900176,
+          "correct": 801212
+        },
+        "state": {
+          "bpb": 1.89771,
+          "correct": 801726
+        },
+        "trie_all": {
+          "hits": 1285392,
+          "depth_six": 1009664,
+          "copy_correct": 781240
+        },
+        "tree": {
+          "bpb": 2.091253,
+          "correct": 807603
+        },
+        "both": {
+          "bpb": 2.090623,
+          "correct": 807847
+        }
+      }
+    }
+  ]
+}
