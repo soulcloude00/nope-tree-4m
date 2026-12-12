@@ -1,3 +1,5 @@
+> Historical draft. See the [current manuscript](../paper.md) for the corrected method, measurements and conclusions.
+
 ## 3. Method: NoPE-Tree
 
 NoPE-Tree turns a pretrained hybrid language model into a fully subquadratic long-context architecture without discarding its pretrained weights or compressing past tokens into a fixed-size state. The design rests on four pieces: targeted surgery on only the quadratic layers of a linear-attention hybrid (§3.1), exact axis-aligned bounding-box upper bounds computed via Tensor Core GEMMs (§3.2), restricting the routing index to position-invariant NoPE subspaces with a shallow 2-level tree (§3.3), and a unified single-softmax attention pass over the selected support (§3.4).

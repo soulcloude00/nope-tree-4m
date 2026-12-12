@@ -1,3 +1,5 @@
+> Historical draft. See the [current manuscript](../paper.md) for the corrected method, measurements and conclusions.
+
 # 5. Experiments and Results
 
 We evaluate **NoPE-Tree** across five dimensions: (1) numerical correctness, causality, and CPU-offload parity; (2) single-layer prefill scaling up to 1M tokens on an H100; (3) a controlled 4,000,000-token router ablation on an H200; (4) staged long-context uptraining up to 128K with 32$\times$ length generalization to 4M tokens; and (5) live 3M--4M serving on a single 48 GB L40S GPU. All end-to-end experiments apply NoPE-Tree surgery to `Qwen/Qwen3.5-4B` (4,205.8M parameters, 24 `Qwen3_5GatedDeltaNet` layers and 8 full-attention layers at indices `[3, 7, 11, 15, 19, 23, 27, 31]`), replacing all 8 dense attention layers so that zero quadratic layers remain in the network.

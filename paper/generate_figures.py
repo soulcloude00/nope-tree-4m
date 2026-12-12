@@ -1,17 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate publication-grade research figures (SVG + high-DPI PNG) for the
-NoPE-Tree / H-SSA paper using pure Python SVG generation + macOS QuickLook/PIL
-rasterization (zero matplotlib / pip dependencies).
-
-Data sources:
-  - /Users/hareshk/dev/myllm/hssa/PAPER_LOG.md
-  - /Users/hareshk/dev/myllm/hssa/results/train_metrics.json
-
-Outputs in /Users/hareshk/dev/myllm/hssa/paper/figures/:
-  1. fig1_scaling.{svg,png}
-  2. fig2_vram_ablation.{svg,png}
-  3. fig3_training_curve.{svg,png}
+Generate the three paper figures from the historical benchmark measurements.
+The training plot reads results/train_metrics.json. On macOS the local rasterizer
+uses QuickLook and Pillow. The SVG sources can also be rendered with librsvg.
 """
 
 from __future__ import annotations
@@ -382,10 +373,10 @@ def build_fig2_vram_ablation() -> str:
         out.append(svg_text(l_ml - 10, yy + 4, f"{yv}%", size=10.5, fill=MID, anchor="end"))
 
     bars_a = [
-        ("4-Lvl", "+ RoPE", "(262K/node)", 0.0, "0% (0/3)", RED),
-        ("4-Lvl", "+ NoPE", "(262K/node)", 0.0, "0% (0/3)", RED),
-        ("2-Lvl", "+ RoPE", "(1K/node)", 0.0, "0% (0/3)", RED),
-        ("2-Lvl", "+ NoPE (Ours)", "(1K/node)", 100.0, "100% (3/3)", GREEN),
+        ("4-Lvl", "All dimensions", "(262K/node)", 0.0, "0% (0/3)", RED),
+        ("4-Lvl", "NoPE only", "(262K/node)", 0.0, "0% (0/3)", RED),
+        ("2-Lvl", "All dimensions", "(1K/node)", 0.0, "0% (0/3)", RED),
+        ("2-Lvl", "NoPE only", "(1K/node)", 100.0, "100% (3/3)", GREEN),
     ]
     n_a = len(bars_a)
     slot_a = l_pw / n_a
@@ -443,8 +434,8 @@ def build_fig2_vram_ablation() -> str:
 
     bars_b = [
         ("GPU-Resident", "FP8 KV (H200)", "@ 4M tokens", 83.0, "83.0 GB", RED),
-        ("CPU-Offloaded", "NoPE-Tree (L40S)", "@ 3M tokens", 14.6, "14.6 GB", BLUE),
-        ("CPU-Offloaded", "NoPE-Tree (L40S)", "@ 4M tokens", 15.2, "15.2 GB", BLUE),
+        ("CPU-Offloaded", "NoPE-Tree (L40S)", "@ 3M tokens", 14.63, "14.63 GB", BLUE),
+        ("CPU-Offloaded", "NoPE-Tree (L40S)", "@ 4M tokens", 15.24, "15.24 GB", BLUE),
     ]
     n_b = len(bars_b)
     slot_b = r_pw / n_b
@@ -476,8 +467,8 @@ def build_fig2_vram_ablation() -> str:
     # Reduction callout badge above CPU-offloaded bars
     mid_blue_x = r_ml + 2.0 * slot_b
     out.append(svg_rect(mid_blue_x - 84, r_sy(36.0), 168, 30, fill="#f0f7ff", stroke=BLUE, stroke_width=1.2, rx=5))
-    out.append(svg_text(mid_blue_x, r_sy(36.0) + 13, "5.5×–5.7× VRAM Reduction", size=10.5, weight="bold", fill=BLUE))
-    out.append(svg_text(mid_blue_x, r_sy(36.0) + 25, "32.8 GB free on single L40S", size=9.2, fill=MID))
+    out.append(svg_text(mid_blue_x, r_sy(36.0) + 13, "4M peak ratio of 5.45×", size=10.5, weight="bold", fill=BLUE))
+    out.append(svg_text(mid_blue_x, r_sy(36.0) + 25, "83.0 GB vs 15.24 GB", size=9.2, fill=MID))
 
     out.append(svg_line(r_ml, mt, r_ml, r_base_y, stroke=DARK, width=1.4))
     out.append(svg_line(r_ml, r_base_y, r_ml + r_pw, r_base_y, stroke=DARK, width=1.4))

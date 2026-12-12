@@ -1,3 +1,5 @@
+> Historical draft. See the [current manuscript](../paper.md) for the corrected method, measurements and conclusions.
+
 # Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48 GB GPU
 
 ## Abstract
