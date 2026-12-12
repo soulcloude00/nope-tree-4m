@@ -1,11 +1,24 @@
 # Position Blinds the Index: Four-Million-Token Sparse Attention on a Single 48 GB GPU
 
-**NoPE-Tree** — Subquadratic 4M-token sparse attention for partial-RoPE hybrid language models, with fused Triton FP8 kernels and CPU-offloaded KV serving on a single 48 GB GPU.
+**NoPE-Tree** selects key pages with a small index over unrotated coordinates. The model
+still uses rotary position embeddings and attends in all dimensions on those pages.
+The paper studies Qwen3.5-4B. Two independent experiments explore which findings transfer.
 
-**Author:** Haresh K (Forge, `haresh@forge.inc`)  
-**Paper:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex)) · **Explainer Video:** [`video/nope_tree_explainer.mp4`](video/nope_tree_explainer.mp4)
+[Revised paper](paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Original explainer](video/nope_tree_explainer.mp4) · Haresh K, Forge
 
----
+## What has been measured
+
+| Track | Strongest evidence | Limit |
+| --- | --- | --- |
+| [Qwen3.5-4B](QWEN.md) | 46.27× faster prefill than dense across two matched 4M prompts on three H200s | Both used repeated background text. A separate sparse run answered 1/9 varied-prose questions exactly at 4M. |
+| [Gemma 4 31B Persona](gemma4/README.md) | One H100 with host memory processed the same 4M history in 31m29s vs 60m37s after changing page transfers | All 25 answer hashes were unchanged. The cached 32-row readout answered only 1/5 questions exactly. [Searching the original text](gemma4/SEARCH.md) is a separate experiment. |
+| [Recurrent byte model](recurrent/README.md) | A 360,960-parameter attention-free model reached 1.7571 bits/byte versus 1.8183 for a windowed Transformer with the same memory on WikiText-2 | The Transformer scored the stream faster. Long probes count bytes and ask for a single byte. |
+
+**Qwen on more varied inputs.** On 130 fresh 128K RULER questions, increasing the local
+window lifted the score from 87.94% to 90.94%, with 8.9% more prefill time. Dense scored
+95.38%. The wider sparse setting was 2.29× faster at prefill. On all 503 LongBench v2
+questions with a 131,072-token input cap, sparse got 161 right and dense got 165 right.
+Sparse prefill was 2.23× faster. See [prompts, timings, and paired comparisons](QWEN.md).
 
 ## Core Idea
 
@@ -17,32 +30,37 @@ Multiplying the radius term by $\lambda < 1$ gives a ranking heuristic. For exam
 1 and keys of −1 and 1, the true maximum is 1 while the damped score is $\lambda$. Bounding the NoPE
 coordinates alone also leaves the rotated contribution to the full attention logit unconstrained.
 
-At multi-million-token contexts, standard bounding-box trees collapse for two reasons:
-1. **Position blinds the index:** Rotary position embeddings (RoPE) rotate key coordinates across $[-1, +1]$ over multi-block spans, inflating every bounding box toward $[-\max|k|, +\max|k|]$.
-2. **Deep trees over-coarsen:** A 4-level tree at 4M tokens merges 262,144 tokens into a single root box.
+Rotating a coordinate pair can widen its axis-aligned box, depending on the keys and the angles.
+Large groups of pages can also lose selectivity. For Qwen3.5-4B we index 192 of 256 coordinates in
+each of eight global attention layers. The other 24 layers keep their gated recurrent computation.
+With 64-token leaves, a branching factor of 16 and a root cap of 4,096, the largest box covers 1,024
+tokens at 4M. We use $\lambda=0.10$ for the damped score.
 
-**NoPE-Tree** restricts bounding-box indexing strictly to the **192-dimensional position-invariant NoPE subspace** of partial-RoPE heads in `Qwen/Qwen3.5-4B` (24 linear Gated DeltaNet layers + 8 full-attention layers), caps every internal node at **$\le 1{,}024$ tokens** (tight 2-level tree, `min_root_nodes=4096`), applies radius damping ($\lambda = 0.10$), and offloads 99.9% of the FP8 KV cache to pinned host DDR5 RAM while keeping only the `~2.0 GB` index on GPU.
+A four-million-token FP8 KV cache takes 65.54 GB in host memory when offloaded. The original GPU
+index uses 2.05 GB for leaf extrema plus 2.18 GB for cached box centers and radii. The packed
+incremental index needs about 1.63 GB for completed boxes. These are decimal sizes for eight
+layers, excluding weights, temporary storage and rounding at page boundaries.
 
 ### Causality in tiled prefill
 
-The published Qwen runs use tile means and partially overlapping parent boxes. The token mask applies
+The original Qwen runs used tile means and partially overlapping parent boxes. The token mask applies
 after page selection. A later query or key can therefore change an earlier row's selected pages.
 The aligned suffix check in the original paper missed these cases. The [regression tests](test_causal_routing.py)
 reproduce both and check unaligned prefix invariance. For new causal experiments, enable
 `HSSAConfig(strict_causal=True)`. This uses the first query of each tile and descends the complete
-children of a boundary parent without scoring its full box. The default preserves the published method.
+children of a boundary parent without scoring its full box. The core configuration still exposes the original mode for reproduction.
 [New Qwen experiments](QWEN.md) measure the prefix-only router on the full model, including
 the accuracy gap observed on 128K RULER and a final-query read that reduces it.
 
 ---
 
-## New full-model results
+## Four-million-token Qwen timings
 
 On two synthetic 4M prompts with a BF16 cache, the [matched full-model experiment](QWEN.md)
 averaged **35.42 seconds sparse vs 1,639.01 seconds dense** on three H200s. That is
 **46.27× faster prefill and 44.55× faster through each 20-token answer** by the ratio of
-summed times. Decoding alone was slower. With 130 shorter RULER examples across 13 tasks,
-a longer full-history read scored **88.12% vs 96.92% dense**, at 2.14× the total speed.
+summed times. Decoding alone was slower. The 4M speed comparison used resident BF16 KV.
+The 48 GB serving result below used offloaded FP8 KV on a different machine.
 
 In separate FP8 trials, [Qwen3.5-4B](QWEN.md) processed four million tokens through all 32 layers in **29.16 s on
 three H200s**, 79.23 s on one H200 or 85.54 s on one H100. Each is the mean time to the
@@ -52,7 +70,9 @@ used 10.4% more GPU-seconds than the single H200 configuration. These warmed run
 tokenization and network time. See the [matched controls and accuracy limits](QWEN.md).
 The [Gemma 4 experiments](gemma4/README.md) use a separate 31B model and host memory.
 
-## Historical results
+## Original results and subsequent checks
+
+Sections 1–3 describe the original runs. Their routing and scoring have known limitations. See sections 4–5 for corrections and new kernel measurements.
 
 ### 1. Complete 2×2 Router Ablation at 4,000,000 Tokens (`Qwen3.5-4B`, Single H200, Zero-Shot)
 
@@ -83,7 +103,7 @@ An aligned query can also see up to 64 tokens in its current block, for up to 5,
 - **LongBench v2 (24-question subset, avg 39,855 tokens):** `10/24 (41.7%)` matching Dense (`10/24 = 41.7%`) at **2.96× faster** (`36.0 s` vs. `106.6 s`).
 - **WikiText-103 Test Perplexity:** `6.739` vs. Dense `6.730` at 16K (`+0.13%`), `7.528` vs. Dense `7.480` at 32K (`+0.64%`).
 - **Single-layer timing on an H100.** The historical 32-block benchmark used all 256 coordinates and skipped dense beyond 262K. Its 37.6× at 1M was projected. The [direct timing run](results/scaling_h100.json) uses a separate environment and measures both dense and strict NoPE at the same lengths.
-- **Single 48 GB L40S Serving (CPU-Offloaded FP8 KV):** Live **2,998,894-token** cross-file code query answered exact (`167`) in **`14.63 GB` peak GPU VRAM**; **4,000,080-token** run completed in **`15.24 GB` peak GPU VRAM** (`0.000000` max diff vs. GPU-resident FP8 KV).
+- **Single 48 GB L40S Serving (CPU-Offloaded FP8 KV):** Live **2,998,894-token** cross-file code query answered exact (`167`) in **`14.63 GB` peak GPU VRAM**; **4,000,080-token** run completed in **`15.24 GB` peak GPU VRAM**. A separate 32K parity check measured zero maximum output difference against GPU-resident FP8 KV.
 
 ### 4. What the measurements establish
 
@@ -150,82 +170,26 @@ isolated H100 layer against FlashAttention-2. [Savant](https://subq.ai/introduci
 reports time to first token of 45 seconds at 4M. Different geometry, kernels and systems prevent
 a direct ranking. No speedup here should be applied to the whole model or to a 4M serving request.
 
+## Reproduce
+
+Run CPU checks from this directory with PyTorch, Transformers with Qwen3.5 and Gemma 4 support,
+and pytest. These checks do not download model weights or launch cloud jobs.
+
 ```sh
-python -m pytest -q test_causal_routing.py test_score_probes.py test_qwen_cache.py gemma4
+python -m pytest -q test_*.py gemma4 recurrent
 python score_probes.py
-modal run verify_scaling_modal.py::run
-modal run verify_scaling_modal.py::compare --pack 1
-modal run verify_scaling_modal.py::compare --pack 2
+python -m recurrent.summarize recurrent/results/*.json
 ```
 
-## Gemma 4 research
+For GPU experiments follow [Qwen](QWEN.md), [Gemma](gemma4/README.md), or
+[recurrent](recurrent/README.md). Modal commands incur compute charges. Each report links to
+the corresponding raw results and states what is included in its timings. The [original engineering
+log](PAPER_LOG.md) and video preserve early measurements. Use the revised paper for current claims.
 
-The [Gemma 4 31B adapter](gemma4/README.md) includes matched dense controls, host offload,
-a partial-RoPE reconstruction kernel and an ablation on final-query routing. Its measurements
-are separate from the Qwen paper.
-
-## Quickstart (Modal)
-
-```bash
-pip install modal
-modal setup
-```
-
-### 1. Run Unit Tests & 8K → 1M Single-Layer Scaling Benchmark (H100)
-```bash
-modal run bench_modal.py
-```
-
-### 2. Run 4,000,000-Token Multi-Needle Evaluation (H200)
-```bash
-modal run eval_4m_modal.py::strict_codes
-```
-
-### 3. Run Controlled 5-Way Official `NVIDIA/RULER` @ 128K (H200)
-```bash
-modal run eval_controlled_ablation_modal.py::run_controlled_128k
-```
-
-### 4. Run Staged Long-Context Uptraining (`KL 16K → 32K → 64K → 128K`, 6.98% Params)
-```bash
-modal run train_modal.py
-```
-
-### 5. Deploy OpenAI-Compatible 4M Server + Web Playground on 1× L40S (48 GB)
-```bash
-modal deploy serve_modal.py
-```
-
-### 6. Recompile the LaTeX Paper PDF on Modal
-```bash
-modal run paper/compile_modal.py
-```
-
----
-
-## Repository Structure
-
-```text
-.
-├── hssa_core.py                        # 2-level NoPE bounding-box tree, Triton FP8 & staged kernels, checkpointed SDPA backward
-├── qwen35_hssa.py                      # Drop-in Qwen3.5 surgery, GPU FP8 KV buffer, CPU-offloaded pinned FP8 KV buffer
-├── bench_modal.py                      # Parity, zero-causal-leak test, H100 8K-1M scaling, 16K-128K NIAH
-├── eval_1m_modal.py                    # 16K PPL + chunked-prefill 256K-1M evaluation
-├── eval_4m_modal.py                    # 1M-4M FP8 KV & NoPE-routing evaluation on H200
-├── ablate_4m_cell4_modal.py            # 2x2 factorial 4th cell (2-level + Full RoPE+NoPE @ 4M)
-├── eval_realworld_modal.py             # WikiText-103 PPL + LongBench v2 + real-prose multi-seed evaluation
-├── eval_official_ruler_modal.py        # Official NVIDIA/RULER 32K & 128K benchmark
-├── eval_controlled_ablation_modal.py   # Controlled 5-way 128K RULER comparison (Dense, Quest, NoPE-Quest, NoPE-Tree, Centroid)
-├── train_modal.py                      # 4-stage uptraining pipeline (KL 16K -> 32K -> 64K -> 128K)
-├── serve_modal.py                      # OpenAI-compatible 4M API + Web Playground on single 48 GB L40S
-├── diag_cpu_kv.py                      # Bitwise parity verifier (0.000000 max diff) for CPU-offloaded FP8 KV
-├── results/                            # Raw JSON metrics (train_metrics, eval_results, realworld_final, official_ruler, controlled_ruler_128k)
-├── paper/                              # LaTeX source (paper.tex, references.bib), compiled paper.pdf, and figure generator
-├── video/                              # 3Blue1Brown-style Manim explainer script & rendered 1080p MP4
-└── PAPER_LOG.md                        # Complete chronological experiment & engineering log
-```
-
----
+- [Router and attention](hssa_core.py), [packed index](incremental_tree.py), [Qwen adapter](qwen35_hssa.py)
+- [Matched model runs](eval_4m_modal.py), [readout evaluations](qwen_readout.py), [kernel measurements](verify_scaling_modal.py)
+- [Original training driver](train_modal.py), [experimental single-request server](serve_modal.py)
+- [Paper build](paper/compile_modal.py), [raw measurements](results/)
 
 ## Citation
 
