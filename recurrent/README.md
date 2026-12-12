@@ -6,6 +6,36 @@ On continuous held-out prose, an unrestricted reader made prediction worse. [Sof
 
 The [recurrent model](model.py) has **zero self-attention blocks**. It uses a learned diagonal recurrence, a radix tree keyed by short suffixes and a learned gate. It indexes literal byte contexts and is separate from the pretrained Gemma and Qwen experiments. NoPE-Tree in the [main paper](../paper/paper.pdf) indexes projected features.
 
+## Try a local continuation
+
+The [CPU generator](generate.py) trains the three-layer text model with seed 37.
+It writes a Safetensors checkpoint and a training record with its digest in
+`recurrent/local/`. These files stay outside Git. Training requires WikiText-2.
+The browser demo and subsequent generation use the local weights offline.
+
+```sh
+python -m recurrent.generate --train --prompt "The history of " --bytes 192
+python -m recurrent.generate --prompt "The river flows through " --temperature .8 --seed 37
+python -m recurrent.export
+```
+
+Open `recurrent/local/try.html` in a browser. The [exporter](export.py) puts
+the weights and [inference code](browser.js) in the same file. Anyone with
+that file has the weights. Each run starts with empty memory. The browser
+accepts up to 4,096 prompt bytes and 512 new bytes. Its next-byte display
+shows probabilities before temperature scaling. Use **Repeated phrase** with
+temperature zero to compare memory on and off. Greedy decoding often loops.
+Sampled text resembles English but frequently loses grammar and meaning.
+The model was trained on next-byte prediction and has no instruction tuning.
+
+The demo uses the original phrase rule. The Python command also accepts
+`--mix` to try [output interpolation](#output-interpolation-on-the-cpu).
+The two samplers have different random number generators. Use zero temperature
+to compare greedy continuations. A local check compared all 256 next-byte
+scores on six inputs with memory enabled and disabled. All twelve top choices
+agreed with PyTorch. The maximum absolute logit difference was 0.000014
+or less. Floating-point differences can still change a continuation.
+
 ## What the model can read
 
 At each position, the [tree](memory.py) stores the last observed successor of the previous two, four and six bytes. For a prediction after byte $t$, the reader chooses the longest matching suffix whose previous end was $i<t$. The returned byte is at $i+1\le t$. Every read belongs to the same input sequence. A missing match contributes zero. Training learns embeddings for the returned value, a depth-dependent gate, the recurrence and the output distribution. The addressing rule is fixed.
@@ -165,6 +195,81 @@ The [runs](results/pairs.json) use seeds 37 and 101 with separate random streams
 The two models with tree memory learned the operation at the training length with auxiliary supervision. Disabling the recurrent model's reads at 2,048 bytes reduced its score from 4,096 to 238. A uniform guess among 16 possible answers has expected accuracy 6.25%. At 4,000,000 bytes the recurrent model with tree memory answered one of two questions after direct training and both after auxiliary training. With auxiliary training the two 4M predictions took 0.892 and 0.865 seconds, each the median of three timed calls. Two examples are too few to estimate reliability.
 
 These scores concern structured retrieval and a known operation. The tree can always match the exact names. This task says little about paraphrases or semantic relationships.
+
+## Output interpolation on the CPU
+
+We trained a [separate CPU checkpoint](results/stream.json) with seed 37 in
+FP32 using 3,200 batches of 32 × 256 bytes. Its training windows differ
+from those in the CUDA runs. We kept the neural weights fixed throughout
+this experiment.
+
+The [online reader](stream.py) processes each new byte once and preserves
+the three recurrent states between chunks. Its Python reference stores
+addresses in dictionaries. The [optional C++ reader](reader.cpp) stores
+a ring of four million original bytes, bucket heads and links to preceding
+positions. It verifies the bytes at each candidate to resolve hash collisions.
+The measured buffers total **44,030,736 bytes** per reader, excluding model
+weights, allocator overhead and scratch space. Cloning a prefix duplicates
+the buffers. A long collision chain can slow a lookup. Start a fresh reader
+before its 32-bit stream position counter overflows.
+
+For predictions with an eight- or sixteen-byte remote match and no local
+six-byte hit, we compared the original output distribution with a mixture.
+The mixture adds probability mass to the remembered successor byte, scaling
+the model distribution by one minus that mass. We chose the mass separately
+for each address length from eight options on validation text. The best
+values were 10% for eight bytes and 35% for sixteen. These are separate
+from the existing 25% and 50% hidden-state interpolation weights.
+
+| Reader | Validation bits/byte | Test bits/byte | Correct test bytes |
+| --- | ---: | ---: | ---: |
+| Drop older phrases after 65,536 distinct addresses at each remote width | 1.7567 | 1.7619 | 839,391 |
+| Keep the full stream | 1.7518 | 1.7567 | 841,151 |
+| Full stream and selected output mixture | 1.7341 | 1.7362 | 846,115 |
+
+The packed reader agreed with the batch implementation at every validation
+and test position. The cap reduced test remote reads from 422,907 to
+256,011. Output interpolation improved **4,964** next-byte predictions
+on net over 1,287,655 test targets. This is a one-seed comparison with
+teacher forcing. It does not measure answer quality or coherence.
+
+### Generating four bytes after a four-million-byte history
+
+The [paired evaluation](stream_eval.py) used the same CPU **text**
+checkpoint. Each of three synthetic logs contained 24 station codes and
+eight later updates. We processed all four million bytes, then forked a
+fresh copy of the resulting state per question and method. The original
+and mixed paths generated four bytes greedily with no digit constraints.
+Every generated byte became the next input. A lookup control copied the
+four bytes after the latest occurrence of the question's final 16 bytes,
+abstaining if the address was absent.
+
+| Method | Repeated wording | Of these, updated records | Reworded questions |
+| --- | ---: | ---: | ---: |
+| Text model with phrase memory | 0/72 | 0/24 | 0/72 |
+| Same model with output interpolation | 46/72 | 17/24 | 0/72 |
+| Literal suffix lookup | 72/72 | 24/24 | 0/72 |
+
+All reworded prompts preserved the station ID but ended with a different
+phrase. The literal method had no matching address. The experiment exposes
+a matching failure and gives no evidence for general language understanding.
+The three history preparation times were 13.60, 13.97 and 14.87 seconds
+on one CPU thread. Timing covers index allocation and updates, all model
+blocks and one output projection per 2,048-byte chunk. It excludes training,
+prompt construction, branch copies and answers. These are bytes, and the
+model has 360,960 parameters. The Qwen and Gemma token timings belong to
+separate experiments.
+
+To repeat the CPU check after training, build the optional local library
+with a C++17 compiler. Only load a trusted build. The normal Python generator
+and HTML demo have no native reader dependency.
+
+```sh
+c++ -std=c++17 -O3 -fPIC -shared recurrent/reader.cpp -o recurrent/local/reader.so
+RECURRENT_READER=recurrent/local/reader.so python -m pytest -q recurrent
+python -m recurrent.stream_eval --write recurrent/local/stream.json
+python -m recurrent.summarize recurrent/local/stream.json
+```
 
 ## Reproduction
 

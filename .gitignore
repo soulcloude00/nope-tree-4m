@@ -7,3 +7,4 @@ test_3m_context.txt
 *.blg
 *.log
 *.out
+/recurrent/local/

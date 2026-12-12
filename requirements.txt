@@ -3,5 +3,6 @@ transformers==5.26.0
 accelerate==1.16.0
 huggingface_hub>=0.25.0
 datasets>=3.0.0
+safetensors>=0.4.0
 modal>=0.70.0
 fastapi[standard]>=0.115.0

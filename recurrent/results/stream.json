@@ -1,0 +1,2479 @@
+{
+  "env": {
+    "task": "stream",
+    "model": "recurrent_tree",
+    "parameters": 360960,
+    "seeds": [
+      37
+    ],
+    "torch": "2.15.0",
+    "threads": 1,
+    "device": "CPU",
+    "train": {
+      "steps": 3200,
+      "batch": 32,
+      "length": 256,
+      "torch": "2.15.0",
+      "model": "recurrent_tree",
+      "corpus": {
+        "train": {
+          "bytes": 10914845,
+          "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+        },
+        "validation": {
+          "bytes": 1144248,
+          "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+        },
+        "test": {
+          "bytes": 1287656,
+          "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+        }
+      },
+      "fit": {
+        "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.914669,
+            "seconds": 421.553
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.669559,
+            "seconds": 915.073
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.5636,
+            "seconds": 989.203
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.50008,
+            "seconds": 1071.399
+          }
+        ]
+      },
+      "seed": 37,
+      "sha256": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414"
+    },
+    "horizon": 4000000,
+    "window": 2048,
+    "chunk": 2048,
+    "selected": {
+      "8": 0.1,
+      "16": 0.35
+    }
+  },
+  "rows": [
+    {
+      "horizon": 4000000,
+      "targets": 1144247,
+      "bpb": 1.7518285,
+      "correct": 748231,
+      "remote": 366477,
+      "storage": 44030736,
+      "max_phrases": null,
+      "checked": 1144247,
+      "elapsed": 4.5436,
+      "split": "validation",
+      "calibration": {
+        "8": {
+          "count": 325787,
+          "correct": 206950,
+          "scores": [
+            {
+              "alpha": 0.0,
+              "delta_bits": -0.0,
+              "delta_correct": 0
+            },
+            {
+              "alpha": 0.02,
+              "delta_bits": -6315.27778,
+              "delta_correct": 488
+            },
+            {
+              "alpha": 0.05,
+              "delta_bits": -10048.72083,
+              "delta_correct": 1160
+            },
+            {
+              "alpha": 0.1,
+              "delta_bits": -12106.83864,
+              "delta_correct": 1597
+            },
+            {
+              "alpha": 0.2,
+              "delta_bits": -8784.19053,
+              "delta_correct": -150
+            },
+            {
+              "alpha": 0.35,
+              "delta_bits": 7949.46344,
+              "delta_correct": -4041
+            },
+            {
+              "alpha": 0.5,
+              "delta_bits": 37973.77763,
+              "delta_correct": -9426
+            },
+            {
+              "alpha": 0.7,
+              "delta_bits": 109076.51471,
+              "delta_correct": -9426
+            }
+          ]
+        },
+        "16": {
+          "count": 40690,
+          "correct": 32505,
+          "scores": [
+            {
+              "alpha": 0.0,
+              "delta_bits": -0.0,
+              "delta_correct": 0
+            },
+            {
+              "alpha": 0.02,
+              "delta_bits": -1868.4881,
+              "delta_correct": 252
+            },
+            {
+              "alpha": 0.05,
+              "delta_bits": -3404.44408,
+              "delta_correct": 649
+            },
+            {
+              "alpha": 0.1,
+              "delta_bits": -5077.35678,
+              "delta_correct": 1232
+            },
+            {
+              "alpha": 0.2,
+              "delta_bits": -7032.83607,
+              "delta_correct": 1716
+            },
+            {
+              "alpha": 0.35,
+              "delta_bits": -8228.30097,
+              "delta_correct": 2182
+            },
+            {
+              "alpha": 0.5,
+              "delta_bits": -7969.69903,
+              "delta_correct": 2386
+            },
+            {
+              "alpha": 0.7,
+              "delta_bits": -5023.23094,
+              "delta_correct": 2386
+            }
+          ]
+        }
+      },
+      "mixed_bpb": 1.7340569,
+      "mixed_correct": 752010
+    },
+    {
+      "horizon": 4000000,
+      "targets": 1144247,
+      "bpb": 1.7566906,
+      "correct": 746828,
+      "remote": 226432,
+      "storage": null,
+      "max_phrases": 65536,
+      "checked": 0,
+      "elapsed": 8.1772,
+      "entries": 137216,
+      "split": "validation"
+    },
+    {
+      "horizon": 4000000,
+      "targets": 1287655,
+      "bpb": 1.7567313,
+      "correct": 841151,
+      "remote": 422907,
+      "storage": 44030736,
+      "max_phrases": null,
+      "checked": 1287655,
+      "elapsed": 5.5482,
+      "split": "test",
+      "calibration": {
+        "8": {
+          "count": 375671,
+          "correct": 238064,
+          "scores": [
+            {
+              "alpha": 0.1,
+              "delta_bits": -15588.63353,
+              "delta_correct": 2185
+            }
+          ]
+        },
+        "16": {
+          "count": 47236,
+          "correct": 37625,
+          "scores": [
+            {
+              "alpha": 0.35,
+              "delta_bits": -10806.31815,
+              "delta_correct": 2779
+            }
+          ]
+        }
+      },
+      "mixed_bpb": 1.7362328,
+      "mixed_correct": 846115
+    },
+    {
+      "horizon": 4000000,
+      "targets": 1287655,
+      "bpb": 1.7619426,
+      "correct": 839391,
+      "remote": 256011,
+      "storage": null,
+      "max_phrases": 65536,
+      "checked": 0,
+      "elapsed": 9.2372,
+      "entries": 137216,
+      "split": "test"
+    }
+  ],
+  "probes": [
+    {
+      "seed": 3877,
+      "length": 4000000,
+      "sha256": "0fb94952ae9cce440087f835c5e4061a5ab877345f68da3b244bfbbcb149721a",
+      "storage": 44030736,
+      "seconds": 13.59774,
+      "rows": [
+        {
+          "station": 360955,
+          "task": "literal",
+          "records": [
+            [
+              160000,
+              5835
+            ],
+            [
+              3200000,
+              5204
+            ]
+          ],
+          "expected": "35323034",
+          "suffix_copy": "35323034",
+          "model": "61207072",
+          "mixed": "35323020"
+        },
+        {
+          "station": 360955,
+          "task": "paraphrase",
+          "records": [
+            [
+              160000,
+              5835
+            ],
+            [
+              3200000,
+              5204
+            ]
+          ],
+          "expected": "35323034",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 584727,
+          "task": "literal",
+          "records": [
+            [
+              280000,
+              3323
+            ],
+            [
+              3280000,
+              3433
+            ]
+          ],
+          "expected": "33343333",
+          "suffix_copy": "33343333",
+          "model": "61207374",
+          "mixed": "33343333"
+        },
+        {
+          "station": 584727,
+          "task": "paraphrase",
+          "records": [
+            [
+              280000,
+              3323
+            ],
+            [
+              3280000,
+              3433
+            ]
+          ],
+          "expected": "33343333",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 798371,
+          "task": "literal",
+          "records": [
+            [
+              400000,
+              5647
+            ],
+            [
+              3360000,
+              2804
+            ]
+          ],
+          "expected": "32383034",
+          "suffix_copy": "32383034",
+          "model": "61207072",
+          "mixed": "32382040"
+        },
+        {
+          "station": 798371,
+          "task": "paraphrase",
+          "records": [
+            [
+              400000,
+              5647
+            ],
+            [
+              3360000,
+              2804
+            ]
+          ],
+          "expected": "32383034",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 646453,
+          "task": "literal",
+          "records": [
+            [
+              520000,
+              6082
+            ],
+            [
+              3440000,
+              6666
+            ]
+          ],
+          "expected": "36363636",
+          "suffix_copy": "36363636",
+          "model": "61207072",
+          "mixed": "36363636"
+        },
+        {
+          "station": 646453,
+          "task": "paraphrase",
+          "records": [
+            [
+              520000,
+              6082
+            ],
+            [
+              3440000,
+              6666
+            ]
+          ],
+          "expected": "36363636",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 324233,
+          "task": "literal",
+          "records": [
+            [
+              640000,
+              3088
+            ],
+            [
+              3520000,
+              4811
+            ]
+          ],
+          "expected": "34383131",
+          "suffix_copy": "34383131",
+          "model": "61207072",
+          "mixed": "34383131"
+        },
+        {
+          "station": 324233,
+          "task": "paraphrase",
+          "records": [
+            [
+              640000,
+              3088
+            ],
+            [
+              3520000,
+              4811
+            ]
+          ],
+          "expected": "34383131",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 931770,
+          "task": "literal",
+          "records": [
+            [
+              760000,
+              5844
+            ],
+            [
+              3600000,
+              6806
+            ]
+          ],
+          "expected": "36383036",
+          "suffix_copy": "36383036",
+          "model": "61207374",
+          "mixed": "36383020"
+        },
+        {
+          "station": 931770,
+          "task": "paraphrase",
+          "records": [
+            [
+              760000,
+              5844
+            ],
+            [
+              3600000,
+              6806
+            ]
+          ],
+          "expected": "36383036",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 111352,
+          "task": "literal",
+          "records": [
+            [
+              880000,
+              3960
+            ],
+            [
+              3680000,
+              6344
+            ]
+          ],
+          "expected": "36333434",
+          "suffix_copy": "36333434",
+          "model": "61207374",
+          "mixed": "36333434"
+        },
+        {
+          "station": 111352,
+          "task": "paraphrase",
+          "records": [
+            [
+              880000,
+              3960
+            ],
+            [
+              3680000,
+              6344
+            ]
+          ],
+          "expected": "36333434",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 304970,
+          "task": "literal",
+          "records": [
+            [
+              1000000,
+              5012
+            ],
+            [
+              3760000,
+              1922
+            ]
+          ],
+          "expected": "31393232",
+          "suffix_copy": "31393232",
+          "model": "61207374",
+          "mixed": "31393232"
+        },
+        {
+          "station": 304970,
+          "task": "paraphrase",
+          "records": [
+            [
+              1000000,
+              5012
+            ],
+            [
+              3760000,
+              1922
+            ]
+          ],
+          "expected": "31393232",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 457967,
+          "task": "literal",
+          "records": [
+            [
+              1120000,
+              4356
+            ]
+          ],
+          "expected": "34333536",
+          "suffix_copy": "34333536",
+          "model": "61207072",
+          "mixed": "34333520"
+        },
+        {
+          "station": 457967,
+          "task": "paraphrase",
+          "records": [
+            [
+              1120000,
+              4356
+            ]
+          ],
+          "expected": "34333536",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 766758,
+          "task": "literal",
+          "records": [
+            [
+              1240000,
+              1903
+            ]
+          ],
+          "expected": "31393033",
+          "suffix_copy": "31393033",
+          "model": "61207072",
+          "mixed": "31393033"
+        },
+        {
+          "station": 766758,
+          "task": "paraphrase",
+          "records": [
+            [
+              1240000,
+              1903
+            ]
+          ],
+          "expected": "31393033",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 913411,
+          "task": "literal",
+          "records": [
+            [
+              1359999,
+              9022
+            ]
+          ],
+          "expected": "39303232",
+          "suffix_copy": "39303232",
+          "model": "61207374",
+          "mixed": "39303232"
+        },
+        {
+          "station": 913411,
+          "task": "paraphrase",
+          "records": [
+            [
+              1359999,
+              9022
+            ]
+          ],
+          "expected": "39303232",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 655032,
+          "task": "literal",
+          "records": [
+            [
+              1479999,
+              6388
+            ]
+          ],
+          "expected": "36333838",
+          "suffix_copy": "36333838",
+          "model": "61207374",
+          "mixed": "36333820"
+        },
+        {
+          "station": 655032,
+          "task": "paraphrase",
+          "records": [
+            [
+              1479999,
+              6388
+            ]
+          ],
+          "expected": "36333838",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 952858,
+          "task": "literal",
+          "records": [
+            [
+              1599999,
+              2636
+            ]
+          ],
+          "expected": "32363336",
+          "suffix_copy": "32363336",
+          "model": "61207072",
+          "mixed": "32363336"
+        },
+        {
+          "station": 952858,
+          "task": "paraphrase",
+          "records": [
+            [
+              1599999,
+              2636
+            ]
+          ],
+          "expected": "32363336",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 699312,
+          "task": "literal",
+          "records": [
+            [
+              1720000,
+              6626
+            ]
+          ],
+          "expected": "36363236",
+          "suffix_copy": "36363236",
+          "model": "61207072",
+          "mixed": "36363220"
+        },
+        {
+          "station": 699312,
+          "task": "paraphrase",
+          "records": [
+            [
+              1720000,
+              6626
+            ]
+          ],
+          "expected": "36363236",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 255627,
+          "task": "literal",
+          "records": [
+            [
+              1839999,
+              5320
+            ]
+          ],
+          "expected": "35333230",
+          "suffix_copy": "35333230",
+          "model": "61207072",
+          "mixed": "35333230"
+        },
+        {
+          "station": 255627,
+          "task": "paraphrase",
+          "records": [
+            [
+              1839999,
+              5320
+            ]
+          ],
+          "expected": "35333230",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 885816,
+          "task": "literal",
+          "records": [
+            [
+              1959999,
+              8984
+            ]
+          ],
+          "expected": "38393834",
+          "suffix_copy": "38393834",
+          "model": "61207072",
+          "mixed": "38393834"
+        },
+        {
+          "station": 885816,
+          "task": "paraphrase",
+          "records": [
+            [
+              1959999,
+              8984
+            ]
+          ],
+          "expected": "38393834",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 786592,
+          "task": "literal",
+          "records": [
+            [
+              2080000,
+              5025
+            ]
+          ],
+          "expected": "35303235",
+          "suffix_copy": "35303235",
+          "model": "61207072",
+          "mixed": "35302040"
+        },
+        {
+          "station": 786592,
+          "task": "paraphrase",
+          "records": [
+            [
+              2080000,
+              5025
+            ]
+          ],
+          "expected": "35303235",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 223186,
+          "task": "literal",
+          "records": [
+            [
+              2200000,
+              4512
+            ]
+          ],
+          "expected": "34353132",
+          "suffix_copy": "34353132",
+          "model": "61207072",
+          "mixed": "34353120"
+        },
+        {
+          "station": 223186,
+          "task": "paraphrase",
+          "records": [
+            [
+              2200000,
+              4512
+            ]
+          ],
+          "expected": "34353132",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 320839,
+          "task": "literal",
+          "records": [
+            [
+              2320000,
+              7930
+            ]
+          ],
+          "expected": "37393330",
+          "suffix_copy": "37393330",
+          "model": "61207072",
+          "mixed": "37393330"
+        },
+        {
+          "station": 320839,
+          "task": "paraphrase",
+          "records": [
+            [
+              2320000,
+              7930
+            ]
+          ],
+          "expected": "37393330",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 155552,
+          "task": "literal",
+          "records": [
+            [
+              2440000,
+              1485
+            ]
+          ],
+          "expected": "31343835",
+          "suffix_copy": "31343835",
+          "model": "61207072",
+          "mixed": "31343835"
+        },
+        {
+          "station": 155552,
+          "task": "paraphrase",
+          "records": [
+            [
+              2440000,
+              1485
+            ]
+          ],
+          "expected": "31343835",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 899098,
+          "task": "literal",
+          "records": [
+            [
+              2560000,
+              9678
+            ]
+          ],
+          "expected": "39363738",
+          "suffix_copy": "39363738",
+          "model": "61207072",
+          "mixed": "39363738"
+        },
+        {
+          "station": 899098,
+          "task": "paraphrase",
+          "records": [
+            [
+              2560000,
+              9678
+            ]
+          ],
+          "expected": "39363738",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 410708,
+          "task": "literal",
+          "records": [
+            [
+              2680000,
+              3489
+            ]
+          ],
+          "expected": "33343839",
+          "suffix_copy": "33343839",
+          "model": "61207374",
+          "mixed": "33343839"
+        },
+        {
+          "station": 410708,
+          "task": "paraphrase",
+          "records": [
+            [
+              2680000,
+              3489
+            ]
+          ],
+          "expected": "33343839",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 488411,
+          "task": "literal",
+          "records": [
+            [
+              2800000,
+              8785
+            ]
+          ],
+          "expected": "38373835",
+          "suffix_copy": "38373835",
+          "model": "61207072",
+          "mixed": "38372040"
+        },
+        {
+          "station": 488411,
+          "task": "paraphrase",
+          "records": [
+            [
+              2800000,
+              8785
+            ]
+          ],
+          "expected": "38373835",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 458986,
+          "task": "literal",
+          "records": [
+            [
+              2920000,
+              9406
+            ]
+          ],
+          "expected": "39343036",
+          "suffix_copy": "39343036",
+          "model": "61207072",
+          "mixed": "39343036"
+        },
+        {
+          "station": 458986,
+          "task": "paraphrase",
+          "records": [
+            [
+              2920000,
+              9406
+            ]
+          ],
+          "expected": "39343036",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        }
+      ]
+    },
+    {
+      "seed": 4523,
+      "length": 4000000,
+      "sha256": "78fc8d8748747a52f6fe804a3adb3951a9e71f2520a494279a9bc30717537b91",
+      "storage": 44030736,
+      "seconds": 13.9711,
+      "rows": [
+        {
+          "station": 226275,
+          "task": "literal",
+          "records": [
+            [
+              160000,
+              5717
+            ],
+            [
+              3200000,
+              9523
+            ]
+          ],
+          "expected": "39353233",
+          "suffix_copy": "39353233",
+          "model": "61207072",
+          "mixed": "39353220"
+        },
+        {
+          "station": 226275,
+          "task": "paraphrase",
+          "records": [
+            [
+              160000,
+              5717
+            ],
+            [
+              3200000,
+              9523
+            ]
+          ],
+          "expected": "39353233",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 913151,
+          "task": "literal",
+          "records": [
+            [
+              280000,
+              2011
+            ],
+            [
+              3280000,
+              9447
+            ]
+          ],
+          "expected": "39343437",
+          "suffix_copy": "39343437",
+          "model": "61207072",
+          "mixed": "39343437"
+        },
+        {
+          "station": 913151,
+          "task": "paraphrase",
+          "records": [
+            [
+              280000,
+              2011
+            ],
+            [
+              3280000,
+              9447
+            ]
+          ],
+          "expected": "39343437",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 629977,
+          "task": "literal",
+          "records": [
+            [
+              400000,
+              1550
+            ],
+            [
+              3360000,
+              4248
+            ]
+          ],
+          "expected": "34323438",
+          "suffix_copy": "34323438",
+          "model": "61207072",
+          "mixed": "34323420"
+        },
+        {
+          "station": 629977,
+          "task": "paraphrase",
+          "records": [
+            [
+              400000,
+              1550
+            ],
+            [
+              3360000,
+              4248
+            ]
+          ],
+          "expected": "34323438",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 686732,
+          "task": "literal",
+          "records": [
+            [
+              520000,
+              3745
+            ],
+            [
+              3440000,
+              3742
+            ]
+          ],
+          "expected": "33373432",
+          "suffix_copy": "33373432",
+          "model": "61207072",
+          "mixed": "33373432"
+        },
+        {
+          "station": 686732,
+          "task": "paraphrase",
+          "records": [
+            [
+              520000,
+              3745
+            ],
+            [
+              3440000,
+              3742
+            ]
+          ],
+          "expected": "33373432",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 409345,
+          "task": "literal",
+          "records": [
+            [
+              640000,
+              2791
+            ],
+            [
+              3520000,
+              2623
+            ]
+          ],
+          "expected": "32363233",
+          "suffix_copy": "32363233",
+          "model": "61207072",
+          "mixed": "32363220"
+        },
+        {
+          "station": 409345,
+          "task": "paraphrase",
+          "records": [
+            [
+              640000,
+              2791
+            ],
+            [
+              3520000,
+              2623
+            ]
+          ],
+          "expected": "32363233",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 957047,
+          "task": "literal",
+          "records": [
+            [
+              760000,
+              1328
+            ],
+            [
+              3600000,
+              7817
+            ]
+          ],
+          "expected": "37383137",
+          "suffix_copy": "37383137",
+          "model": "61207374",
+          "mixed": "37383137"
+        },
+        {
+          "station": 957047,
+          "task": "paraphrase",
+          "records": [
+            [
+              760000,
+              1328
+            ],
+            [
+              3600000,
+              7817
+            ]
+          ],
+          "expected": "37383137",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 421899,
+          "task": "literal",
+          "records": [
+            [
+              880000,
+              4575
+            ],
+            [
+              3680000,
+              1830
+            ]
+          ],
+          "expected": "31383330",
+          "suffix_copy": "31383330",
+          "model": "61207072",
+          "mixed": "31383330"
+        },
+        {
+          "station": 421899,
+          "task": "paraphrase",
+          "records": [
+            [
+              880000,
+              4575
+            ],
+            [
+              3680000,
+              1830
+            ]
+          ],
+          "expected": "31383330",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 865741,
+          "task": "literal",
+          "records": [
+            [
+              1000000,
+              8617
+            ],
+            [
+              3760000,
+              3508
+            ]
+          ],
+          "expected": "33353038",
+          "suffix_copy": "33353038",
+          "model": "61207072",
+          "mixed": "33353020"
+        },
+        {
+          "station": 865741,
+          "task": "paraphrase",
+          "records": [
+            [
+              1000000,
+              8617
+            ],
+            [
+              3760000,
+              3508
+            ]
+          ],
+          "expected": "33353038",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 935029,
+          "task": "literal",
+          "records": [
+            [
+              1120000,
+              5853
+            ]
+          ],
+          "expected": "35383533",
+          "suffix_copy": "35383533",
+          "model": "61207072",
+          "mixed": "35383520"
+        },
+        {
+          "station": 935029,
+          "task": "paraphrase",
+          "records": [
+            [
+              1120000,
+              5853
+            ]
+          ],
+          "expected": "35383533",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 361408,
+          "task": "literal",
+          "records": [
+            [
+              1240000,
+              9857
+            ]
+          ],
+          "expected": "39383537",
+          "suffix_copy": "39383537",
+          "model": "61207072",
+          "mixed": "39383537"
+        },
+        {
+          "station": 361408,
+          "task": "paraphrase",
+          "records": [
+            [
+              1240000,
+              9857
+            ]
+          ],
+          "expected": "39383537",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 846213,
+          "task": "literal",
+          "records": [
+            [
+              1359999,
+              4230
+            ]
+          ],
+          "expected": "34323330",
+          "suffix_copy": "34323330",
+          "model": "61207072",
+          "mixed": "34323330"
+        },
+        {
+          "station": 846213,
+          "task": "paraphrase",
+          "records": [
+            [
+              1359999,
+              4230
+            ]
+          ],
+          "expected": "34323330",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 731078,
+          "task": "literal",
+          "records": [
+            [
+              1479999,
+              3149
+            ]
+          ],
+          "expected": "33313439",
+          "suffix_copy": "33313439",
+          "model": "61207072",
+          "mixed": "33312040"
+        },
+        {
+          "station": 731078,
+          "task": "paraphrase",
+          "records": [
+            [
+              1479999,
+              3149
+            ]
+          ],
+          "expected": "33313439",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 992813,
+          "task": "literal",
+          "records": [
+            [
+              1599999,
+              6439
+            ]
+          ],
+          "expected": "36343339",
+          "suffix_copy": "36343339",
+          "model": "61207374",
+          "mixed": "36343339"
+        },
+        {
+          "station": 992813,
+          "task": "paraphrase",
+          "records": [
+            [
+              1599999,
+              6439
+            ]
+          ],
+          "expected": "36343339",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 169412,
+          "task": "literal",
+          "records": [
+            [
+              1720000,
+              7631
+            ]
+          ],
+          "expected": "37363331",
+          "suffix_copy": "37363331",
+          "model": "61207072",
+          "mixed": "37362040"
+        },
+        {
+          "station": 169412,
+          "task": "paraphrase",
+          "records": [
+            [
+              1720000,
+              7631
+            ]
+          ],
+          "expected": "37363331",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 543377,
+          "task": "literal",
+          "records": [
+            [
+              1839999,
+              4723
+            ]
+          ],
+          "expected": "34373233",
+          "suffix_copy": "34373233",
+          "model": "61207072",
+          "mixed": "34373220"
+        },
+        {
+          "station": 543377,
+          "task": "paraphrase",
+          "records": [
+            [
+              1839999,
+              4723
+            ]
+          ],
+          "expected": "34373233",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 389349,
+          "task": "literal",
+          "records": [
+            [
+              1959999,
+              4546
+            ]
+          ],
+          "expected": "34353436",
+          "suffix_copy": "34353436",
+          "model": "61207072",
+          "mixed": "34353436"
+        },
+        {
+          "station": 389349,
+          "task": "paraphrase",
+          "records": [
+            [
+              1959999,
+              4546
+            ]
+          ],
+          "expected": "34353436",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 124271,
+          "task": "literal",
+          "records": [
+            [
+              2080000,
+              3242
+            ]
+          ],
+          "expected": "33323432",
+          "suffix_copy": "33323432",
+          "model": "61207072",
+          "mixed": "33322040"
+        },
+        {
+          "station": 124271,
+          "task": "paraphrase",
+          "records": [
+            [
+              2080000,
+              3242
+            ]
+          ],
+          "expected": "33323432",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 534931,
+          "task": "literal",
+          "records": [
+            [
+              2200000,
+              6016
+            ]
+          ],
+          "expected": "36303136",
+          "suffix_copy": "36303136",
+          "model": "61207072",
+          "mixed": "36302040"
+        },
+        {
+          "station": 534931,
+          "task": "paraphrase",
+          "records": [
+            [
+              2200000,
+              6016
+            ]
+          ],
+          "expected": "36303136",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 519058,
+          "task": "literal",
+          "records": [
+            [
+              2320000,
+              6849
+            ]
+          ],
+          "expected": "36383439",
+          "suffix_copy": "36383439",
+          "model": "61207374",
+          "mixed": "36383439"
+        },
+        {
+          "station": 519058,
+          "task": "paraphrase",
+          "records": [
+            [
+              2320000,
+              6849
+            ]
+          ],
+          "expected": "36383439",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 341371,
+          "task": "literal",
+          "records": [
+            [
+              2440000,
+              1033
+            ]
+          ],
+          "expected": "31303333",
+          "suffix_copy": "31303333",
+          "model": "61207072",
+          "mixed": "31303333"
+        },
+        {
+          "station": 341371,
+          "task": "paraphrase",
+          "records": [
+            [
+              2440000,
+              1033
+            ]
+          ],
+          "expected": "31303333",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 573491,
+          "task": "literal",
+          "records": [
+            [
+              2560000,
+              4000
+            ]
+          ],
+          "expected": "34303030",
+          "suffix_copy": "34303030",
+          "model": "61207072",
+          "mixed": "34303020"
+        },
+        {
+          "station": 573491,
+          "task": "paraphrase",
+          "records": [
+            [
+              2560000,
+              4000
+            ]
+          ],
+          "expected": "34303030",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 417950,
+          "task": "literal",
+          "records": [
+            [
+              2680000,
+              4960
+            ]
+          ],
+          "expected": "34393630",
+          "suffix_copy": "34393630",
+          "model": "61207072",
+          "mixed": "34393630"
+        },
+        {
+          "station": 417950,
+          "task": "paraphrase",
+          "records": [
+            [
+              2680000,
+              4960
+            ]
+          ],
+          "expected": "34393630",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 115754,
+          "task": "literal",
+          "records": [
+            [
+              2800000,
+              1454
+            ]
+          ],
+          "expected": "31343534",
+          "suffix_copy": "31343534",
+          "model": "61207072",
+          "mixed": "31343534"
+        },
+        {
+          "station": 115754,
+          "task": "paraphrase",
+          "records": [
+            [
+              2800000,
+              1454
+            ]
+          ],
+          "expected": "31343534",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 612288,
+          "task": "literal",
+          "records": [
+            [
+              2920000,
+              1859
+            ]
+          ],
+          "expected": "31383539",
+          "suffix_copy": "31383539",
+          "model": "61207072",
+          "mixed": "31383539"
+        },
+        {
+          "station": 612288,
+          "task": "paraphrase",
+          "records": [
+            [
+              2920000,
+              1859
+            ]
+          ],
+          "expected": "31383539",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        }
+      ]
+    },
+    {
+      "seed": 6301,
+      "length": 4000000,
+      "sha256": "c9a7adb548ee88f72ea8904346b2d1977b0050024604362cbf672148d9de9664",
+      "storage": 44030736,
+      "seconds": 14.86813,
+      "rows": [
+        {
+          "station": 891207,
+          "task": "literal",
+          "records": [
+            [
+              160000,
+              8421
+            ],
+            [
+              3200000,
+              6769
+            ]
+          ],
+          "expected": "36373639",
+          "suffix_copy": "36373639",
+          "model": "61207374",
+          "mixed": "36373639"
+        },
+        {
+          "station": 891207,
+          "task": "paraphrase",
+          "records": [
+            [
+              160000,
+              8421
+            ],
+            [
+              3200000,
+              6769
+            ]
+          ],
+          "expected": "36373639",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 966821,
+          "task": "literal",
+          "records": [
+            [
+              280000,
+              4774
+            ],
+            [
+              3280000,
+              2911
+            ]
+          ],
+          "expected": "32393131",
+          "suffix_copy": "32393131",
+          "model": "61207072",
+          "mixed": "32393131"
+        },
+        {
+          "station": 966821,
+          "task": "paraphrase",
+          "records": [
+            [
+              280000,
+              4774
+            ],
+            [
+              3280000,
+              2911
+            ]
+          ],
+          "expected": "32393131",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 891706,
+          "task": "literal",
+          "records": [
+            [
+              400000,
+              2807
+            ],
+            [
+              3360000,
+              8915
+            ]
+          ],
+          "expected": "38393135",
+          "suffix_copy": "38393135",
+          "model": "61207072",
+          "mixed": "38393135"
+        },
+        {
+          "station": 891706,
+          "task": "paraphrase",
+          "records": [
+            [
+              400000,
+              2807
+            ],
+            [
+              3360000,
+              8915
+            ]
+          ],
+          "expected": "38393135",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 336820,
+          "task": "literal",
+          "records": [
+            [
+              520000,
+              2615
+            ],
+            [
+              3440000,
+              6765
+            ]
+          ],
+          "expected": "36373635",
+          "suffix_copy": "36373635",
+          "model": "61207072",
+          "mixed": "36373635"
+        },
+        {
+          "station": 336820,
+          "task": "paraphrase",
+          "records": [
+            [
+              520000,
+              2615
+            ],
+            [
+              3440000,
+              6765
+            ]
+          ],
+          "expected": "36373635",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 853017,
+          "task": "literal",
+          "records": [
+            [
+              640000,
+              7070
+            ],
+            [
+              3520000,
+              5571
+            ]
+          ],
+          "expected": "35353731",
+          "suffix_copy": "35353731",
+          "model": "61207374",
+          "mixed": "35353731"
+        },
+        {
+          "station": 853017,
+          "task": "paraphrase",
+          "records": [
+            [
+              640000,
+              7070
+            ],
+            [
+              3520000,
+              5571
+            ]
+          ],
+          "expected": "35353731",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 637457,
+          "task": "literal",
+          "records": [
+            [
+              760000,
+              8189
+            ],
+            [
+              3600000,
+              8011
+            ]
+          ],
+          "expected": "38303131",
+          "suffix_copy": "38303131",
+          "model": "61207072",
+          "mixed": "38303131"
+        },
+        {
+          "station": 637457,
+          "task": "paraphrase",
+          "records": [
+            [
+              760000,
+              8189
+            ],
+            [
+              3600000,
+              8011
+            ]
+          ],
+          "expected": "38303131",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 684964,
+          "task": "literal",
+          "records": [
+            [
+              880000,
+              9743
+            ],
+            [
+              3680000,
+              1802
+            ]
+          ],
+          "expected": "31383032",
+          "suffix_copy": "31383032",
+          "model": "61207072",
+          "mixed": "31383032"
+        },
+        {
+          "station": 684964,
+          "task": "paraphrase",
+          "records": [
+            [
+              880000,
+              9743
+            ],
+            [
+              3680000,
+              1802
+            ]
+          ],
+          "expected": "31383032",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 250866,
+          "task": "literal",
+          "records": [
+            [
+              1000000,
+              4279
+            ],
+            [
+              3760000,
+              7965
+            ]
+          ],
+          "expected": "37393635",
+          "suffix_copy": "37393635",
+          "model": "61207072",
+          "mixed": "37393635"
+        },
+        {
+          "station": 250866,
+          "task": "paraphrase",
+          "records": [
+            [
+              1000000,
+              4279
+            ],
+            [
+              3760000,
+              7965
+            ]
+          ],
+          "expected": "37393635",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 636011,
+          "task": "literal",
+          "records": [
+            [
+              1120000,
+              4270
+            ]
+          ],
+          "expected": "34323730",
+          "suffix_copy": "34323730",
+          "model": "61207072",
+          "mixed": "34323730"
+        },
+        {
+          "station": 636011,
+          "task": "paraphrase",
+          "records": [
+            [
+              1120000,
+              4270
+            ]
+          ],
+          "expected": "34323730",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 882385,
+          "task": "literal",
+          "records": [
+            [
+              1240000,
+              8224
+            ]
+          ],
+          "expected": "38323234",
+          "suffix_copy": "38323234",
+          "model": "61207072",
+          "mixed": "38323220"
+        },
+        {
+          "station": 882385,
+          "task": "paraphrase",
+          "records": [
+            [
+              1240000,
+              8224
+            ]
+          ],
+          "expected": "38323234",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 959565,
+          "task": "literal",
+          "records": [
+            [
+              1359999,
+              7726
+            ]
+          ],
+          "expected": "37373236",
+          "suffix_copy": "37373236",
+          "model": "61207072",
+          "mixed": "37373220"
+        },
+        {
+          "station": 959565,
+          "task": "paraphrase",
+          "records": [
+            [
+              1359999,
+              7726
+            ]
+          ],
+          "expected": "37373236",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 281428,
+          "task": "literal",
+          "records": [
+            [
+              1479999,
+              1987
+            ]
+          ],
+          "expected": "31393837",
+          "suffix_copy": "31393837",
+          "model": "61207072",
+          "mixed": "31393837"
+        },
+        {
+          "station": 281428,
+          "task": "paraphrase",
+          "records": [
+            [
+              1479999,
+              1987
+            ]
+          ],
+          "expected": "31393837",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 442858,
+          "task": "literal",
+          "records": [
+            [
+              1599999,
+              2416
+            ]
+          ],
+          "expected": "32343136",
+          "suffix_copy": "32343136",
+          "model": "61207072",
+          "mixed": "32343136"
+        },
+        {
+          "station": 442858,
+          "task": "paraphrase",
+          "records": [
+            [
+              1599999,
+              2416
+            ]
+          ],
+          "expected": "32343136",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 364574,
+          "task": "literal",
+          "records": [
+            [
+              1720000,
+              9676
+            ]
+          ],
+          "expected": "39363736",
+          "suffix_copy": "39363736",
+          "model": "61207072",
+          "mixed": "39363736"
+        },
+        {
+          "station": 364574,
+          "task": "paraphrase",
+          "records": [
+            [
+              1720000,
+              9676
+            ]
+          ],
+          "expected": "39363736",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 635257,
+          "task": "literal",
+          "records": [
+            [
+              1839999,
+              4731
+            ]
+          ],
+          "expected": "34373331",
+          "suffix_copy": "34373331",
+          "model": "61207072",
+          "mixed": "34373331"
+        },
+        {
+          "station": 635257,
+          "task": "paraphrase",
+          "records": [
+            [
+              1839999,
+              4731
+            ]
+          ],
+          "expected": "34373331",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 676938,
+          "task": "literal",
+          "records": [
+            [
+              1959999,
+              7743
+            ]
+          ],
+          "expected": "37373433",
+          "suffix_copy": "37373433",
+          "model": "61207072",
+          "mixed": "37373433"
+        },
+        {
+          "station": 676938,
+          "task": "paraphrase",
+          "records": [
+            [
+              1959999,
+              7743
+            ]
+          ],
+          "expected": "37373433",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 370160,
+          "task": "literal",
+          "records": [
+            [
+              2080000,
+              5066
+            ]
+          ],
+          "expected": "35303636",
+          "suffix_copy": "35303636",
+          "model": "61207072",
+          "mixed": "35303620"
+        },
+        {
+          "station": 370160,
+          "task": "paraphrase",
+          "records": [
+            [
+              2080000,
+              5066
+            ]
+          ],
+          "expected": "35303636",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 256371,
+          "task": "literal",
+          "records": [
+            [
+              2200000,
+              2190
+            ]
+          ],
+          "expected": "32313930",
+          "suffix_copy": "32313930",
+          "model": "61207072",
+          "mixed": "32312040"
+        },
+        {
+          "station": 256371,
+          "task": "paraphrase",
+          "records": [
+            [
+              2200000,
+              2190
+            ]
+          ],
+          "expected": "32313930",
+          "suffix_copy": null,
+          "model": "6f662074",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 454406,
+          "task": "literal",
+          "records": [
+            [
+              2320000,
+              3911
+            ]
+          ],
+          "expected": "33393131",
+          "suffix_copy": "33393131",
+          "model": "61207072",
+          "mixed": "33393131"
+        },
+        {
+          "station": 454406,
+          "task": "paraphrase",
+          "records": [
+            [
+              2320000,
+              3911
+            ]
+          ],
+          "expected": "33393131",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 763028,
+          "task": "literal",
+          "records": [
+            [
+              2440000,
+              3289
+            ]
+          ],
+          "expected": "33323839",
+          "suffix_copy": "33323839",
+          "model": "61207072",
+          "mixed": "33323820"
+        },
+        {
+          "station": 763028,
+          "task": "paraphrase",
+          "records": [
+            [
+              2440000,
+              3289
+            ]
+          ],
+          "expected": "33323839",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 140588,
+          "task": "literal",
+          "records": [
+            [
+              2560000,
+              4418
+            ]
+          ],
+          "expected": "34343138",
+          "suffix_copy": "34343138",
+          "model": "61207072",
+          "mixed": "34343138"
+        },
+        {
+          "station": 140588,
+          "task": "paraphrase",
+          "records": [
+            [
+              2560000,
+              4418
+            ]
+          ],
+          "expected": "34343138",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 393984,
+          "task": "literal",
+          "records": [
+            [
+              2680000,
+              1630
+            ]
+          ],
+          "expected": "31363330",
+          "suffix_copy": "31363330",
+          "model": "61207072",
+          "mixed": "31363330"
+        },
+        {
+          "station": 393984,
+          "task": "paraphrase",
+          "records": [
+            [
+              2680000,
+              1630
+            ]
+          ],
+          "expected": "31363330",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 617981,
+          "task": "literal",
+          "records": [
+            [
+              2800000,
+              6658
+            ]
+          ],
+          "expected": "36363538",
+          "suffix_copy": "36363538",
+          "model": "61207374",
+          "mixed": "36363538"
+        },
+        {
+          "station": 617981,
+          "task": "paraphrase",
+          "records": [
+            [
+              2800000,
+              6658
+            ]
+          ],
+          "expected": "36363538",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        },
+        {
+          "station": 767411,
+          "task": "literal",
+          "records": [
+            [
+              2920000,
+              3915
+            ]
+          ],
+          "expected": "33393135",
+          "suffix_copy": "33393135",
+          "model": "61207072",
+          "mixed": "33393120"
+        },
+        {
+          "station": 767411,
+          "task": "paraphrase",
+          "records": [
+            [
+              2920000,
+              3915
+            ]
+          ],
+          "expected": "33393135",
+          "suffix_copy": null,
+          "model": "666f7220",
+          "mixed": "666f7220"
+        }
+      ]
+    }
+  ]
+}

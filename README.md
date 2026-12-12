@@ -27,6 +27,11 @@ on five follow-ups. Only the absent-record answer was correct. In a separate
 the split read reduced median first-token time from 174 to 69 ms with the same 31/40
 correct answers. Both measurements exclude the cost of loading model weights.
 
+**Try the attention-free model.** The [local demo](recurrent/README.md#try-a-local-continuation)
+generates text without a GPU. In a [separate test of four-byte answers](recurrent/README.md#generating-four-bytes-after-a-four-million-byte-history),
+interpolating output probabilities recovered 46/72 codes from literal prompts
+and 0/72 with changed wording. A literal lookup recovered all 72 with repeated wording.
+
 ## Core Idea
 
 For a fixed query in the indexed coordinates, a min/max box gives the bound

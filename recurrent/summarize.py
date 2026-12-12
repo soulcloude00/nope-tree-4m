@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "stream":
+        return summarize_stream(env, rows, data["probes"])
     if env.get("task") == "age":
         return summarize_age(env, rows, seeds)
     models = ("recurrent", "recurrent_tree", "transformer", "transformer_tree")
@@ -168,6 +170,55 @@ def summarize_age(env, rows, seeds):
             if split == "validation":
                 best = min(policies, key=lambda p: result[f"age/{kind}/validation/{p}"]["bpb"])
                 _check(best == choice, "Policy differs from validation selection")
+    return result
+
+
+def summarize_stream(env, rows, probes):
+    """Check that a validation-only decision produces the recorded test improvements."""
+    selected = env["selected"]
+    _check(len(rows) == 4 and set(selected) == {"8", "16"}, "Missing reader controls")
+    result = {}
+    for split in ("validation", "test"):
+        pair = {r["max_phrases"]:r for r in rows if r["split"] == split}
+        _check(set(pair) == {None, 65536}, "Missing a matched memory cap")
+        full, limited = pair[None], pair[65536]
+        size = env["train"]["corpus"][split]["bytes"] - 1
+        _check(full["checked"] == full["targets"] == limited["targets"] == size,
+               "Incomplete stream verification")
+        deltas, reads = [], 0
+        for width, alpha in selected.items():
+            group = full["calibration"][width]
+            reads += group["count"]
+            scores = group["scores"]
+            if split == "validation":
+                _check(len(scores) == 8 and min(scores, key=lambda x:x["delta_bits"])["alpha"] == alpha,
+                       "Selection differs from validation minimum")
+            else:
+                _check([r["alpha"] for r in scores] == [alpha], "Unexpected test selection")
+            deltas.append(next(item for item in scores if item["alpha"] == alpha))
+        _check(reads == full["remote"], "Inconsistent read counts")
+        expected = full["bpb"] + sum(r["delta_bits"] for r in deltas)/size
+        _check(abs(expected - full["mixed_bpb"]) < 1e-7 and
+               full["mixed_correct"] == full["correct"] + sum(r["delta_correct"] for r in deltas),
+               "Inconsistent calibrated metrics")
+        result["stream/"+split] = dict(limited=limited["bpb"], full=full["bpb"],
+                                        mixed=full["mixed_bpb"], correct=full["mixed_correct"])
+    _check(len(probes) == 3 and len({p["sha256"] for p in probes}) == 3, "Missing histories")
+    for panel in probes:
+        _check(panel["length"] == env["horizon"] and panel["seconds"] > 0, "Invalid prefill")
+        names = {row["station"] for row in panel["rows"]}
+        expected = {(x, task) for x in names for task in ("literal", "paraphrase")}
+        _check(len(names) == 24 and len(panel["rows"]) == 48 and
+               {(r["station"], r["task"]) for r in panel["rows"]} == expected, "Unpaired questions")
+        for r in panel["rows"]:
+            _check(r["expected"] == str(r["records"][-1][1]).encode().hex(), "Incorrect latest code")
+            for method in ("model", "mixed", "suffix_copy"):
+                key = f"stream/{r['task']}/{method}"
+                counts = result.setdefault(key, dict(n=0, correct=0, updated_correct=0))
+                counts["n"] += 1
+                if r[method] == r["expected"]:
+                    counts["correct"] += 1
+                    counts["updated_correct"] += int(len(r["records"]) > 1)
     return result
 
 

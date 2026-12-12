@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:">
+<title>NoPE-Tree · Recurrent text model</title>
+<style>
+:root{--paper:#f7f7f3;--ink:#191d26;--soft:#58616b;--line:#dedfd9;--blue:#3044c7;--tint:#eeefff;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1040px,92%);margin:auto;padding:0 0 40px}
+header,.row,.wordmark,.status,.controls,.hints{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line)}
+.wordmark{gap:10px;font-weight:650;font-size:17px;letter-spacing:-.45px}
+svg{width:29px;color:var(--blue)}
+.status{font:12px var(--mono);color:#266049;gap:8px}
+.status:before{content:"";background:#18865f;width:8px;height:8px;border-radius:50%}
+h1{font:normal clamp(35px,5.4vw,58px)/1.1 Georgia,serif;letter-spacing:-.047em;margin:38px 0 12px}
+p{margin:0;color:var(--soft)}
+.deck{max-width:680px;font-size:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:20px;margin:28px 0}
+.card{border:1px solid var(--line);background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 3px #26272503}
+section,aside{padding:24px}
+label,.label,h2{font-size:15px;letter-spacing:-.25px;font-weight:610;margin:0}
+input,textarea,select,button{font:inherit;color:inherit;accent-color:var(--blue)}
+textarea,input[type=number],select,button{border:1px solid var(--line);background:#fff;border-radius:8px}
+:focus-visible{outline:3px solid #9ba8ff;outline-offset:3px}
+textarea{display:block;width:100%;padding:14px 16px;margin:12px 0;font:20px/1.38 Georgia,serif;min-height:88px;resize:vertical}
+button{cursor:pointer;font-size:13px;font-weight:550;padding:8px 13px}
+button:disabled{opacity:.55;cursor:wait}
+button:hover:not(:disabled){background:var(--tint);border-color:#b4bdf5}
+.hints{gap:7px;flex-wrap:wrap}
+.hints button{background:#f7f7f5;border-color:transparent;font-size:13px;padding:5px 9px}
+small,.mini{color:var(--soft);font:12px/1.4 var(--mono)}
+.controls{gap:16px;margin:22px 0;align-items:flex-end;flex-wrap:wrap}
+.controls label{display:flex;flex-direction:column;gap:7px;flex:1;min-width:75px;font-size:13px}
+.controls label:first-of-type{flex:2;min-width:140px}
+input[type=range]{width:100%;margin:0;height:36px}
+input[type=number],select{padding:5px 9px;height:36px;width:100%;font:14px var(--mono)}
+#go{background:var(--blue);color:white;border:none;padding:12px 23px;font-size:15px;font-weight:600;min-width:144px}
+#go:hover{background:#243099}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 8px 3px 0}
+.layout>div.card{display:flex;flex-direction:column}#answer{border-top:1px solid var(--line);background:#fafafe;min-height:208px;flex:1}
+#sample{margin:16px 0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;font:21px/1.53 Georgia,serif}
+#continuation{color:var(--blue)}
+#note{font-size:13px;min-height:18px}
+#copy{padding:6px 10px}
+aside{align-self:start}
+aside p{font-size:14px;line-height:1.53;margin-top:7px}
+#bars{display:grid;gap:13px;margin:24px 0;min-height:187px;align-content:start}
+.bar{display:grid;grid-template-columns:54px 1fr 55px;align-items:center;gap:10px;font:13px var(--mono);height:27px}
+.bar span:last-child{text-align:right}
+.track{height:10px;border-radius:3px;background:#f1f1f4;overflow:hidden}
+.fill{height:100%;background:#7988eb;border-radius:3px}
+.bar:first-child .fill{background:var(--blue)}
+.spec{border-top:1px solid var(--line);padding-top:20px;margin-top:5px}
+dl{margin:13px 0 18px}
+dl div{display:flex;justify-content:space-between;padding:6px 0;align-items:center}
+dt{font-size:14px;color:var(--soft)}
+dd{font:14px var(--mono);margin:0}
+footer{border-top:1px solid var(--line);padding-top:17px;font-size:13px;display:flex;gap:12px;justify-content:space-between;color:var(--soft);flex-wrap:wrap}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px}.spec{margin:0;border:0;padding:0}#bars{margin-bottom:0}}
+@media(max-width:575px){header{height:60px}.wordmark{font-size:15px}.status{font-size:11px}main{width:94%}h1{margin-top:25px}.layout{gap:14px;margin:20px 0}section,aside{padding:17px}aside{display:block}.spec{margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}.controls{gap:10px}.controls label:first-of-type{flex:0 0 100%}.controls input[type=range]{height:25px}#go{min-width:110px;padding:11px 15px}#sample{font-size:19px}.row{flex-wrap:wrap}}
+</style>
+<main>
+<header>
+  <div class="wordmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 7h7c6 0 3 9 9 9h4M6 25h7c6 0 3-9 9-9"/><g fill="currentColor"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="25" r="3"/><circle cx="26" cy="16" r="3"/></g></svg>NoPE-Tree</div>
+  <span class="status" id="status" role="status">Loading locally</span>
+</header>
+<h1>Recurrent text model</h1>
+<p class="deck">Start a sentence and watch a small model continue it one byte at a time. Try the same seed with phrase memory switched off.</p>
+<div class="layout">
+<div class="card">
+<form id="form">
+<section>
+<div class="row"><label for="prompt">Your opening</label><span class="mini" id="size"></span></div>
+<textarea id="prompt" maxlength="4096" rows="2" required spellcheck="false" placeholder="Start a sentence…">The history of </textarea>
+<div class="hints"><button type="button" data-value="The history of ">History</button><button type="button" data-value="The album was called Zephyr . The album was called ">Repeated phrase</button><button type="button" data-value="The river flows through ">A river</button><button type="button" data-value="Question: What is the capital of France?&#10;Answer: ">A question</button></div>
+<div class="controls">
+<label for="temp"><span class="row">Temperature <output for="temp" id="tval">0.80</output></span><input id="temp" type="range" min="0" max="1.4" step=".05" value=".8"></label>
+<label for="count">New bytes<select id="count"><option>64</option><option selected>160</option><option>256</option><option>512</option></select></label>
+<label for="seed">Seed<input type="number" required id="seed" value="37" min="0" max="4294967295" step="1"></label>
+</div>
+<div class="row"><label><input type="checkbox" id="memory" checked>Phrase memory</label><button type="submit" id="go" disabled>Generate &nbsp; →</button></div>
+</section>
+</form>
+<section id="answer">
+<div class="row"><h2>Continuation</h2><button type="button" id="copy" disabled>Copy text</button></div>
+<div id="sample"><span id="original"></span><span id="continuation"></span></div>
+<p id="note" role="status">Starting the local model…</p>
+</section>
+</div>
+<aside class="card">
+<div><h2>First prediction</h2>
+<p>Five most likely bytes immediately after your opening, before temperature changes the odds.</p>
+<div id="bars" aria-label="Next byte probabilities"></div></div>
+<div class="spec"><h2>Inside the model</h2>
+<dl><div><dt>Parameters</dt><dd>360,960</dd></div><div><dt>Recurrent layers</dt><dd>3</dd></div><div><dt>Attention layers</dt><dd>0</dd></div><div><dt>Training corpus</dt><dd>WikiText-2</dd></div></dl>
+<p>The model carries a running state. Phrase memory also looks up what followed matching text earlier in this sample.</p>
+<p>This prototype can repeat itself and invent facts. It has no instruction training.</p></div>
+</aside>
+</div>
+<footer><span>Runs in this browser. Your prompt stays on this device.</span><span>Local checkpoint · <span id="fingerprint">__DIGEST__</span></span></footer>
+</main>
+<script type="text/plain" id="weights">__WEIGHTS__</script>
+<script type="text/plain" id="engine">__ENGINE__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+let worker, active, ready = false;
+const bytes = text => new TextEncoder().encode(text).length;
+function check() {
+  const n = bytes(el("prompt").value);
+  el("size").textContent = n.toLocaleString() + " / 4,096 bytes";
+  el("prompt").setCustomValidity(n > 4096 ? "Use at most 4,096 UTF-8 bytes." : "");
+  el("go").disabled = !ready || !n || n > 4096;
+  el("tval").textContent = Number(el("temp").value).toFixed(2);
+}
+function nameOf(b) {
+  if (b === 32) return "space";
+  if (b === 10) return "↵";
+  return b >= 33 && b < 127 ? String.fromCharCode(b) : "0x" + b.toString(16).padStart(2, "0");
+}
+function draw(values) {
+  el("bars").replaceChildren();
+  for (const {b, p} of values) {
+    const row = document.createElement("div"), label = document.createElement("span"),
+          track = document.createElement("div"), fill = document.createElement("div"),
+          val = document.createElement("span");
+    row.className = "bar"; label.textContent = nameOf(b);
+    track.className = "track"; fill.className = "fill"; fill.style.width = (100*p)+"%";
+    val.textContent = (100*p).toFixed(1)+"%";
+    track.append(fill); row.append(label, track, val); el("bars").append(row);
+  }
+}
+function fail(message) {
+  el("status").textContent = "Model unavailable";
+  el("note").textContent = message;
+  ready = false;
+  check();
+}
+function start() {
+  if (!ready || !el("form").reportValidity()) return;
+  active = {prompt:el("prompt").value, memory:el("memory").checked,
+            temp:+el("temp").value, count:+el("count").value, seed:+el("seed").value};
+  ready = false; check();
+  el("original").textContent = active.prompt;
+  el("continuation").textContent = "";
+  el("copy").disabled = true; el("copy").textContent = "Copy text";
+  el("status").textContent = "Generating";
+  el("note").textContent = "Reading your opening…";
+  el("bars").replaceChildren();
+  worker.postMessage(active);
+}
+el("form").oninput = check;
+el("form").onsubmit = event => { event.preventDefault(); start(); };
+document.querySelectorAll("[data-value]").forEach(btn => btn.onclick = () => {
+  el("prompt").value = btn.dataset.value; check(); el("prompt").focus();
+});
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("sample").textContent);
+    el("copy").textContent = "Copied";
+  } catch {
+    const range = document.createRange(); range.selectNodeContents(el("sample"));
+    const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    el("copy").textContent = "Text selected";
+  }
+};
+check();
+try {
+  const url = URL.createObjectURL(new Blob([el("engine").textContent], {type:"text/javascript"}));
+  worker = new Worker(url);
+  worker.onerror = () => fail("This browser could not start the offline worker.");
+  worker.onmessage = ({data}) => {
+    if (data.error) return fail(data.error);
+    if (data.ready) { URL.revokeObjectURL(url); ready = true; check(); start(); return; }
+    if (!el("bars").firstChild) draw(data.top);
+    el("continuation").textContent = data.text;
+    if (data.done) {
+      ready = true; check();
+      el("copy").disabled = false;
+      el("status").textContent = "Running offline";
+      el("note").textContent = data.bytes + " bytes · " + Math.round(data.ms) +
+          " ms · seed " + active.seed + " · memory " + (active.memory ? "on" : "off");
+    }
+  };
+  worker.postMessage({weights:el("weights").textContent.trim()});
+} catch (error) { fail(error.message); }
+</script>
+</html>
