@@ -4,6 +4,7 @@ import time
 
 import torch
 
+from history_index import excerpt_prompt
 from .runner import Context, load
 
 
@@ -280,22 +281,6 @@ def compare_decode(model_dir, limit=48, *, bucketed=False):
                 print("DECODE", json.dumps(row), flush=True)
             del ctx
     return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
-
-
-def excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, *, words):
-    """Compose a short native prompt in source order without changing the archive."""
-    sep = tok.encode("\n...\n", add_special_tokens=False)
-    marker = tok.encode("\nEarlier excerpts in source order.\n", add_special_tokens=False)
-    prompt = ids[:lo]
-    if spans:
-        prompt.extend(marker)
-    for a,b in spans:
-        snippet = tok.encode(index.text[a:b], add_special_tokens=False) if words else ids[lo+a:lo+b]
-        prompt.extend(snippet)
-        prompt.extend(sep)
-    prompt.extend(ids[pos:])
-    prompt.extend(suffix)
-    return prompt
 
 
 @torch.inference_mode()

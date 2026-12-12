@@ -4,7 +4,11 @@ Tests:
   1. Perplexity parity: Dense vs H-SSA on 32K real text/code
   2. Chunked-prefill multi-needle NIAH at 256K, 512K, and 1M tokens (using YaRN)
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -20,8 +24,8 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -51,8 +55,11 @@ def eval_1m():
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=dtype, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -138,7 +145,7 @@ def merge_sort(arr):
             for start in range(0, L - 1, chunk_size):
                 end = min(start + chunk_size, L - 1)
                 chunk = input_ids[:, start:end]
-                out = model(input_ids=chunk, cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=chunk, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 del out
 
@@ -146,7 +153,7 @@ def merge_sort(arr):
             next_tok = input_ids[:, -1:]
             generated = []
             for _ in range(max_new_tokens):
-                out = model(input_ids=next_tok, cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=next_tok, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 next_tok = out.logits[:, -1:, :].argmax(dim=-1)
                 tok_id = next_tok.item()

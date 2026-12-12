@@ -192,6 +192,7 @@ def run_controlled_128k(seq_len: int = 131072, num_samples: int = 10, audit: boo
     forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=64, beam_width=64,
         min_root_nodes=65536, radius_weight=1.0, local_window_blocks=16, sink_blocks=1,
         routing_mode="nope", nope_start_dim=64, dense_fallback_len=2048,

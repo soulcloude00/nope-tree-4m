@@ -6,7 +6,7 @@ Runs 3 checks in one go:
   3. Zero-shot Qwen/Qwen3.5-4B surgery test: Dense vs H-SSA on Needle-in-a-Haystack
      at 16K, 64K, and 128K tokens + perplexity comparison!
 
-Run: modal run /Users/hareshk/dev/myllm/hssa/bench_modal.py
+Run: modal run bench_modal.py
 """
 from pathlib import Path
 
@@ -62,7 +62,7 @@ def run_all_tests():
     q = torch.randn(B, H_q, L, D, device=device, dtype=dtype) * 0.5
     k = torch.randn(B, H_kv, L, D, device=device, dtype=dtype) * 0.5
     v = torch.randn(B, H_kv, L, D, device=device, dtype=dtype) * 0.5
-    cfg = HSSAConfig(block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=16, local_window_blocks=8, sink_blocks=1, dense_fallback_len=0)
+    cfg = HSSAConfig(strict_causal=False, block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=16, local_window_blocks=8, sink_blocks=1, dense_fallback_len=0)
 
     tree = build_causal_tree(k, cfg.block_size, cfg.branch_factor)
     blk_idx, n_blks = route_blocks_hierarchical(q, tree, cfg, q_start_pos=0)
@@ -108,7 +108,7 @@ def run_all_tests():
     print("=" * 72)
     print(f"{'Seq Len':>10} | {'Dense SDPA (ms)':>16} | {'H-SSA (ms)':>12} | {'Speedup':>9} | {'H-SSA Mem (GB)':>15}")
     print("-" * 74)
-    bench_cfg = HSSAConfig(block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=32, local_window_blocks=16, sink_blocks=1, dense_fallback_len=0)
+    bench_cfg = HSSAConfig(strict_causal=False, block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=32, local_window_blocks=16, sink_blocks=1, dense_fallback_len=0)
 
     for seq_len in [8192, 32768, 65536, 131072, 262144, 524288, 1048576]:
         torch.cuda.empty_cache()
@@ -167,6 +167,7 @@ def run_all_tests():
     model.eval()
 
     model_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,

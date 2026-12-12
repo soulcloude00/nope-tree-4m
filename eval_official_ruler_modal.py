@@ -7,7 +7,11 @@ scoring functions.
 
 Saves results to `/checkpoints/qwen35-4b-hssa-4m/official_ruler.json`.
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -40,8 +44,8 @@ image = (
         "cd /opt/RULER/scripts/data/synthetic/json && python download_paulgraham_essay.py && bash download_qa_dataset.sh",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 RULER_13_TASKS = [
@@ -118,8 +122,11 @@ def run_official_ruler(lengths: list[int] = [32768, 131072], num_samples: int = 
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -150,16 +157,16 @@ def run_official_ruler(lengths: list[int] = [32768, 131072], num_samples: int = 
             cache = None
             for s0 in range(0, L - 1, 16384):
                 s1 = min(s0 + 16384, L - 1)
-                out = model(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 del out
-            out = model(input_ids=x[:, -1:], cache=cache, use_cache=True, logits_to_keep=1)
+            out = forward(input_ids=x[:, -1:], cache=cache, use_cache=True, logits_to_keep=1)
             gen = [out.logits[:, -1, :].argmax(dim=-1).item()]
             cache = out.past_key_values
             for _ in range(max_new - 1):
                 if gen[-1] == tok.eos_token_id:
                     break
-                out = model(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 gen.append(out.logits[:, -1, :].argmax(dim=-1).item())
             del cache, out

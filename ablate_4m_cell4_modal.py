@@ -2,7 +2,11 @@
   2-level tree (min_root_nodes=4096) + Full RoPE+NoPE dims (routing_mode="full")
 to isolate NoPE-only vs Full RoPE+NoPE at fixed tree depth!
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 app = modal.App("nope-tree-4m-cell4")
@@ -12,8 +16,8 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("transformers==5.26.0", "torch==2.15.0", "accelerate==1.16.0", "huggingface_hub")
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -37,9 +41,12 @@ def run_cell4():
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     # Exact 4th cell: 2-level tree (min_root_nodes=4096) + Full RoPE+NoPE dims (routing_mode="full")
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -95,16 +102,16 @@ def run_cell4():
         for s0 in range(0, L - 1, 32768):
             s1 = min(s0 + 32768, L - 1)
             cpos = torch.arange(s0, s1, device=device, dtype=torch.long)
-            out = model(input_ids=x[:, s0:s1], cache_position=cpos, cache=cache, use_cache=True, logits_to_keep=1)
+            out = forward(input_ids=x[:, s0:s1], cache_position=cpos, cache=cache, use_cache=True, logits_to_keep=1)
             cache = out.past_key_values
-            cache.get_seq_length = lambda layer_idx=None: first_buf.seq_len
+            cache.get_seq_length = lambda *args, **kwargs: first_buf.seq_len
             del out
         t_prefill = time.perf_counter() - t0
         nt = x[:, -1:]
         cp = L - 1
         gen = []
         for _ in range(64):
-            out = model(input_ids=nt, cache_position=torch.tensor([cp], device=device), cache=cache, use_cache=True, logits_to_keep=1)
+            out = forward(input_ids=nt, cache_position=torch.tensor([cp], device=device), cache=cache, use_cache=True, logits_to_keep=1)
             cache = out.past_key_values
             nt = out.logits[:, -1:, :].argmax(dim=-1)
             tid = nt.item()

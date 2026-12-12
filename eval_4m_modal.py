@@ -64,6 +64,7 @@ def eval_4m():
     forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -140,7 +141,7 @@ def eval_4m():
                 )
                 cache = out.past_key_values
                 # Keep HF's cache.get_seq_length() in sync with our zero-copy FP8 KV buffer
-                cache.get_seq_length = lambda layer_idx=None: first_fp8_buf.seq_len
+                cache.get_seq_length = lambda *args, **kwargs: first_fp8_buf.seq_len
                 del out
 
             t_prefill = time.perf_counter() - t0

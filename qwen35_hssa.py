@@ -25,7 +25,75 @@ from hssa_core import (
 )
 
 
-class HSSAFp8KVBuffer:
+class _BoxCache:
+    """Maintain identical bounds for the resident and host-backed caches."""
+
+    def _init_index(self, batch, heads, dim, device, stream_cfg):
+        self.incremental = None
+        self.max_blocks = (self.max_len + self.block_size - 1) // self.block_size
+        if stream_cfg is not None:
+            from incremental_tree import IncrementalTree
+
+            if (self.block_size, self.branch_factor) != (
+                    stream_cfg.block_size, stream_cfg.branch_factor):
+                raise ValueError("Index and cache geometry disagree")
+            self.min_root_nodes = stream_cfg.min_root_nodes
+            # Only shape and device are used. Never allocate a dense GPU cache for offload.
+            shape = torch.empty((), device=device).expand(batch, heads, self.max_len, dim)
+            self.incremental = IncrementalTree(shape, stream_cfg)
+        else:
+            self.leaf_min = torch.empty(batch, heads, self.max_blocks, dim, dtype=torch.bfloat16, device=device)
+            self.leaf_max = torch.empty_like(self.leaf_min)
+        self.reset()
+
+    def reset(self):
+        self.seq_len = 0
+        self.index_complete = True
+        self.owner = None
+        if self.incremental is not None:
+            self.incremental.reset()
+            return
+        self.leaf_min.fill_(float("inf"))
+        self.leaf_max.fill_(float("-inf"))
+        self._cached_tree = None
+
+    def _index(self, start, keys):
+        if self.incremental is not None:
+            return self.incremental.append(start, keys)
+        size = self.block_size
+        end = start + keys.size(2)
+        # Merge one incomplete page, then reduce all complete pages in one batch.
+        if start % size:
+            page = start // size
+            count = min(size - start % size, keys.size(2))
+            part = keys[:, :, :count]
+            lo, hi = self.leaf_min[:, :, page], self.leaf_max[:, :, page]
+            lo.copy_(torch.minimum(lo, part.amin(2)))
+            hi.copy_(torch.maximum(hi, part.amax(2)))
+            start += count
+        if end > start:
+            page, count = start // size, (end-start) // size
+            rest = keys[:, :, -(end-start):]
+            if count:
+                full = rest[:, :, :count*size].unflatten(2, (count, size))
+                self.leaf_min[:, :, page:page+count] = full.amin(3)
+                self.leaf_max[:, :, page:page+count] = full.amax(3)
+            if end % size:
+                tail = rest[:, :, count*size:]
+                self.leaf_min[:, :, page+count] = tail.amin(2)
+                self.leaf_max[:, :, page+count] = tail.amax(2)
+
+        pages = (end+size-1)//size
+        # In a one-row append the changing last page is always local.
+        if keys.size(2) == 1 and self._cached_tree is not None and self._cached_tree[0] == pages:
+            return self._cached_tree[1]
+        tree = build_tree_from_minmax(self.leaf_min[:, :, :pages], self.leaf_max[:, :, :pages],
+                                     branch_factor=self.branch_factor, min_root_nodes=self.min_root_nodes)
+        self._cached_tree = pages, tree
+        return tree
+
+
+class HSSAFp8KVBuffer(_BoxCache):
     """Preallocated KV with BF16 leaf bounds. Also supports matched BF16 controls."""
 
     def __init__(
@@ -53,25 +121,7 @@ class HSSAFp8KVBuffer:
         self.k_buf = torch.empty(batch_size, num_kv_heads, max_len, head_dim, dtype=dtype, device=device)
         self.v_buf = torch.empty_like(self.k_buf)
 
-        self.incremental = None
-        if stream_cfg is not None:
-            from incremental_tree import IncrementalTree
-            self.incremental = IncrementalTree(self.k_buf, stream_cfg)
-            return
-        max_blocks = (max_len + block_size - 1) // block_size
-        self.leaf_min = torch.full((batch_size, num_kv_heads, max_blocks, head_dim), float("inf"), dtype=torch.bfloat16, device=device)
-        self.leaf_max = torch.full((batch_size, num_kv_heads, max_blocks, head_dim), float("-inf"), dtype=torch.bfloat16, device=device)
-        self._cached_tree: tuple[int, list[tuple[torch.Tensor, torch.Tensor]]] | None = None
-
-    def reset(self):
-        self.seq_len = 0
-        self.index_complete = True
-        if self.incremental is not None:
-            self.incremental.reset()
-            return
-        self.leaf_min.fill_(float("inf"))
-        self.leaf_max.fill_(float("-inf"))
-        self._cached_tree = None
+        self._init_index(batch_size, num_kv_heads, head_dim, device, stream_cfg)
 
     def append(self, new_k: torch.Tensor, new_v: torch.Tensor, *, index=True):
         """Write the next chunk in place. A dense-only trial never builds the routing tree."""
@@ -96,54 +146,11 @@ class HSSAFp8KVBuffer:
             self.index_complete = False
             return self.k_buf[:, :, :end, :], self.v_buf[:, :, :end, :], None
 
-        if self.incremental is not None:
-            tree = self.incremental.append(start, new_k)
-            return self.k_buf[:, :, :end, :], self.v_buf[:, :, :end, :], tree
-
-        # Update leaf [min, max] incrementally in BF16 for only the touched blocks
-        B_blk = self.block_size
-        first_blk = start // B_blk
-        last_blk = (end - 1) // B_blk
-
-        # Fast path when aligned to block boundaries (normal chunked prefill)
-        if start % B_blk == 0 and L_new >= B_blk:
-            n_full = L_new // B_blk
-            full_len = n_full * B_blk
-            k_full = new_k[:, :, :full_len, :].view(new_k.shape[0], new_k.shape[1], n_full, B_blk, new_k.shape[3])
-            self.leaf_min[:, :, first_blk : first_blk + n_full, :] = k_full.amin(dim=3)
-            self.leaf_max[:, :, first_blk : first_blk + n_full, :] = k_full.amax(dim=3)
-            rem = L_new - full_len
-            if rem > 0:
-                tail = new_k[:, :, full_len:, :]
-                tb = first_blk + n_full
-                self.leaf_min[:, :, tb, :] = tail.amin(dim=2)
-                self.leaf_max[:, :, tb, :] = tail.amax(dim=2)
-        else:
-            # General path (decode L_new=1 or unaligned chunk)
-            for b_idx in range(first_blk, last_blk + 1):
-                b_start = max(start, b_idx * B_blk) - start
-                b_end = min(end, (b_idx + 1) * B_blk) - start
-                seg = new_k[:, :, b_start:b_end, :]
-                self.leaf_min[:, :, b_idx, :] = torch.minimum(self.leaf_min[:, :, b_idx, :], seg.amin(dim=2))
-                self.leaf_max[:, :, b_idx, :] = torch.maximum(self.leaf_max[:, :, b_idx, :], seg.amax(dim=2))
-
-        num_leaf = (end + B_blk - 1) // B_blk
-        # Reuse upper tree during decode until a new block is created
-        if L_new == 1 and self._cached_tree is not None and self._cached_tree[0] == num_leaf:
-            tree = self._cached_tree[1]
-        else:
-            tree = build_tree_from_minmax(
-                self.leaf_min[:, :, :num_leaf, :],
-                self.leaf_max[:, :, :num_leaf, :],
-                branch_factor=self.branch_factor,
-                min_root_nodes=self.min_root_nodes,
-            )
-            self._cached_tree = (num_leaf, tree)
-
+        tree = self._index(start, new_k)
         return self.k_buf[:, :, :end, :], self.v_buf[:, :, :end, :], tree
 
 
-class HSSACpuOffloadKVBuffer:
+class HSSACpuOffloadKVBuffer(_BoxCache):
     """CPU-offloaded FP8 KV cache and GPU-resident bounding-box tree.
 
     Stores KV in pinned host memory, then stages the union of selected
@@ -160,163 +167,100 @@ class HSSACpuOffloadKVBuffer:
         device: torch.device,
         batch_size: int = 1,
         min_root_nodes: int = 4096,
+        stream_cfg: HSSAConfig | None = None,
+        mapped: bool = False,
     ):
-        assert batch_size == 1, "HSSACpuOffloadKVBuffer currently supports batch_size=1"
-        self.max_len = max_len
-        self.num_kv_heads = num_kv_heads
-        self.head_dim = head_dim
-        self.block_size = block_size
-        self.branch_factor = branch_factor
-        self.min_root_nodes = min_root_nodes
-        self.device = device
-        self.seq_len = 0
+        if batch_size != 1:
+            raise ValueError("Host offload requires one sequence")
+        self.max_len, self.num_kv_heads, self.head_dim = max_len, num_kv_heads, head_dim
+        self.block_size, self.branch_factor, self.min_root_nodes = block_size, branch_factor, min_root_nodes
+        self.device = torch.device(device)
+        self.read = "sparse"
+        self.mapped = mapped
+        if mapped and (self.device.type != "cuda" or block_size != 64 or head_dim != 256):
+            raise ValueError("Mapped reads require CUDA and 64 x 256 FP8 pages")
+        self._init_index(batch_size, num_kv_heads, head_dim, device, stream_cfg)
+        self.k_cpu = torch.empty(num_kv_heads, self.max_blocks, block_size, head_dim,
+                                 dtype=torch.float8_e4m3fn, pin_memory=self.device.type == "cuda")
+        self.v_cpu = torch.empty_like(self.k_cpu, pin_memory=self.device.type == "cuda")
 
-        self.max_blocks = (max_len + block_size - 1) // block_size
-        # Block-major pinned host RAM for fast contiguous per-block DMA
-        self.k_cpu = torch.empty(
-            (num_kv_heads, self.max_blocks, block_size, head_dim),
-            dtype=torch.float8_e4m3fn,
-            pin_memory=True,
-        )
-        self.v_cpu = torch.empty(
-            (num_kv_heads, self.max_blocks, block_size, head_dim),
-            dtype=torch.float8_e4m3fn,
-            pin_memory=True,
-        )
+    def _stage(self, blocks):
+        # One list across heads. Including the head in the address makes two
+        # identical logical pages from different heads physically distinct.
+        offsets = torch.arange(self.num_kv_heads, device=blocks.device)[:, None, None] * self.max_blocks
+        addresses = offsets + blocks[0].clamp_min(0)
+        if blocks.size(2) == 1:
+            # No cross-tile duplicates during decode. Skip the dynamic-size sort and sync.
+            pages = addresses.flatten()
+            inverse = torch.arange(pages.numel(), device=blocks.device).view_as(addresses)
+        else:
+            pages, inverse = torch.unique(addresses, return_inverse=True)
+        slots = inverse[None].int().masked_fill_(blocks < 0, -1)
+        k, v = self.k_cpu.flatten(0, 1), self.v_cpu.flatten(0, 1)
+        if self.mapped:
+            from hssa_core import pull_mapped_pages
+            k, v = pull_mapped_pages(pages, k, v)
+        else:
+            ids = pages.cpu()
+            def gather(bank):
+                # Index bytes so even CPU builds without FP8 indexing work.
+                return bank.view(torch.uint8).index_select(0, ids).view(bank.dtype).to(self.device)
+            k, v = gather(k), gather(v)
 
-        # Tiny GPU-resident leaf bounds (~2.0 GB across all 8 layers at 4M tokens)
-        self.leaf_min = torch.full(
-            (1, num_kv_heads, self.max_blocks, head_dim), float("inf"), dtype=torch.bfloat16, device=device
-        )
-        self.leaf_max = torch.full(
-            (1, num_kv_heads, self.max_blocks, head_dim), float("-inf"), dtype=torch.bfloat16, device=device
-        )
-        self._cached_tree: tuple[int, list[tuple[torch.Tensor, torch.Tensor]]] | None = None
+        def shared(bank):
+            # Absolute slot IDs and a zero head stride address one compact bank.
+            return bank.view(1, 1, -1, self.head_dim).expand(1, self.num_kv_heads, -1, -1)
+        return shared(k), shared(v), slots
 
-    def reset(self):
-        self.seq_len = 0
-        self.leaf_min.fill_(float("inf"))
-        self.leaf_max.fill_(float("-inf"))
-        self._cached_tree = None
-
-    def append_and_attend(
-        self,
-        q: torch.Tensor,
-        new_k: torch.Tensor,
-        new_v: torch.Tensor,
-        cfg: HSSAConfig,
-        sm_scale: float,
-    ) -> torch.Tensor:
-        """Append new BF16 K/V to pinned CPU RAM, update GPU tree, stage selected blocks, run Triton."""
-        L_new = new_k.shape[2]
+    def append(self, new_k, new_v):
+        """Add keys and values to host storage and return the current GPU routing index."""
+        if (new_k.ndim != 4 or new_k.shape != new_v.shape or new_k.shape[:2] != (1, self.num_kv_heads)
+                or new_k.size(-1) != self.head_dim or not new_k.size(2)):
+            raise ValueError("Expected matching single-sequence keys and values")
         start = self.seq_len
-        end = start + L_new
-        assert end <= self.max_len, f"CPU-offload KV overflow: {end} > {self.max_len}"
-        B_blk = self.block_size
-
-        # 1. Quantize to FP8 on GPU (halves PCIe transfer) and copy to pinned CPU blocks
-        k_fp8_cpu = new_k[0].clamp(-440.0, 440.0).to(torch.float8_e4m3fn).to("cpu")
-        v_fp8_cpu = new_v[0].clamp(-440.0, 440.0).to(torch.float8_e4m3fn).to("cpu")
-
-        first_blk = start // B_blk
-        last_blk = (end - 1) // B_blk
-        if start % B_blk == 0 and L_new >= B_blk:
-            n_full = L_new // B_blk
-            full_len = n_full * B_blk
-            self.k_cpu[:, first_blk : first_blk + n_full] = k_fp8_cpu[:, :full_len].view(
-                self.num_kv_heads, n_full, B_blk, self.head_dim
-            )
-            self.v_cpu[:, first_blk : first_blk + n_full] = v_fp8_cpu[:, :full_len].view(
-                self.num_kv_heads, n_full, B_blk, self.head_dim
-            )
-            # Update GPU leaf bounds for full blocks
-            k_full_gpu = new_k[:, :, :full_len, :].view(1, self.num_kv_heads, n_full, B_blk, self.head_dim)
-            self.leaf_min[:, :, first_blk : first_blk + n_full, :] = k_full_gpu.amin(dim=3)
-            self.leaf_max[:, :, first_blk : first_blk + n_full, :] = k_full_gpu.amax(dim=3)
-            rem = L_new - full_len
-            if rem > 0:
-                tb = first_blk + n_full
-                self.k_cpu[:, tb, :rem] = k_fp8_cpu[:, full_len:]
-                self.v_cpu[:, tb, :rem] = v_fp8_cpu[:, full_len:]
-                tail_gpu = new_k[:, :, full_len:, :]
-                self.leaf_min[:, :, tb, :] = tail_gpu.amin(dim=2)
-                self.leaf_max[:, :, tb, :] = tail_gpu.amax(dim=2)
-        else:
-            for b_idx in range(first_blk, last_blk + 1):
-                seg_start = max(start, b_idx * B_blk)
-                seg_end = min(end, (b_idx + 1) * B_blk)
-                src0, src1 = seg_start - start, seg_end - start
-                dst0, dst1 = seg_start - b_idx * B_blk, seg_end - b_idx * B_blk
-                self.k_cpu[:, b_idx, dst0:dst1] = k_fp8_cpu[:, src0:src1]
-                self.v_cpu[:, b_idx, dst0:dst1] = v_fp8_cpu[:, src0:src1]
-                seg_gpu = new_k[:, :, src0:src1, :]
-                self.leaf_min[:, :, b_idx, :] = torch.minimum(self.leaf_min[:, :, b_idx, :], seg_gpu.amin(dim=2))
-                self.leaf_max[:, :, b_idx, :] = torch.maximum(self.leaf_max[:, :, b_idx, :], seg_gpu.amax(dim=2))
-
+        end = start + new_k.size(2)
+        if end > self.max_len:
+            raise ValueError(f"CPU-offload KV overflow: {end} > {self.max_len}")
+        tree = self._index(start, new_k)
+        for bank, chunk in ((self.k_cpu, new_k), (self.v_cpu, new_v)):
+            data = chunk[0].clamp(-440., 440.).to(bank.dtype).contiguous()
+            bank.flatten(1, 2)[:, start:end].copy_(data)
         self.seq_len = end
-        num_leaf = (end + B_blk - 1) // B_blk
-        q_start_pos = end - q.shape[2]
+        return tree
 
-        # 2. Short sequence fast path: stage all blocks (<2 MB) and run dense SDPA
-        budget_tokens = (cfg.sink_blocks + cfg.top_k_blocks + cfg.local_window_blocks + 2) * B_blk
-        if end <= max(cfg.dense_fallback_len, budget_tokens):
-            k_d = self.k_cpu[:, :num_leaf].reshape(1, self.num_kv_heads, num_leaf * B_blk, self.head_dim)[:, :, :end].to(
-                self.device, non_blocking=True
-            ).to(q.dtype)
-            v_d = self.v_cpu[:, :num_leaf].reshape(1, self.num_kv_heads, num_leaf * B_blk, self.head_dim)[:, :, :end].to(
-                self.device, non_blocking=True
-            ).to(q.dtype)
-            G = q.shape[1] // self.num_kv_heads
-            k_exp = k_d.repeat_interleave(G, dim=1)
-            v_exp = v_d.repeat_interleave(G, dim=1)
-            if q.shape[2] == 1:
-                return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=False, scale=sm_scale)
-            if q.shape[2] == end and q_start_pos == 0:
-                return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, is_causal=True, scale=sm_scale)
-            q_pos = torch.arange(q_start_pos, end, device=self.device)[:, None]
-            k_pos = torch.arange(end, device=self.device)[None, :]
-            return torch.nn.functional.scaled_dot_product_attention(q, k_exp, v_exp, attn_mask=(k_pos <= q_pos), scale=sm_scale)
+    def append_and_attend(self, q, new_k, new_v, cfg, sm_scale):
+        """Stage the union of selected pages, retaining logical offsets for masking."""
+        if (q.ndim != 4 or q.size(0) != 1 or q.size(1) % self.num_kv_heads
+                or q.shape[2:] != new_k.shape[2:] or cfg.block_size != self.block_size):
+            raise ValueError("Expected matching single-sequence Q, K, V and page geometry")
+        start = self.seq_len
+        tree = self.append(new_k, new_v)
+        end = self.seq_len
+        budget = (cfg.sink_blocks + cfg.top_k_blocks + cfg.local_window_blocks + 2) * self.block_size
+        if end <= max(cfg.dense_fallback_len, budget):
+            def fetch(bank):
+                return bank.flatten(1, 2)[None, :, :end].to(self.device)
+            return dense_chunk(q, fetch(self.k_cpu), fetch(self.v_cpu), sm_scale)
 
-        # 3. Build / reuse GPU 2-level bounding-box tree and route selected blocks
-        if L_new == 1 and self._cached_tree is not None and self._cached_tree[0] == num_leaf:
-            tree = self._cached_tree[1]
-        else:
-            tree = build_tree_from_minmax(
-                self.leaf_min[:, :, :num_leaf, :],
-                self.leaf_max[:, :, :num_leaf, :],
-                branch_factor=self.branch_factor,
-                min_root_nodes=self.min_root_nodes,
-            )
-            self._cached_tree = (num_leaf, tree)
+        if self.read == "full":
+            def stage(bank):
+                # Transfer each contiguous head once. Only one layer needs
+                # temporary resident KV, even when the entire model is offloaded.
+                dest = q.new_empty(1, self.num_kv_heads, end, self.head_dim, dtype=bank.dtype)
+                for head, source in enumerate(bank.flatten(1, 2)):
+                    dest[0, head].copy_(source[:end], non_blocking=q.is_cuda)
+                return dest
+            k, v = stage(self.k_cpu), stage(self.v_cpu)
+            if q.is_cuda:
+                from qwen_kernels import full_read_fp8
+                return full_read_fp8(q, k, v, sm_scale)
+            return dense_chunk(q, k, v, sm_scale)
 
-        orig_indices, num_blocks = route_blocks_hierarchical(q, tree, cfg, q_start_pos=q_start_pos)
-
-        # 4. Find unique selected block IDs per KV head, DMA-stage ONLY those blocks to GPU
-        uniq_per_head = []
-        stage_idx_list = []
-        for h in range(self.num_kv_heads):
-            oi = orig_indices[0, h]  # [N_q_tiles, M_max]
-            valid = oi >= 0
-            u_h = torch.unique(oi[valid])
-            uniq_per_head.append(u_h)
-            si = torch.searchsorted(u_h, oi.clamp(min=0)).to(torch.int32)
-            si = torch.where(valid, si, torch.full_like(si, -1))
-            stage_idx_list.append(si)
-
-        stage_indices = torch.stack(stage_idx_list, dim=0).unsqueeze(0)  # [1, H_kv, N_q_tiles, M_max]
-        U_max = max(int(u.numel()) for u in uniq_per_head)
-
-        k_stage = torch.empty((1, self.num_kv_heads, U_max, B_blk, self.head_dim), dtype=torch.float8_e4m3fn, device=self.device)
-        v_stage = torch.empty((1, self.num_kv_heads, U_max, B_blk, self.head_dim), dtype=torch.float8_e4m3fn, device=self.device)
-        for h, u_h in enumerate(uniq_per_head):
-            u_len = int(u_h.numel())
-            u_cpu = u_h.to("cpu", dtype=torch.long)
-            k_stage[0, h, :u_len].copy_(self.k_cpu[h, u_cpu], non_blocking=False)
-            v_stage[0, h, :u_len].copy_(self.v_cpu[h, u_cpu], non_blocking=False)
-
-        k_stage_flat = k_stage.view(1, self.num_kv_heads, U_max * B_blk, self.head_dim)
-        v_stage_flat = v_stage.view(1, self.num_kv_heads, U_max * B_blk, self.head_dim)
-
+        if self.read == "individual":
+            from dataclasses import replace
+            cfg = replace(cfg, q_block_size=1, heads_per_program=q.size(1)//self.num_kv_heads)
+        orig_indices, num_blocks = route_blocks_hierarchical(q, tree, cfg, q_start_pos=start)
+        k_stage_flat, v_stage_flat, stage_indices = self._stage(orig_indices)
         return hssa_block_sparse_triton_staged(
             q,
             k_stage_flat,
@@ -327,7 +271,7 @@ class HSSACpuOffloadKVBuffer:
             L_k=end,
             sm_scale=sm_scale,
             cfg=cfg,
-            q_start_pos=q_start_pos,
+            q_start_pos=start,
         )
 
 
@@ -509,7 +453,7 @@ def cached_forward(model):
     import inspect
 
     params = inspect.signature(model.forward).parameters
-    key = next((name for name in ("past_key_values", "cache") if name in params), None)
+    key = next((name for name in ("cache", "past_key_values") if name in params), None)
     if key is None:
         raise ValueError("Cannot identify the model's cache argument")
 
@@ -581,7 +525,14 @@ def reset_fp8_kv_cache(model: nn.Module):
                 layer.self_attn.fp8_kv.reset()
 
 
-def enable_cpu_offload_kv_cache(model: nn.Module, max_len: int, device: torch.device | None = None):
+def offload_config():
+    """The strict Qwen3.5-4B configuration used by the host benchmark and server."""
+    return HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64, radius_weight=.10,
+                      strict_causal=True, fused_children=True, heads_per_program=2)
+
+
+def enable_cpu_offload_kv_cache(model: nn.Module, max_len: int, device: torch.device | None = None,
+                                *, incremental=False, mapped=False):
     """Attach CPU-offloaded FP8 KV + GPU-resident 2-level tree buffers to all H-SSA layers."""
     for layer in get_qwen35_layers(model):
         if hasattr(layer, "self_attn") and isinstance(layer.self_attn, Qwen3_5HSSAAttention):
@@ -596,6 +547,8 @@ def enable_cpu_offload_kv_cache(model: nn.Module, max_len: int, device: torch.de
                 branch_factor=attn.hssa_cfg.branch_factor,
                 device=dev,
                 min_root_nodes=attn.hssa_cfg.min_root_nodes,
+                stream_cfg=attn.hssa_cfg if incremental else None,
+                mapped=mapped,
             )
 
 
@@ -604,3 +557,123 @@ def reset_cpu_offload_kv_cache(model: nn.Module):
         if hasattr(layer, "self_attn") and isinstance(layer.self_attn, Qwen3_5HSSAAttention):
             if layer.self_attn.cpu_kv is not None:
                 layer.self_attn.cpu_kv.reset()
+
+
+class OffloadedSession:
+    """One model owner, optionally sharing an unchanged prefix across independent turns.
+
+    The pinned cache is append-only for each turn. Only small recurrent tensors
+    and unfinished index nodes need snapshots. Never share a session across users.
+    """
+
+    def __init__(self, model, chunk=16384):
+        self.buffers = [layer.self_attn.cpu_kv for layer in get_qwen35_layers(model)
+                        if isinstance(getattr(layer, "self_attn", None), Qwen3_5HSSAAttention)]
+        if not self.buffers or any(buf is None for buf in self.buffers):
+            raise ValueError("Enable host KV on every patched layer before generation")
+        if chunk < 1:
+            raise ValueError("Expected a positive chunk length")
+        self.capacity = min(b.max_len for b in self.buffers)
+        self.forward = cached_forward(model)
+        self.chunk = chunk
+        self.prefix = None
+        self.length = 0
+
+    def _check(self, x, reserve):
+        if x.ndim != 2 or x.size(0) != 1 or not x.size(1):
+            raise ValueError("Expected one nonempty token sequence")
+        if x.size(1) + reserve > self.capacity:
+            raise ValueError(f"{x.size(1)} prompt + {reserve} reserved tokens exceed capacity {self.capacity}")
+
+    def _step(self, ids, cache, offset, read="sparse"):
+        end = offset + ids.size(1)
+        # Each layer applies its own mask. Avoid a full quadratic attention mask.
+        pos = torch.arange(offset, end, device=ids.device)[None]
+        masks = {"linear_attention": None, "full_attention": None}
+        for buf in self.buffers:
+            buf.read = read
+        try:
+            result = self.forward(ids, cache=cache, position_ids=pos, attention_mask=masks,
+                                  use_cache=True, logits_to_keep=1)
+        finally:
+            for buf in self.buffers:
+                buf.read = "sparse"
+        if cache is not None and result.past_key_values is not cache:
+            raise RuntimeError("Recurrent state was replaced during generation")
+        cache = result.past_key_values
+        if any(buf.seq_len != end for buf in self.buffers):
+            raise RuntimeError("Recurrent and offloaded attention offsets diverged")
+        first = self.buffers[0]
+        cache.get_seq_length = lambda *args, **kwargs: first.seq_len
+        return result.logits[:, -1], cache, end
+
+    def clear(self):
+        self.length = 0
+        self.prefix = None
+        self._pending = []
+        for buf in self.buffers:
+            buf.reset()
+
+    @torch.inference_mode()
+    def remember(self, prompt):
+        """Replace the saved history, leaving room for at least one additional token."""
+        self._check(prompt, 1)
+        if any(b.incremental is None for b in self.buffers):
+            raise ValueError("Prefix reuse needs the strict incremental index")
+        self.clear()
+        cache, end = None, 0
+        for ids in prompt.split(self.chunk, dim=1):
+            _, cache, end = self._step(ids, cache, end)
+        self.prefix = cache
+        self.length = end
+        self._pending = [b.incremental.pending.copy() for b in self.buffers]
+        self._owner = object()
+        for b in self.buffers:
+            b.owner = self._owner
+
+    def _restart(self):
+        from copy import deepcopy
+
+        if self.prefix is None:
+            self.clear()
+            return None
+        if any(buf.owner is not self._owner for buf in self.buffers):
+            raise RuntimeError("Another request has replaced this prefix")
+        # Completed pages are immutable. Strict routing ignores stale tail
+        # slots until they are overwritten and complete in this branch.
+        for buf, pending in zip(self.buffers, self._pending):
+            buf.seq_len = buf.incremental.length = self.length
+            buf.incremental.pending = pending.copy()
+        return deepcopy(self.prefix)
+
+    @torch.inference_mode()
+    def generate(self, prompt, *, max_new, stop, read="sparse"):
+        """Greedy inference from one new prompt or continuation of the saved prefix."""
+        import time
+
+        if type(max_new) is not int or max_new < 1:
+            raise ValueError("Expected a positive integer generation length")
+        self._check(prompt, self.length + max_new)
+        if read not in ("sparse", "individual", "full") or (read != "sparse" and prompt.size(1) > 512):
+            raise ValueError("Individual or full readout requires a suffix of at most 512 tokens")
+        if prompt.is_cuda:
+            torch.cuda.synchronize(prompt.device)
+        start = time.perf_counter()
+        cache, offset = self._restart(), self.length
+        for part in prompt.split(self.chunk, dim=1):
+            logits, cache, offset = self._step(part, cache, offset, read)
+        token = logits.argmax(-1, keepdim=True)
+        tid = token.item()
+        first = time.perf_counter()
+        output = []
+        reason = "length"
+        for i in range(max_new):
+            if tid in stop:
+                reason = "stop"
+                break
+            output.append(tid)
+            if i+1 < max_new:
+                logits, cache, offset = self._step(token, cache, offset)
+                token = logits.argmax(-1, keepdim=True)
+                tid = token.item()
+        return output, reason, first-start, time.perf_counter()-start

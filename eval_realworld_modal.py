@@ -86,8 +86,11 @@ def run_final_bench():
     tok = AutoTokenizer.from_pretrained(BASE_ID)
     model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=dtype, device_map={"": 0})
     model.eval()
+    from qwen35_hssa import cached_forward
+    forward = cached_forward(model)
 
     hssa_cfg = HSSAConfig(
+        strict_causal=False,  # preserve the historical control
         block_size=64,
         q_block_size=32,
         branch_factor=16,
@@ -152,14 +155,14 @@ def run_final_bench():
                 L = x.shape[1]
                 for s0 in range(0, L - 1, 16384):
                     s1 = min(s0 + 16384, L - 1)
-                    out = model(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
+                    out = forward(input_ids=x[:, s0:s1], cache=cache, use_cache=True, logits_to_keep=1)
                     cache = out.past_key_values
                     del out
-                out = model(input_ids=x[:, -1:], cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=x[:, -1:], cache=cache, use_cache=True, logits_to_keep=1)
                 gen = [out.logits[:, -1, :].argmax(dim=-1).item()]
                 cache = out.past_key_values
                 for _ in range(5):
-                    out = model(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
+                    out = forward(input_ids=torch.tensor([[gen[-1]]], device=device), cache=cache, use_cache=True, logits_to_keep=1)
                     cache = out.past_key_values
                     tid = out.logits[:, -1, :].argmax(dim=-1).item()
                     if tid == tok.eos_token_id:
@@ -222,16 +225,16 @@ def run_final_bench():
             for s0 in range(0, L - 1, 32768):
                 s1 = min(s0 + 32768, L - 1)
                 cpos = torch.arange(s0, s1, device=device, dtype=torch.long)
-                out = model(input_ids=x[:, s0:s1], cache_position=cpos, cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=x[:, s0:s1], cache_position=cpos, cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
-                cache.get_seq_length = lambda layer_idx=None: first_buf.seq_len
+                cache.get_seq_length = lambda *args, **kwargs: first_buf.seq_len
                 del out
             tp = time.perf_counter() - t0
             nt = x[:, -1:]
             cp = L - 1
             gen = []
             for _ in range(56):
-                out = model(input_ids=nt, cache_position=torch.tensor([cp], device=device), cache=cache, use_cache=True, logits_to_keep=1)
+                out = forward(input_ids=nt, cache_position=torch.tensor([cp], device=device), cache=cache, use_cache=True, logits_to_keep=1)
                 cache = out.past_key_values
                 nt = out.logits[:, -1:, :].argmax(dim=-1)
                 tid = nt.item()
@@ -459,3 +462,158 @@ def prose(length: int = 1000000, seeds: str = "149,503,881", variants: str = "in
                 print("PROSE", json.dumps(item), flush=True)
                 result["rows"].append(item)
     return json.dumps(result, indent=2, allow_nan=False) + "\n"
+
+
+@app.function(image=image, gpu="L40S", cpu=4, memory=98304, volumes={"/cache": hf_cache}, timeout=840)
+def offloaded_chat(length: int = 4000000, seed: int = 1723):
+    """Time one saved Qwen conversation. All methods share the same records and questions."""
+    import hashlib
+    import json
+    import time
+    from array import array
+
+    import torch
+    import transformers
+    from datasets import load_dataset
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    from history_index import WordHistory, excerpt_prompt
+    from long_probe import codes, conversation_cases
+    from qwen35_hssa import (OffloadedSession, dense_chunk, enable_cpu_offload_kv_cache,
+                             offload_config, patch_qwen35_with_hssa)
+    from qwen_kernels import full_read_fp8
+
+    if not 131072 <= length <= 4000000:
+        raise ValueError("Use 131072 to 4000000 tokens")
+    torch.manual_seed(73)
+    cfg = AutoConfig.from_pretrained(BASE_ID)
+    text = getattr(cfg, "text_config", cfg)
+    text.rope_parameters.update(rope_type="yarn", factor=16.0, original_max_position_embeddings=262144)
+    text.max_position_embeddings = 4194304
+    tok = AutoTokenizer.from_pretrained(BASE_ID)
+    stop = {tok.eos_token_id, tok.pad_token_id}
+    model = AutoModelForCausalLM.from_pretrained(BASE_ID, config=cfg, dtype=torch.bfloat16,
+                                                device_map={"": 0}).eval()
+    config = offload_config()
+    patched = patch_qwen35_with_hssa(model, config)
+    enable_cpu_offload_kv_cache(model, length+2048, incremental=True, mapped=True)
+    session = OffloadedSession(model)
+    env = dict(device=torch.cuda.get_device_name(), model=BASE_ID, sha=getattr(cfg,"_commit_hash",None),
+               torch=torch.__version__, transformers=transformers.__version__, layers=text.num_hidden_layers,
+               patched=patched, seed=seed, history=length, chunk=session.chunk, config=vars(config),
+               yarn=16, skip_rows=650000, limit=40, recent=256, width=44, passages=8,
+               host_bytes=sum(b.k_cpu.nbytes+b.v_cpu.nbytes for b in session.buffers),
+               index_bytes=sum(t.nbytes for b in session.buffers for t in b.incremental.levels))
+    print("ENV", json.dumps(env), flush=True)
+    pairs, rows = [], []
+
+    def tensor(tokens):
+        return torch.tensor([tokens], device="cuda")
+
+    def tick():
+        torch.cuda.synchronize()
+        return time.perf_counter()
+
+    def digest(tokens):
+        return hashlib.sha256(array("I", tokens)).hexdigest()
+
+    def answer(tokens, read="sparse"):
+        x = tensor(tokens)
+        torch.cuda.reset_peak_memory_stats()
+        out, reason, first, total = session.generate(x, max_new=env["limit"], stop=stop, read=read)
+        result = tok.decode(out, skip_special_tokens=True).strip()
+        return result, dict(new=len(tokens), output=len(out), finish=reason, first_s=round(first,6),
+                            total_s=round(total,6), peak_gb=round(torch.cuda.max_memory_allocated()/1e9,4),
+                            prompt_digest=digest(tokens), answer_digest=hashlib.sha256(result.encode()).hexdigest())
+
+    with torch.inference_mode():
+        # Check alignment and FP8 scan numerics before running the long prompt.
+        q = torch.randn(1, 16, 65, 256, device="cuda", dtype=torch.bfloat16)
+        k, v = torch.randn(2, 1, 4, 2051, 256, device="cuda").to(torch.float8_e4m3fn)
+        ref = dense_chunk(q, k, v, 1/16).float()
+        scan = full_read_fp8(q, k, v, 1/16, split=512).float()
+        env["scan_relative_l2"] = float((ref-scan).norm()/ref.norm())
+        if not env["scan_relative_l2"] < .008:
+            raise RuntimeError("FP8 scan differs from the aligned dense control")
+        warm, _ = codes(tok, 32768, 11)
+        session.remember(tensor(warm[:-50]))
+        for read in ("sparse", "individual", "full"):
+            session.generate(tensor(warm[-50:]), max_new=2, stop=stop, read=read)
+        session.clear()
+        for trial, code_seed in enumerate((82,311)):
+            tokens, values = codes(tok, 131072, code_seed)
+            expected = " ".join(map(str, values))
+            for mapped in (bool(trial), not trial):
+                for b in session.buffers:
+                    b.mapped = mapped
+                result, stats = answer(tokens)
+                row = dict(seed=code_seed, mapped=mapped, exact=result == expected, expected=expected, **stats)
+                pairs.append(row)
+                print("PAIR", json.dumps(row), flush=True)
+        for b in session.buffers:
+            b.mapped = True
+
+        source = load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train")
+        env["corpus"] = source._fingerprint
+        it = iter(source.skip(env["skip_rows"]))
+        background = []
+        begin = tick()
+        while len(background) < length:
+            raw = next(it)["text"]
+            if len(raw.strip()) > 80:
+                background.extend(tok.encode(raw+"\n\n", add_special_tokens=False))
+        ids, turns, (lo,hi), support = conversation_cases(
+            tok, length, seed, background, alternate=True, support=True)
+        del background
+        env.update(tokenize_s=round(tick()-begin,5), history_digest=digest(ids))
+        pos = hi-env["recent"]
+        begin = tick()
+        index = WordHistory(tok.decode(ids[lo:pos], skip_special_tokens=False)).prepare_symbols()
+        env.update(search_index_s=round(tick()-begin,5), search_bytes=index.nbytes)
+        short, replay, details = {}, {}, {}
+        for task, suffix, _ in turns:
+            begin = time.perf_counter()
+            spans = index.nearby(tok.decode(suffix, skip_special_tokens=True), width=env["width"],
+                                 count=env["passages"], references=True)
+            short[task] = excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, words=True)
+            # Insert the exact same excerpts inside the newest user message.
+            prefix = tok.encode("<|im_start|>user\n", add_special_tokens=False)
+            start = next(i for i in range(len(suffix)) if suffix[i:i+len(prefix)] == prefix) + len(prefix)
+            excerpts = short[task][lo:len(short[task])-len(suffix)-(len(ids)-pos)]
+            replay[task] = suffix[:start]+excerpts+suffix[start:]
+            details[task] = dict(search_s=round(time.perf_counter()-begin,6),
+                                 covered=[any(note in index.text[a:b] for a,b in spans) for note in support[task]])
+        def probe(task, suffix, expected, method):
+            prompt = {"archive":short[task], "replay":replay[task]}.get(method, suffix)
+            read = method if method in ("individual","full") else "sparse"
+            result, stats = answer(prompt, read)
+            row = dict(task=task, method=method, expected=expected, exact=result==expected,
+                       normalized=result.casefold().strip(" .!")==expected.casefold(), **stats)
+            rows.append(row)
+            print("TURN", json.dumps(row), flush=True)
+
+        for question in turns:
+            probe(*question, "archive")
+        env["evidence"] = details
+        x = tensor(ids)
+        torch.cuda.reset_peak_memory_stats()
+        begin = tick()
+        def progress(_model, _args, _output):
+            seen = session.buffers[0].seq_len
+            if seen % (session.chunk * 32) == 0:
+                print("PREFIX", seen, round(tick()-begin,3), flush=True)
+        hook = model.register_forward_hook(progress)
+        try:
+            session.remember(x)
+        finally:
+            hook.remove()
+        env.update(prefill_s=round(tick()-begin,5), peak_gb=round(torch.cuda.max_memory_allocated()/1e9,4))
+        print("HISTORY", json.dumps(env), flush=True)
+        methods = ["sparse","individual","full","replay"]
+        for i, question in enumerate(turns):
+            for method in methods[i%4:]+methods[:i%4]:
+                probe(*question, method)
+        again = answer(turns[0][1])[1]
+        if again["answer_digest"] != next(r["answer_digest"] for r in rows if r["method"]=="sparse"):
+            raise RuntimeError("Shared prefix changed across answers")
+        env["repeat_digest"] = again["answer_digest"]
+    return json.dumps(dict(env=env, pairs=pairs, rows=rows), indent=2, allow_nan=False)+"\n"

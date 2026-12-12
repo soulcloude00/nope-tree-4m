@@ -18,6 +18,7 @@ def first(q, k, start, strict):
 
 
 def test_future_queries_can_redirect_tile_mean():
+    assert HSSAConfig().strict_causal
     k = torch.zeros(1, 1, 24, 2)
     k[0, 0, 4, 0], k[0, 0, 8, 1] = 2, 3
     q = torch.tensor([1., 0.]).repeat(1, 1, 4, 1)
@@ -26,6 +27,34 @@ def test_future_queries_can_redirect_tile_mean():
     for strict in (False, True):
         same = first(q, k, 20, strict) == first(changed, k, 20, strict)
         assert bool(same) == strict
+
+
+def test_checkpointed_sparse_training_matches_explicit_causal_gradients():
+    torch.manual_seed(801)
+    cfg = HSSAConfig(block_size=4, q_block_size=3, branch_factor=3, min_root_nodes=4,
+                     top_k_blocks=2, beam_width=2, local_window_blocks=1, sink_blocks=1,
+                     radius_weight=.1, dense_fallback_len=0, routing_mode="nope", nope_start_dim=4)
+    # 35 tiles, including one partial tile, force two backward checkpoints.
+    q = torch.randn(1,4,104,16,requires_grad=True)
+    k,v = (torch.randn(1,2,111,16,requires_grad=True) for _ in range(2))
+    out = hssa_attention(q,k,v,cfg,q_start_pos=7,use_triton=False)
+    levels = build_causal_tree(k,4,3,4)
+    pages, _ = route_blocks_hierarchical(q,levels,cfg,7)
+    position = torch.arange(111)
+    support = (pages[...,None] == position//4).any(-2).repeat_interleave(3,2)[:,:,:104]
+    visible = support & (position[None] <= torch.arange(7,111)[:,None])
+    ref = torch.nn.functional.scaled_dot_product_attention(
+        q,k.repeat_interleave(2,1),v.repeat_interleave(2,1),
+        attn_mask=visible.repeat_interleave(2,1))
+    torch.testing.assert_close(out,ref,rtol=1e-5,atol=1e-6)
+    weight = torch.randn_like(out)
+    weight[:,:,83:] = 0
+    left = torch.autograd.grad(out,(q,k,v),weight)
+    right = torch.autograd.grad(ref,(q,k,v),weight)
+    for a,b in zip(left,right):
+        torch.testing.assert_close(a,b,rtol=1e-5,atol=2e-6)
+    assert left[0][:,:,83:].count_nonzero() == 0
+    assert all(g[:,:,90:].count_nonzero() == 0 for g in left[1:])
 
 
 def test_future_key_can_redirect_incomplete_parent():

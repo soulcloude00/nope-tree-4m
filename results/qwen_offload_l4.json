@@ -1,0 +1,375 @@
+{
+  "env": {
+    "torch": "2.9.1+cu128",
+    "device": "NVIDIA L4",
+    "seed": 73,
+    "length": 131072,
+    "chunk": 16384,
+    "capacity": 4000128,
+    "config": {
+      "block_size": 64,
+      "q_block_size": 32,
+      "branch_factor": 16,
+      "top_k_blocks": 64,
+      "local_window_blocks": 16,
+      "sink_blocks": 1,
+      "beam_width": 64,
+      "min_root_nodes": 4096,
+      "radius_weight": 0.1,
+      "routing_mode": "nope",
+      "nope_start_dim": 64,
+      "dense_fallback_len": 2048,
+      "route_tile_chunk": 1024,
+      "strict_causal": true,
+      "fused_children": true,
+      "heads_per_program": 2,
+      "coverage_blocks": 0
+    },
+    "decode": 16,
+    "layers": 1,
+    "q_heads": 16,
+    "kv_heads": 4,
+    "head_dim": 256,
+    "cpu_threads": 2,
+    "host_bytes": 8192262144,
+    "box_bytes": 204008448
+  },
+  "rows": [
+    {
+      "kind": "prefill",
+      "trial": 0,
+      "method": "resident",
+      "seconds": 0.3337837,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 0,
+      "method": "resident",
+      "seconds": 0.0279443,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 0,
+      "method": "staged",
+      "seconds": 0.8359933,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 0,
+      "method": "staged",
+      "seconds": 0.0791153,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 0,
+      "method": "mapped",
+      "seconds": 0.4998537,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 0,
+      "method": "mapped",
+      "seconds": 0.0555508,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 1,
+      "method": "staged",
+      "seconds": 0.7979266,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 1,
+      "method": "staged",
+      "seconds": 0.0939472,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 1,
+      "method": "mapped",
+      "seconds": 0.5090801,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 1,
+      "method": "mapped",
+      "seconds": 0.0550221,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 1,
+      "method": "resident",
+      "seconds": 0.3364238,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 1,
+      "method": "resident",
+      "seconds": 0.0283189,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 2,
+      "method": "mapped",
+      "seconds": 0.5032643,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 2,
+      "method": "mapped",
+      "seconds": 0.0539917,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 2,
+      "method": "resident",
+      "seconds": 0.3356719,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 2,
+      "method": "resident",
+      "seconds": 0.0270815,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 2,
+      "method": "staged",
+      "seconds": 0.8471824,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 2,
+      "method": "staged",
+      "seconds": 0.0933162,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 3,
+      "method": "mapped",
+      "seconds": 0.5212011,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 3,
+      "method": "mapped",
+      "seconds": 0.0545671,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 3,
+      "method": "staged",
+      "seconds": 0.8671076,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 3,
+      "method": "staged",
+      "seconds": 0.1078093,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 3,
+      "method": "resident",
+      "seconds": 0.3362879,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 3,
+      "method": "resident",
+      "seconds": 0.0279969,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 4,
+      "method": "resident",
+      "seconds": 0.3356108,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 4,
+      "method": "resident",
+      "seconds": 0.0280843,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 4,
+      "method": "mapped",
+      "seconds": 0.5259464,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 4,
+      "method": "mapped",
+      "seconds": 0.0564858,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 4,
+      "method": "staged",
+      "seconds": 0.9032751,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 4,
+      "method": "staged",
+      "seconds": 0.1133152,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 5,
+      "method": "staged",
+      "seconds": 0.9084028,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 5,
+      "method": "staged",
+      "seconds": 0.1014941,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 5,
+      "method": "resident",
+      "seconds": 0.3367158,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 5,
+      "method": "resident",
+      "seconds": 0.0280089,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "prefill",
+      "trial": 5,
+      "method": "mapped",
+      "seconds": 0.4958739,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode",
+      "trial": 5,
+      "method": "mapped",
+      "seconds": 0.0563809,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 0,
+      "method": "mapped",
+      "seconds": 0.0624928,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 0,
+      "method": "staged",
+      "seconds": 0.1126786,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 1,
+      "method": "staged",
+      "seconds": 0.1094558,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 1,
+      "method": "mapped",
+      "seconds": 0.062865,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 2,
+      "method": "mapped",
+      "seconds": 0.0626169,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 2,
+      "method": "staged",
+      "seconds": 0.1103995,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 3,
+      "method": "staged",
+      "seconds": 0.1190269,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 3,
+      "method": "mapped",
+      "seconds": 0.0699146,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 4,
+      "method": "mapped",
+      "seconds": 0.073405,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 4,
+      "method": "staged",
+      "seconds": 0.11264,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 5,
+      "method": "staged",
+      "seconds": 0.1280239,
+      "max_diff": 0.0
+    },
+    {
+      "kind": "decode_4m",
+      "trial": 5,
+      "method": "mapped",
+      "seconds": 0.0710914,
+      "max_diff": 0.0
+    }
+  ]
+}

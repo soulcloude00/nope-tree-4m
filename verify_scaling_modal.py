@@ -45,7 +45,7 @@ def run(repeats: int = 3):
         q, k, v = [torch.randn(1, h, n, 256, dtype=torch.bfloat16, device="cuda").mul_(.2)
                    for h in (16, 4, 4)]
         for name, cfg in [
-            ("legacy_full_32", HSSAConfig()),
+            ("legacy_full_32", HSSAConfig(strict_causal=False)),
             ("strict_nope_64", HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64,
                                           radius_weight=.10, strict_causal=True)),
         ]:

@@ -319,3 +319,19 @@ class WordHistory:
                 break
         return [(int(self.starts[max(0,p-width//2)]), int(self.starts[min(len(self.index.ids),p+(width+1)//2)]))
                 for p in sorted(selected)]
+
+
+def excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, *, words):
+    """Compose a short native prompt in source order without changing the archive."""
+    sep = tok.encode("\n...\n", add_special_tokens=False)
+    marker = tok.encode("\nEarlier excerpts in source order.\n", add_special_tokens=False)
+    prompt = ids[:lo]
+    if spans:
+        prompt.extend(marker)
+    for a,b in spans:
+        snippet = tok.encode(index.text[a:b], add_special_tokens=False) if words else ids[lo+a:lo+b]
+        prompt.extend(snippet)
+        prompt.extend(sep)
+    prompt.extend(ids[pos:])
+    prompt.extend(suffix)
+    return prompt

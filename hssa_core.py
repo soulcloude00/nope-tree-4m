@@ -24,6 +24,113 @@ except ImportError:
     HAS_TRITON = False
 
 
+if HAS_TRITON:
+    @triton.jit
+    def _scan_kv(Q, K, V, Partial, Lse, Activate, bias, rows, keys, kv_stride, scale,
+                  G: tl.constexpr, SPLIT: tl.constexpr, M: tl.constexpr, D: tl.constexpr):
+        # One program per group, strip of query rows and contiguous key interval.
+        part = tl.program_id(0).to(tl.int64)
+        head = tl.program_id(1).to(tl.int64)
+        row = tl.program_id(2) * M + tl.arange(0, M)
+        offset = head * G * rows + row
+        d = tl.arange(0, D)
+        valid = row < G * rows
+        q = tl.load(Q + offset[:, None] * D + d[None, :], mask=valid[:, None], other=0.)
+        query_pos = keys - rows + row % rows
+        peak = tl.full([M], float("-inf"), tl.float32)
+        total = tl.zeros([M], tl.float32)
+        acc = tl.zeros([M, D], tl.float32)
+        for block in range(0, tl.cdiv(tl.minimum(SPLIT, keys - part * SPLIT), 64)):
+            pos = part * SPLIT + block * 64 + tl.arange(0, 64)
+            addr = head * kv_stride + pos[:, None] * D + d[None, :]
+            k = tl.load(K + addr, mask=pos[:, None] < keys, other=0.).to(q.dtype)
+            logits = tl.dot(q, tl.trans(k)) * scale
+            if Activate is not None:
+                when = tl.load(Activate + part * (SPLIT // 64) + block)
+                logits += tl.where(query_pos >= when, bias, 0.)[:, None]
+            keep = pos[None, :] <= query_pos[:, None]
+            logits = tl.where(keep, logits, float("-inf"))
+            new_peak = tl.maximum(peak, tl.max(logits, 1))
+            shift = tl.where(new_peak == float("-inf"), 0., new_peak)
+            factor = tl.exp2(peak - shift)
+            probs = tl.exp2(logits - shift[:, None])
+            total = total * factor + tl.sum(probs, 1)
+            v = tl.load(V + addr, mask=pos[:, None] < keys, other=0.).to(q.dtype)
+            acc = acc * factor[:, None] + tl.dot(probs.to(q.dtype), v)
+            peak = new_peak
+        target = part * tl.num_programs(1) * G * rows + offset
+        tl.store(Partial + target[:, None] * D + d[None, :],
+                 acc / tl.maximum(total[:, None], 1.e-12), mask=valid[:, None])
+        tl.store(Lse + target, (peak + tl.log2(tl.maximum(total, 1.e-12))) * 0.6931471805599453, mask=valid)
+
+    @triton.jit
+    def _pull_pages(Archive, Page, Dest, WIDTH: tl.constexpr, CHUNK: tl.constexpr):
+        task = tl.program_id(0)
+        i = task // (WIDTH // CHUNK)
+        j = (task % (WIDTH // CHUNK)) * CHUNK + tl.arange(0, CHUNK)
+        src = tl.load(Page + i).to(tl.int64)
+        x = tl.load(Archive + src * WIDTH + j)
+        tl.store(Dest + i.to(tl.int64) * WIDTH + j, x)
+
+
+def pull_mapped_pages(ids, *archives):
+    """Gather validated physical pages from pinned host storage on the current stream.
+
+    Each archive has a linear page axis. The router owns validation of its page
+    offsets. Synchronize once before returning so callers may safely reuse storage.
+    """
+    if (not HAS_TRITON or not ids.is_cuda or ids.ndim != 1 or not ids.is_contiguous()
+            or ids.dtype != torch.long or not archives):
+        raise ValueError("Expected contiguous CUDA page offsets and mapped archives")
+    count = archives[0].size(0)
+    for bank in archives:
+        if (not bank.is_pinned() or not bank.is_contiguous() or bank.size(0) != count
+                or (bank.dtype, bank.shape[1:]) not in ((torch.bfloat16, (64, 512)),
+                                                       (torch.float8_e4m3fn, (64, 256)))):
+            raise ValueError("Expected pinned BF16 or FP8 pages")
+    with torch.cuda.device(ids.device):
+        result = [bank.new_empty((ids.numel(), *bank.shape[1:]), device=ids.device) for bank in archives]
+        if ids.numel():
+            for bank, dst in zip(archives, result):
+                if bank.dtype == torch.float8_e4m3fn:
+                    bank, dst = bank.view(torch.uint8), dst.view(torch.uint8)
+                width = bank.size(1) * bank.size(2)
+                _pull_pages[(ids.numel()*(width//2048),)](bank, ids, dst, width, 2048)
+            torch.cuda.current_stream().synchronize()
+    return result
+
+
+def split_read(q, k, v, scale, split=16384, hints=None):
+    """Read contiguous KV intervals in parallel. Merge independent key intervals by their softmax mass."""
+    if not HAS_TRITON or not q.is_cuda or q.device != k.device or q.device != v.device:
+        raise ValueError("The split read requires CUDA tensors and Triton")
+    _, hq, rows, d = q.shape
+    _, hk, keys, _ = k.shape
+    if (q.size(0) != 1 or k.size(0) != 1 or k.shape != v.shape or k.size(3) != d
+            or (d, k.dtype) not in ((256, torch.float8_e4m3fn), (512, torch.bfloat16))
+            or k.dtype != v.dtype or q.dtype != torch.bfloat16 or not hk or hq % hk
+            or not 0 < rows <= min(512, keys) or k.stride() != v.stride() or k.stride()[-2:] != (d, 1)
+            or split < 64 or split % 64):
+        raise ValueError("Expected a BF16 suffix with a matching 256d FP8 or 512d BF16 cache")
+    n = triton.cdiv(keys, split)
+    if n * hq * rows * d > 2**29:
+        raise ValueError("Increase split length to limit readout workspace")
+    partial = q.new_empty((n, hq, rows, d))
+    lse = q.new_empty((n, hq, rows), dtype=torch.float32)
+    group = hq // hk
+    tile = 32 if d == 512 else 64
+    grid = (n, hk, triton.cdiv(rows*group, tile))
+    activate, bias = hints if hints is not None else (None, 0.)
+    if activate is not None and (activate.device != q.device or activate.dtype != torch.int32
+            or not activate.is_contiguous() or activate.numel() < triton.cdiv(keys, 64)):
+        raise ValueError("Expected one activation position per key page")
+    _scan_kv[grid](q.contiguous(), k, v, partial, lse, activate, bias*1.4426950408889634,
+                    rows, keys, k.stride(1), scale*1.4426950408889634, group, split, tile, d,
+                    num_warps=8 if d == 512 else 4, num_stages=1 if d == 512 else 2)
+    weights = torch.softmax(lse, dim=0)
+    return (partial * weights.unsqueeze(-1)).sum(0, keepdim=True).to(q.dtype)
+
+
 @dataclass
 class HSSAConfig:
     block_size: int = 64
@@ -39,7 +146,7 @@ class HSSAConfig:
     nope_start_dim: int = 64       # Qwen3.5 partial_rotary_factor=0.25 -> dims [64:256] are NoPE
     dense_fallback_len: int = 2048 # use dense SDPA when L_k <= this threshold
     route_tile_chunk: int = 1024   # chunk query tiles during routing to keep peak memory O(1)
-    strict_causal: bool = False    # opt in to prefix-only routing, leaving published runs reproducible
+    strict_causal: bool = True     # set False only to reproduce the original router
     fused_children: bool = False   # score indexed child boxes in registers on BF16 CUDA
     heads_per_program: int = 1     # pack query heads that share an identical routed KV list
     coverage_blocks: int = 0       # optional uniformly spaced distant pages in strict mode
@@ -679,8 +786,7 @@ def hssa_block_sparse_pytorch(
     M_max = block_indices.shape[-1]
     out_chunks = []
 
-    # Process tiles in manageable chunks with Flash SDPA + optional inner checkpointing
-    # so backward peak memory stays O(1) even at 128K-256K training sequences!
+    # Bound workspace for one chunk. Inputs, gradients and outputs still scale with length.
     tile_chunk = 32
 
     def _run_chunk(q_c_in, k_blks_in, v_blks_in, idx_c_in, t0_val: int, t1_val: int, pad_q_c: int):
@@ -731,6 +837,8 @@ def hssa_block_sparse_pytorch(
         return out_c
 
     use_ckpt = torch.is_grad_enabled() and N_q_tiles > tile_chunk
+    if use_ckpt:
+        from torch.utils.checkpoint import checkpoint
     for t0 in range(0, N_q_tiles, tile_chunk):
         t1 = min(t0 + tile_chunk, N_q_tiles)
         q0 = t0 * B_q
@@ -740,7 +848,7 @@ def hssa_block_sparse_pytorch(
         idx_c_in = block_indices[:, :, t0:t1, :]
 
         if use_ckpt:
-            out_c = torch.utils.checkpoint.checkpoint(
+            out_c = checkpoint(
                 _run_chunk, q_c_in, k_blks, v_blks, idx_c_in, t0, t1, pad_q_chunk, use_reentrant=False
             )
         else:

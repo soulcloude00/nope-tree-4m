@@ -1,53 +1,125 @@
-"""Verify exact numerical parity between HSSAFp8KVBuffer and HSSACpuOffloadKVBuffer on L40S."""
+"""Check strict Qwen FP8 host offload against a GPU cache on one L4.
+
+Run from the repository root with
+modal run --write-result /tmp/offload.json diag_cpu_kv.py
+"""
+from pathlib import Path
+
 import modal
 
-app = modal.App("hssa-l40s-diag")
-img = (
-    modal.Image.debian_slim(python_version="3.12")
-    .pip_install("transformers==5.26.0", "torch==2.15.0", "accelerate==1.16.0")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
-)
+root = Path(__file__).resolve().parent
+app = modal.App("nope-tree-offload")
+img = (modal.Image.from_registry("pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel")
+       .pip_install("transformers==5.23.0", "accelerate")
+       .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+       .add_local_file(root / "incremental_tree.py", "/root/incremental_tree.py")
+       .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py"))
 
 
-@app.function(image=img, gpu="L40S", timeout=300)
+@app.function(image=img, gpu="L4", cpu=2, memory=12288, timeout=300)
 def diag():
+    import json
+    import time
     import torch
-    from hssa_core import HSSAConfig, hssa_attention
-    from qwen35_hssa import HSSAFp8KVBuffer, HSSACpuOffloadKVBuffer
+    from hssa_core import hssa_attention
+    from qwen35_hssa import HSSAFp8KVBuffer, HSSACpuOffloadKVBuffer, offload_config
 
     device = torch.device("cuda")
-    torch.manual_seed(0)
-    B, H_q, H_kv, L, D = 1, 16, 4, 32768, 256
-    q = torch.randn(B, H_q, L, D, device=device, dtype=torch.bfloat16) * 0.5
-    k = torch.randn(B, H_kv, L, D, device=device, dtype=torch.bfloat16) * 0.5
-    v = torch.randn(B, H_kv, L, D, device=device, dtype=torch.bfloat16) * 0.5
-    cfg = HSSAConfig(
-        block_size=64, q_block_size=32, branch_factor=16, top_k_blocks=64, beam_width=64,
-        min_root_nodes=4096, local_window_blocks=16, sink_blocks=1, routing_mode="nope",
-        nope_start_dim=64, dense_fallback_len=2048,
-    )
+    torch.manual_seed(73)
+    cfg = offload_config()
+    length, chunk, steps, capacity = 131072, 16384, 16, 4000128
+    env = dict(torch=torch.__version__, device=torch.cuda.get_device_name(), seed=73, length=length,
+               chunk=chunk, capacity=capacity, config=vars(cfg), decode=steps, layers=1, q_heads=16,
+               kv_heads=4, head_dim=256, cpu_threads=torch.get_num_threads())
+    rows = []
 
-    gpu_buf = HSSAFp8KVBuffer(L + 64, H_kv, D, 64, 16, device, min_root_nodes=4096)
-    cpu_buf = HSSACpuOffloadKVBuffer(L + 64, H_kv, D, 64, 16, device, min_root_nodes=4096)
+    def make(heads, n):
+        return torch.randn(1, heads, n, 256, dtype=torch.bfloat16, device=device).mul_(.5)
+
+    def tick():
+        torch.cuda.synchronize()
+        return time.perf_counter()
+
+    def step(buf, q, k, v):
+        if isinstance(buf, HSSACpuOffloadKVBuffer):
+            return buf.append_and_attend(q, k, v, cfg, 1/16)
+        start = buf.seq_len
+        ks, vs, tree = buf.append(k, v)
+        return hssa_attention(q, ks, vs, cfg, 1/16, start, precomputed_tree=tree)
+
+    def diff(a, b):
+        return max(float((x-y).abs().amax()) for x, y in zip(a, b, strict=True))
+
+    def record(kind, trial, method, seconds, outputs, expected):
+        error = diff(outputs, expected)
+        row = dict(kind=kind, trial=trial, method=method, seconds=round(seconds, 7), max_diff=error)
+        if not error <= .002:
+            raise ValueError(row)
+        rows.append(row)
+        print(row, flush=True)
 
     with torch.inference_mode():
-        for s in [0, 16384]:
-            ks, vs, tree = gpu_buf.append(k[:, :, s : s + 16384], v[:, :, s : s + 16384])
-            o_gpu = hssa_attention(q[:, :, s : s + 16384], ks, vs, cfg, sm_scale=D**-0.5, q_start_pos=s, use_triton=True, precomputed_tree=tree)
-            o_cpu = cpu_buf.append_and_attend(q[:, :, s : s + 16384], k[:, :, s : s + 16384], v[:, :, s : s + 16384], cfg, sm_scale=D**-0.5)
-            diff = (o_gpu.float() - o_cpu.float()).abs().max().item()
-            print(f"Chunk {s}: max_diff(gpu_fp8 vs cpu_offload) = {diff:.6f}")
+        # Keep only one host copy. Toggle the physical gather between paired passes.
+        args = (capacity, 4, 256, 64, 16, device)
+        resident = HSSAFp8KVBuffer(*args, stream_cfg=cfg)
+        host = HSSACpuOffloadKVBuffer(*args, stream_cfg=cfg)
+        env["host_bytes"] = host.k_cpu.nbytes + host.v_cpu.nbytes
+        env["box_bytes"] = sum(level.nbytes for level in host.incremental.levels)
+        q, k, v = [make(h, length+steps) for h in (16,4,4)]
 
-        qd = torch.randn(1, H_q, 1, D, device=device, dtype=torch.bfloat16) * 0.5
-        kd = torch.randn(1, H_kv, 1, D, device=device, dtype=torch.bfloat16) * 0.5
-        vd = torch.randn(1, H_kv, 1, D, device=device, dtype=torch.bfloat16) * 0.5
-        ks, vs, tree = gpu_buf.append(kd, vd)
-        o_gpu = hssa_attention(qd, ks, vs, cfg, sm_scale=D**-0.5, q_start_pos=L, use_triton=True, precomputed_tree=tree)
-        o_cpu = cpu_buf.append_and_attend(qd, kd, vd, cfg, sm_scale=D**-0.5)
-        print(f"Decode: max_diff(gpu_fp8 vs cpu_offload) = {(o_gpu.float() - o_cpu.float()).abs().max().item():.6f}")
+        def run(buf):
+            buf.reset()
+            before = tick()
+            prefill = [step(buf, *(x[:, :, i:i+chunk] for x in (q,k,v))) for i in range(0,length,chunk)]
+            split = tick()
+            decode = [step(buf, *(x[:, :, i:i+1] for x in (q,k,v))) for i in range(length,length+steps)]
+            end = tick()
+            return split-before, end-split, prefill, decode
+
+        _, _, ref_p, ref_d = run(resident)
+        cases = {"resident":resident, "staged":host, "mapped":host}
+        names = list(cases)
+        for trial in range(-1, 6):
+            order = names[trial%3:]+names[:trial%3]
+            for name in order[::-1] if trial >= 3 else order:
+                host.mapped = name == "mapped"
+                pt, dt, pref, dec = run(cases[name])
+                if trial >= 0:
+                    record("prefill", trial, name, pt, pref, ref_p)
+                    record("decode", trial, name, dt, dec, ref_d)
+                del pref, dec
+        del q, k, v, ref_p, ref_d
+        # Populate real KV at every position. The 4M portion does not compute
+        # prefix attention. It tests sparse reads past 32-bit address offsets.
+        host.reset()
+        resident.reset()
+        for start in range(0, 4000000, 65536):
+            n = min(65536, 4000000-start)
+            keys, values = make(4,n), make(4,n)
+            resident.append(keys, values)
+            host.append(keys, values)
+        print("4M KV populated", flush=True)
+        assert host.seq_len == resident.seq_len == 4000000
+        for trial in range(-1, 6):
+            data = [make(h, steps) for h in (16,4,4)]
+            begin = host.seq_len
+            ref = [step(resident, *(x[:,:,i:i+1] for x in data)) for i in range(steps)]
+            pending = list(host.incremental.pending)
+            for name in ("mapped", "staged")[::(-1 if trial%2 else 1)]:
+                host.mapped = name == "mapped"
+                # Replay the same 16 writes. Strict routing never reads an
+                # incomplete box. Newly closed boxes overwrite identical data.
+                host.seq_len = host.incremental.length = begin
+                host.incremental.pending = pending.copy()
+                before = tick()
+                result = [step(host, *(x[:,:,i:i+1] for x in data)) for i in range(steps)]
+                seconds = tick()-before
+                if trial >= 0:
+                    record("decode_4m", trial, name, seconds, result, ref)
+            assert host.seq_len == resident.seq_len == begin+steps
+    return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
 
 
 @app.local_entrypoint()
 def main():
-    diag.remote()
+    return diag.remote()
