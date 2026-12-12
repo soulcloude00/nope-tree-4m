@@ -161,6 +161,15 @@ def conversation_cases(tok, length, seed, background, *, bounds=False, alternate
              "Reply with the result only.", str(base*mul+offset)),
             ("absent", "Find the access pin for Quasar PXQ-383. Say UNKNOWN if it is missing.", "UNKNOWN"),
         ]
+    groups = ((0,7,10), (3,4,11), (1,12), (2,8,13), ()) if alternate else (
+        (0,6,11), (3,8,10), (1,13), (2,7,12), ())
+    return render_cases(tok, length, background, records, prompts, groups, bounds=bounds, support=support)
+
+
+def render_cases(tok, length, background, records, prompts, groups, *, bounds=True, support=True):
+    """Build independent questions with a shared exact token prefix."""
+    if len(background) < length or len(prompts) != len(groups):
+        raise ValueError("Insufficient background or missing support groups")
     history = [dict(role="user", content="Keep these project notes for later.\n[NOTES]"),
                dict(role="assistant", content="I have the notes. What would you like to know?")]
 
@@ -187,8 +196,6 @@ def conversation_cases(tok, length, seed, background, *, bounds=False, alternate
     cases = [(kind, b[len(past_end):], answer) for kind, b, answer in turns]
     if support:
         # Held separately for scoring after retrieval. No retrieval function sees these labels.
-        groups = ((0,7,10), (3,4,11), (1,12), (2,8,13), ()) if alternate else (
-            (0,6,11), (3,8,10), (1,13), (2,7,12), ())
         return head, cases, (len(before), length-len(past_end)), {
             key: [records[i][1] for i in group] for (key,_,_),group in zip(cases, groups)
         }

@@ -88,3 +88,32 @@ export MODEL_VOLUME
 EVIDENCE_TIMEOUT=240 modal run --detach --write-result /tmp/evidence.json eval_gemma4_modal.py::evidence --model "$MODEL_PATH" --length 4000000 --budgets 8,12,16,24
 GEMMA_TIMEOUT=600 GEMMA_CPUS=8 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/nearby.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment nearby --length 4000000
 ```
+
+## New questions without retuning
+
+The [next trial](../results/gemma4_answer_validation.json) reused the
+unchanged 8-excerpt search and streaming decoder on four new 4M archives.
+Its [questions](answers.py) use new names, phrasings and distractors.
+They match the [65,536-token full-model test](ROUTING.md#do-the-predictions-improve-actual-answers)
+in content, with the records at equivalent relative depths in longer
+documents. The 4M test measured retrieval followed by short-context
+inference. The model did not read all 4M tokens. We alternated order
+between recent text alone and recent text plus search. Each answer had
+a 40-token limit.
+
+| Prompt | Exact | Records | Complete evidence | Median first token | Median finish |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Recent | 4/20 | 0/44 | 0/16 | 66 ms | 617 ms |
+| Recent and nearby | 15/20 | 39/44 | 11/16 | 150 ms | 215 ms |
+
+Both methods handled all four absent records. Search also answered 3/4
+ordered-code questions, 4/4 chains, 4/4 updates and 0/4 cross-file
+calculations. Each incorrect answer lacked a complete required record.
+In each calculation the index missed the function definition. The
+earlier 30/30 result did not generalize.
+
+The median search prompt was 872.5 tokens. Its median search and assembly
+time was 9.42 ms. Tokenizing a history took 5.68 s and building the
+115 MB index took 2.82 s at the median. Model loading, graph preparation
+and these one-time costs are separate. Reproduce with the `answers`
+command in [the routing report](ROUTING.md).

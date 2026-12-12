@@ -141,3 +141,42 @@ The [driver](correction.py) imports the archived first-trial weights.
 For the 32 + 32 variant use `TreeConfig(fused=True, offload_after=0,
 sliding_kernel=True, mapped=True, sample=32)` and install those weights
 before processing the history. Sampling requires the raw projection archive.
+
+## Do the predictions improve actual answers?
+
+We froze the 32 + 32 choice above, then wrote [new questions](answers.py)
+with different wording, entities, locations, near matches and arithmetic.
+Four seeds each gave five independent questions on the same 65,536-token
+history. We skipped 850,000 rows of WikiText-103 train before drawing
+disjoint windows. The model received no annotations or excerpts. We
+rotated method order on one H100 with the same BF16 weights. Each method
+read the history once in chunks of 2,048. Sparse methods used one route
+per 32 prefix tokens and a separate route per question token. Each
+question started at the end of the original prefix. We decoded greedily
+for at most 40 tokens, trimmed whitespace and required an exact match.
+
+| Prefix method | Ordered codes | Chain | Update | Code | Absent | Exact | Median prefix |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense | 4 | 3 | 4 | 4 | 4 | 19/20 | 29.10 s |
+| Original 64 | 0 | 2 | 1 | 3 | 4 | 10/20 | 14.10 s |
+| Original 32 + weighted 32 | 0 | 0 | 2 | 0 | 4 | 6/20 | 14.13 s |
+| Learned 32 + weighted 32 | 0 | 3 | 2 | 1 | 4 | 10/20 | 14.16 s |
+
+Each task column counts correct responses out of four. The [trial records](../results/gemma4_answer_validation.json)
+include all timings and answer hashes. Prefix times include initial kernel
+compilation on first use. The four timings per method are descriptive.
+For the original sparse router the first prefix took 20.20 seconds.
+
+Learning improved the weighted variant on this small set, yet it only
+tied the original 64-page router. Relative to the original, it gained
+two answers and lost two. None of the sparse variants solved an ordered
+three-code question. The lower validation KL did not predict better
+overall exact match. We retain the original defaults. [The separate
+archive test](SEARCH.md#new-questions-without-retuning) uses the same
+questions at 4M with short prompts and a host index.
+
+```sh
+python -m pytest -q gemma4/test_answers.py
+export MODEL_VOLUME
+GEMMA_TIMEOUT=780 GEMMA_CPUS=4 GEMMA_RAM_MIB=49152 modal run --detach --write-result /tmp/answers.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment answers
+```

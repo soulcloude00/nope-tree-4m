@@ -290,3 +290,9 @@ On separate validation text, [weighting a sample of otherwise omitted
 pages](ROUTING.md#does-the-missing-mass-matter) raised agreement with dense
 from 694 to 798 of 1,088 predictions at essentially the same time. This
 variant remains opt-in.
+
+On [20 fresh questions](ROUTING.md#do-the-predictions-improve-actual-answers)
+at 65,536 tokens the original and learned weighted methods both scored
+10/20, below dense at 19/20. On the same questions in 4M archives,
+[short-context search](SEARCH.md#new-questions-without-retuning) scored
+15/20 with the unchanged index policy, including 0/4 cross-file calculations.

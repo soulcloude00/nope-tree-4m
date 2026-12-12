@@ -104,6 +104,51 @@ def check_tiles(model):
 
 
 @torch.inference_mode()
+def branch(ctx, tok, length, prefix, suffix, mode, limit):
+    """Restart from the same read-only prefix, discarding any previous answer."""
+    import hashlib
+    from .tree import TreeAttention
+
+    model = ctx.model
+    ctx.offset, ctx.cache = length, prefix.copy()
+    for block in model.model.layers:
+        attn = block.self_attn
+        if isinstance(attn, TreeAttention):
+            attn.index.previous = None
+    x = torch.tensor(suffix, device=model.device)
+    if model.device.type == "cuda":
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+    begin = time.perf_counter()
+    if mode == "serial":
+        logits = ctx.finish_prompt(x, x.numel())
+    elif mode == "dense":
+        logits = ctx.step(x, logits=True)
+    elif mode == "full":
+        ctx.readout = True
+        try:
+            logits = ctx.step(x, logits=True)
+        finally:
+            ctx.readout = False
+    else:
+        logits = ctx.step(x, route_tile=int(mode), logits=True)
+    token = logits.argmax().item()
+    first = time.perf_counter()
+    output = []
+    for j in range(limit):
+        if token in (1, 106, tok.eos_token_id):
+            break
+        output.append(token)
+        if j+1 < limit:
+            token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
+    end = time.perf_counter()
+    answer = tok.decode(output, skip_special_tokens=True).strip()
+    return answer, dict(first_s=round(first-begin, 5), total_s=round(end-begin, 5),
+                        output=len(output), peak_gib=round(torch.cuda.max_memory_allocated()/2**30, 3) if x.is_cuda else None,
+                        answer_digest=hashlib.sha256(answer.encode()).hexdigest())
+
+
+@torch.inference_mode()
 def cached(model_dir, length, seed, chunk, *, mapped=False):
     """Build one history, then branch multiple independent turns from its immutable prefix."""
     from array import array
@@ -151,45 +196,12 @@ def cached(model_dir, length, seed, chunk, *, mapped=False):
     prefix = ctx.cache.copy()
     rows = []
 
-    def branch(suffix, mode, limit):
-        ctx.offset, ctx.cache = length, prefix.copy()
-        for block in model.model.layers:
-            attn = block.self_attn
-            if isinstance(attn, TreeAttention):
-                attn.index.previous = None
-        x = torch.tensor(suffix, device=model.device)
-        torch.cuda.synchronize()
-        torch.cuda.reset_peak_memory_stats()
-        begin = time.perf_counter()
-        if mode == "serial":
-            logits = ctx.finish_prompt(x, x.numel())
-        elif mode == "full":
-            ctx.readout = True
-            logits = ctx.step(x, logits=True)
-            ctx.readout = False
-        else:
-            logits = ctx.step(x, route_tile=int(mode), logits=True)
-        token = logits.argmax().item()
-        first = time.perf_counter()
-        output = []
-        for j in range(limit):
-            if token in (1, 106, tok.eos_token_id):
-                break
-            output.append(token)
-            if j+1 < limit:
-                token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
-        end = time.perf_counter()
-        answer = tok.decode(output, skip_special_tokens=True).strip()
-        return answer, dict(first_s=round(first-begin, 5), total_s=round(end-begin, 5),
-                            output=len(output), peak_gib=round(torch.cuda.max_memory_allocated()/2**30, 3),
-                            answer_digest=hashlib.sha256(answer.encode()).hexdigest())
-
     methods = ["serial", "1", "4", "32", "full"]
     for method in methods[:-1]:
-        branch(turns[0][1][:5], method, 2)
+        branch(ctx, tok, length, prefix, turns[0][1][:5], method, 2)
     for i, (kind, suffix, expected) in enumerate(turns):
         for mode in methods[i:]+methods[:i]:
-            answer, timed = branch(suffix, mode, 40)
+            answer, timed = branch(ctx, tok, length, prefix, suffix, mode, 40)
             row = dict(task=kind, method=mode, new=len(suffix), expected=expected,
                        exact=answer == expected, normalized=answer.strip(" .!").casefold() == expected.casefold(), **timed)
             rows.append(row)
@@ -270,6 +282,22 @@ def compare_decode(model_dir, limit=48, *, bucketed=False):
     return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
 
 
+def excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, *, words):
+    """Compose a short native prompt in source order without changing the archive."""
+    sep = tok.encode("\n...\n", add_special_tokens=False)
+    marker = tok.encode("\nEarlier excerpts in source order.\n", add_special_tokens=False)
+    prompt = ids[:lo]
+    if spans:
+        prompt.extend(marker)
+    for a,b in spans:
+        snippet = tok.encode(index.text[a:b], add_special_tokens=False) if words else ids[lo+a:lo+b]
+        prompt.extend(snippet)
+        prompt.extend(sep)
+    prompt.extend(ids[pos:])
+    prompt.extend(suffix)
+    return prompt
+
+
 @torch.inference_mode()
 def lookup(model_dir, length, *, words=False, nearby=False):
     """Time a cold session using a host search index and a short dense prompt."""
@@ -290,8 +318,6 @@ def lookup(model_dir, length, *, words=False, nearby=False):
                dataset_fingerprint=corpus._fingerprint, recent=256, width=44 if nearby else (56 if words else 80),
                coordinate="characters" if words else "tokens", passages=8, limit=40)
     rows = []
-    sep = tok.encode("\n...\n", add_special_tokens=False)
-    marker = tok.encode("\nEarlier excerpts in source order.\n", add_special_tokens=False)
     # Warm the same dense text path for all conditions, including single-token decode.
     demo = Context(model, 40)
     warm = torch.ones(16, dtype=torch.long, device=model.device)
@@ -339,15 +365,7 @@ def lookup(model_dir, length, *, words=False, nearby=False):
                     spans = [] if mode == "recent" else index.find(
                         tok.decode(suffix, skip_special_tokens=True) if words else suffix, count=env["passages"],
                         width=env["width"], hops=0 if mode == "direct" else 2)
-                prompt = ids[:lo]
-                if spans:
-                    prompt.extend(marker)
-                for a,b in spans:
-                    snippet = tok.encode(index.text[a:b], add_special_tokens=False) if words else ids[lo+a:lo+b]
-                    prompt.extend(snippet)
-                    prompt.extend(sep)
-                prompt.extend(ids[pos:])
-                prompt.extend(suffix)
+                prompt = excerpt_prompt(tok, ids, lo, pos, suffix, index, spans, words=words)
                 search_s = time.perf_counter()-start
                 if mode == "stream":
                     tokens = session.stream(prompt, env["limit"], stop)
