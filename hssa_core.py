@@ -39,6 +39,7 @@ class HSSAConfig:
     nope_start_dim: int = 64       # Qwen3.5 partial_rotary_factor=0.25 -> dims [64:256] are NoPE
     dense_fallback_len: int = 2048 # use dense SDPA when L_k <= this threshold
     route_tile_chunk: int = 1024   # chunk query tiles during routing to keep peak memory O(1)
+    strict_causal: bool = False    # opt in to prefix-only routing, leaving published runs reproducible
 
 
 # ---------------------------------------------------------------------------
@@ -173,8 +174,13 @@ def route_blocks_hierarchical(
     # Representative query per tile: mean over tile tokens for midpoint + max |q| for radius
     # Shape: [B, H_kv, N_q_tiles, G, D_r]
     q_tiles = q_pad.view(B, H_kv, G, N_q_tiles, B_q, D_r).permute(0, 1, 3, 2, 4, 5)
-    q_rep = q_tiles.mean(dim=4)
-    q_abs = q_tiles.abs().amax(dim=4) * cfg.radius_weight
+    if cfg.strict_causal:
+        # The first query is visible to every row sharing this support.
+        q_rep = q_tiles[..., 0, :]
+        q_abs = q_rep.abs() * cfg.radius_weight
+    else:
+        q_rep = q_tiles.mean(dim=4)
+        q_abs = q_tiles.abs().amax(dim=4) * cfg.radius_weight
     q_aug = torch.cat([q_rep, q_abs], dim=-1)  # [B, H_kv, N_q_tiles, G, 2*D_r]
 
     # Compute causal boundaries per query tile (in key-block coordinates)
@@ -218,7 +224,10 @@ def route_blocks_hierarchical(
         k_top_flat = k_aug_levels[top_level].reshape(B * H_kv, n_top, 2 * D_r)
         scores = torch.bmm(q_flat, k_top_flat.transpose(1, 2)).view(B, H_kv, cur_tiles, G, n_top).amax(dim=3)
 
-        valid_top = (node_start_top[None, :] < distant_end_c[:, None]) & (node_end_top[None, :] > cfg.sink_blocks)
+        if cfg.strict_causal:
+            valid_top = (node_end_top[None, :] <= distant_end_c[:, None]) & (node_end_top[None, :] > cfg.sink_blocks)
+        else:
+            valid_top = (node_start_top[None, :] < distant_end_c[:, None]) & (node_end_top[None, :] > cfg.sink_blocks)
         scores = scores.masked_fill(~valid_top[None, None, :, :], float("-inf"))
 
         k_select = min(cfg.top_k_blocks if top_level == 0 else cfg.beam_width, n_top)
@@ -230,9 +239,18 @@ def route_blocks_hierarchical(
             n_l = k_aug_l.shape[2]
             stride_l = branch ** lvl
 
+            if cfg.strict_causal:
+                # At most one parent crosses the end of the distant region.
+                # Its box may contain future information. Descend its already
+                # complete children directly, outside the scored parent beam.
+                cand_idx = cand_idx.masked_fill(~torch.isfinite(top_scores), -1)
+                fringe = (distant_end_c // (stride_l * branch))[None, None, :, None]
+                cand_idx = torch.cat((cand_idx, fringe.expand(B, H_kv, -1, -1)), dim=-1)
             child_idx = (cand_idx.unsqueeze(-1) * branch + offsets_branch).reshape(B, H_kv, cur_tiles, -1)
             in_bounds = child_idx < n_l
-            child_idx_safe = child_idx.clamp(max=n_l - 1)
+            if cfg.strict_causal:
+                in_bounds &= child_idx >= 0
+            child_idx_safe = child_idx.clamp(min=0, max=n_l - 1)
 
             N_cand = child_idx_safe.shape[-1]
             flat_idx = child_idx_safe.reshape(B, H_kv, cur_tiles * N_cand)
@@ -251,6 +269,8 @@ def route_blocks_hierarchical(
                 & (child_leaf_start < distant_end_c[None, None, :, None])
                 & (child_leaf_end > cfg.sink_blocks)
             )
+            if cfg.strict_causal:
+                valid_child &= child_leaf_end <= distant_end_c[None, None, :, None]
             child_scores = child_scores.masked_fill(~valid_child, float("-inf"))
 
             k_next = min(cfg.top_k_blocks if lvl == 0 else cfg.beam_width, N_cand)

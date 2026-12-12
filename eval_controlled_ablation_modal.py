@@ -1,7 +1,7 @@
 """Controlled 5-Way Head-to-Head Official NVIDIA/RULER @ 128K Comparison on Modal H200.
 
-Tests all 5 methods on Qwen/Qwen3.5-4B (zero-shot, native 262K RoPE) at the EXACT
-same token budget (64 retrieved + 16 local + 1 sink = 5,184 tokens out of 131,072),
+Tests all 5 methods on Qwen/Qwen3.5-4B (zero-shot, native 262K RoPE) with matched
+sparse budgets (64 retrieved + 16 previous local + 1 sink, plus the current block),
 with both the chunked-prefill causal-mask bug and decode min_root_nodes bug FIXED:
 
   1. Dense (fixed causal mask)

@@ -1,0 +1,76 @@
+"""Check support selection before the token mask, including unaligned boundaries."""
+from dataclasses import replace
+
+import pytest
+import torch
+
+from hssa_core import HSSAConfig, build_causal_tree, hssa_attention, route_blocks_hierarchical
+
+
+CFG = HSSAConfig(block_size=1, q_block_size=4, branch_factor=4, beam_width=1, top_k_blocks=1,
+                 local_window_blocks=0, sink_blocks=0, dense_fallback_len=0)
+
+
+def first(q, k, start, strict):
+    cfg = replace(CFG, strict_causal=strict, min_root_nodes=6)
+    v = torch.arange(k.size(2)).float()[None, None, :, None].expand_as(k)
+    return hssa_attention(q, k, v, cfg, q_start_pos=start, use_triton=False)[0, 0, 0, 0]
+
+
+def test_future_queries_can_redirect_tile_mean():
+    k = torch.zeros(1, 1, 24, 2)
+    k[0, 0, 4, 0], k[0, 0, 8, 1] = 2, 3
+    q = torch.tensor([1., 0.]).repeat(1, 1, 4, 1)
+    changed = q.clone()
+    changed[..., 1:, :] = torch.tensor([0., 10.])
+    for strict in (False, True):
+        same = first(q, k, 20, strict) == first(changed, k, 20, strict)
+        assert bool(same) == strict
+
+
+def test_future_key_can_redirect_incomplete_parent():
+    k = torch.zeros(1, 1, 24, 2)
+    k[0, 0, 4, 0], k[0, 0, 16, 0] = 2, 1
+    q = torch.ones(1, 1, 6, 2)
+    changed = k.clone()
+    changed[0, 0, 19, 0] = 1000
+    for strict in (False, True):
+        same = first(q, k, 18, strict) == first(q, changed, 18, strict)
+        assert bool(same) == strict
+
+
+@pytest.mark.parametrize("depth_cap", [2, 5, 100])
+def test_fringe_reachable_without_duplicate_pages(depth_cap):
+    cfg = replace(CFG, strict_causal=True, min_root_nodes=depth_cap, route_tile_chunk=2,
+                  top_k_blocks=3, local_window_blocks=1, sink_blocks=1, block_size=2)
+    k = torch.arange(141).float().repeat(2, 2, 1, 1).transpose(-1, -2)
+    levels = build_causal_tree(k, cfg.block_size, cfg.branch_factor, cfg.min_root_nodes)
+    q = torch.ones(2, 4, 134, 1)
+    pages, counts = route_blocks_hierarchical(q, levels, cfg, q_start_pos=7)
+    for t in range(pages.size(2)):
+        start = 7 + t * cfg.q_block_size
+        last = min(140, start + cfg.q_block_size - 1) // 2
+        bound = max(0, start // 2 - cfg.local_window_blocks)
+        valid = sorted({0, *range(max(0, bound-3), last+1)})
+        # A narrow ancestor beam may leave fewer than three remote pages.
+        for row, count in zip(pages[:, :, t].reshape(-1, pages.size(-1)), counts[:, :, t].flatten()):
+            ids = row[:count].tolist()
+            assert ids == sorted(set(ids))
+            assert set(ids) <= set(valid)
+            assert {0, *range(bound-1, last+1)} <= set(ids)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_adversarial_suffix_invariance(seed):
+    torch.manual_seed(seed)
+    cfg = replace(CFG, strict_causal=True, min_root_nodes=3, top_k_blocks=3, beam_width=2,
+                  local_window_blocks=2, sink_blocks=1, block_size=3, q_block_size=5)
+    q = torch.randn(1, 4, 179, 16)
+    k, v = torch.randn(2, 1, 2, 179, 16)
+    out = hssa_attention(q, k, v, cfg, use_triton=False)
+    for cut in [23, 64, 89, 125, 167]:
+        changed = [x.clone() for x in (q, k, v)]
+        for x in changed:
+            x[:, :, cut:] *= -100
+        other = hssa_attention(*changed, cfg, use_triton=False)
+        torch.testing.assert_close(other[:, :, :cut], out[:, :, :cut], atol=0, rtol=0)

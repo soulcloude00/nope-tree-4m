@@ -9,15 +9,29 @@
 
 ## Core Idea
 
-Geometric KV-cache indexes bound block dot products with elementwise min/max boxes:
+For a fixed query in the indexed coordinates, a min/max box gives the bound
 
-$$\max_{k \in b}\; q \cdot k \;\le\; q \cdot k^{\text{mid}}_b + \lambda\,|q| \cdot k^{\text{rad}}_b$$
+$$\max_{k \in b}\; q \cdot k \;\le\; q \cdot k^{\text{mid}}_b + |q| \cdot k^{\text{rad}}_b.$$
+
+Multiplying the radius term by $\lambda < 1$ gives a ranking heuristic. For example, with a query of
+1 and keys of −1 and 1, the true maximum is 1 while the damped score is $\lambda$. Bounding the NoPE
+coordinates alone also leaves the rotated contribution to the full attention logit unconstrained.
 
 At multi-million-token contexts, standard bounding-box trees collapse for two reasons:
 1. **Position blinds the index:** Rotary position embeddings (RoPE) rotate key coordinates across $[-1, +1]$ over multi-block spans, inflating every bounding box toward $[-\max|k|, +\max|k|]$.
 2. **Deep trees over-coarsen:** A 4-level tree at 4M tokens merges 262,144 tokens into a single root box.
 
 **NoPE-Tree** restricts bounding-box indexing strictly to the **192-dimensional position-invariant NoPE subspace** of partial-RoPE heads in `Qwen/Qwen3.5-4B` (24 linear Gated DeltaNet layers + 8 full-attention layers), caps every internal node at **$\le 1{,}024$ tokens** (tight 2-level tree, `min_root_nodes=4096`), applies radius damping ($\lambda = 0.10$), and offloads 99.9% of the FP8 KV cache to pinned host DDR5 RAM while keeping only the `~2.0 GB` index on GPU.
+
+### Causality in tiled prefill
+
+The published Qwen runs use tile means and partially overlapping parent boxes. The token mask applies
+after page selection. A later query or key can therefore change an earlier row's selected pages.
+The aligned suffix check in the original paper missed these cases. The [regression tests](test_causal_routing.py)
+reproduce both and check unaligned prefix invariance. For new causal experiments, enable
+`HSSAConfig(strict_causal=True)`. This uses the first query of each tile and descends the complete
+children of a boundary parent without scoring its full box. The default preserves the published method.
+Quality and speed for the new Qwen mode require a fresh evaluation.
 
 ---
 
@@ -34,7 +48,10 @@ At multi-million-token contexts, standard bounding-box trees collapse for two re
 
 *\*Cold-container first run including Triton JIT compilation; all other rows measured warm.*
 
-### 2. Controlled 5-Way Official `NVIDIA/RULER` @ 128K (12 Tasks × 10 Samples, Same 5,184-Token Budget)
+### 2. Controlled 5-Way Official `NVIDIA/RULER` @ 128K (12 Tasks × 10 Samples, Matched Sparse Budgets)
+
+The historical budget covers 5,184 tokens (one sink, 64 remote and 16 previous local blocks).
+An aligned query can also see up to 64 tokens in its current block, for up to 5,248 total.
 
 | Method @ 131,072 Tokens | 12-Task Avg | `qa_1` (SQuAD) | `qa_2` (HotpotQA) | `niah_multivalue` | Runtime | Speedup vs Dense |
 | :--- | :---: | :---: | :---: | :---: | ---: | :---: |
