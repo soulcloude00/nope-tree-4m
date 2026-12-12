@@ -285,3 +285,40 @@ def test_static_decode_matches_dense_and_masks_old_slots_after_reset():
         cache.next_token()
     with pytest.raises(ValueError):
         cache.next_token()
+
+
+@torch.inference_mode()
+def test_stream_reuses_only_the_exact_prefix_and_handles_edits_and_cancellation():
+    from .decoding import ChatSession
+
+    m = model()
+    session = ChatSession(m, capacity=48, chunk=5)
+    session.prepare(15)
+    assert set(session.decoders) == {16}
+    original = list(range(4, 15))
+    for request, reused in [(original, 0), (original, 11), (original + [87, 88, 89], 11),
+                            ([54]+original, 0), (original[:3], 0), (original, 3)]:
+        actual = list(session.stream(request, 5))
+        assert session.reused == reused
+        ref = request.copy()
+        for _ in range(5):
+            logits = m(torch.tensor([ref]), use_cache=False).logits
+            ref.append(logits[0,-1].argmax().item())
+        assert actual == ref[-5:]
+    it = session.stream(original, 5)
+    first = next(it)
+    with pytest.raises(RuntimeError):
+        next(session.stream(original, 1))
+    with pytest.raises(RuntimeError):
+        session.clear()
+    it.close()
+    assert list(session.stream(original, 2, stop={first})) == []
+    assert list(session.stream(original, 1)) == [first]
+    session.clear()
+    assert not session.decoders and not session.ctx.cache and not session.prefix
+    assert list(session.stream(original, 1)) == [first] and session.reused == 0
+    for request, limit in [([], 1), (original, 0), (original*4, 5)]:
+        with pytest.raises(ValueError):
+            list(session.stream(request, limit))
+    with pytest.raises(ValueError):
+        session.prepare(49)

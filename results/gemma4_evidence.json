@@ -1,0 +1,1723 @@
+{
+  "length": 4000000,
+  "histories": [
+    {
+      "seed": 197,
+      "history_digest": "7f3ac2abead1bc3fd6682b1446f2eef9d35c42522116c31978eb36754bfb2606"
+    },
+    {
+      "seed": 367,
+      "history_digest": "7cf7d60b3413c48cab843c23851752a2fbb0d3ec9231b79d60533109a98c17ec"
+    },
+    {
+      "seed": 941,
+      "history_digest": "5dcfa85e649a70ab63c7584f8d5c52b75dfd8378055420f3d3093d3cfa7781eb"
+    },
+    {
+      "seed": 389,
+      "history_digest": "56f8c2b9c89e40a7d95073a245f8725dff40525a4857bfcd0ac75ec6ed3d5491"
+    },
+    {
+      "seed": 797,
+      "history_digest": "121226e9e69b767263714e41e88b888a748a90364e64aca3e1362501c438add0"
+    },
+    {
+      "seed": 937,
+      "history_digest": "7e66f9f001b94dddee288eb8c715ee3f72b8cbc69c22a5edac868895e0252a86"
+    }
+  ],
+  "rows": [
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.001413,
+      "characters": 2748
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.002144,
+      "characters": 2699
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.008797,
+      "characters": 2121
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.012019,
+      "characters": 3234
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.017096,
+      "characters": 4326
+    },
+    {
+      "seed": 197,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.027855,
+      "characters": 6660
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.000445,
+      "characters": 2829
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.001814,
+      "characters": 2790
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010209,
+      "characters": 2209
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015687,
+      "characters": 3292
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019629,
+      "characters": 4533
+    },
+    {
+      "seed": 197,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.032283,
+      "characters": 6827
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.000286,
+      "characters": 1122
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.001655,
+      "characters": 2853
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.00978,
+      "characters": 2216
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.015025,
+      "characters": 3255
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.020435,
+      "characters": 4362
+    },
+    {
+      "seed": 197,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.044331,
+      "characters": 6586
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000385,
+      "characters": 2668
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.001619,
+      "characters": 2601
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.01041,
+      "characters": 1994
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.014353,
+      "characters": 2990
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.0171,
+      "characters": 4088
+    },
+    {
+      "seed": 197,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.025706,
+      "characters": 6262
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.000751,
+      "characters": 2653
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.002105,
+      "characters": 2718
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010729,
+      "characters": 2080
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015185,
+      "characters": 3129
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.020652,
+      "characters": 4263
+    },
+    {
+      "seed": 367,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.028059,
+      "characters": 6446
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.000403,
+      "characters": 2829
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.001841,
+      "characters": 2658
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.014374,
+      "characters": 2228
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019608,
+      "characters": 3430
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.025816,
+      "characters": 4574
+    },
+    {
+      "seed": 367,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.037015,
+      "characters": 6909
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.000228,
+      "characters": 734
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.001782,
+      "characters": 2737
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.01371,
+      "characters": 2165
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.018284,
+      "characters": 3259
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.023782,
+      "characters": 4351
+    },
+    {
+      "seed": 367,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.035063,
+      "characters": 6441
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000399,
+      "characters": 2747
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.001961,
+      "characters": 2758
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010533,
+      "characters": 2125
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.014638,
+      "characters": 3217
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.020335,
+      "characters": 4286
+    },
+    {
+      "seed": 367,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.035364,
+      "characters": 6543
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.000675,
+      "characters": 2677
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.001923,
+      "characters": 2721
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.008165,
+      "characters": 2162
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.01214,
+      "characters": 3257
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.016232,
+      "characters": 4350
+    },
+    {
+      "seed": 941,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.026439,
+      "characters": 6446
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.000366,
+      "characters": 2643
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.002248,
+      "characters": 2499
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.011458,
+      "characters": 2098
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.016274,
+      "characters": 3113
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.023258,
+      "characters": 4213
+    },
+    {
+      "seed": 941,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.035758,
+      "characters": 6506
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.000417,
+      "characters": 1950
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        false,
+        false
+      ],
+      "search_s": 0.001816,
+      "characters": 2678
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.010418,
+      "characters": 2106
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.014385,
+      "characters": 3137
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.019572,
+      "characters": 4134
+    },
+    {
+      "seed": 941,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.029638,
+      "characters": 6236
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000332,
+      "characters": 2812
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.001689,
+      "characters": 2690
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010684,
+      "characters": 2187
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019051,
+      "characters": 3202
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.022983,
+      "characters": 4254
+    },
+    {
+      "seed": 941,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.032022,
+      "characters": 6359
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        false
+      ],
+      "search_s": 0.000838,
+      "characters": 2892
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        false,
+        false,
+        false
+      ],
+      "search_s": 0.002143,
+      "characters": 2773
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010971,
+      "characters": 2111
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.014866,
+      "characters": 3197
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.01835,
+      "characters": 4317
+    },
+    {
+      "seed": 389,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.031627,
+      "characters": 6537
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.000295,
+      "characters": 1040
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.002176,
+      "characters": 2843
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.009906,
+      "characters": 2217
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015172,
+      "characters": 3241
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019482,
+      "characters": 4297
+    },
+    {
+      "seed": 389,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.033585,
+      "characters": 6363
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.001012,
+      "characters": 2795
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.002966,
+      "characters": 2827
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.015444,
+      "characters": 2216
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.020859,
+      "characters": 3374
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.029093,
+      "characters": 4489
+    },
+    {
+      "seed": 389,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.044901,
+      "characters": 6804
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000664,
+      "characters": 2689
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.002769,
+      "characters": 2756
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.013381,
+      "characters": 2216
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019233,
+      "characters": 3301
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.023798,
+      "characters": 4360
+    },
+    {
+      "seed": 389,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.042868,
+      "characters": 6489
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        false,
+        true,
+        false
+      ],
+      "search_s": 0.000613,
+      "characters": 2826
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        false,
+        false,
+        false
+      ],
+      "search_s": 0.002031,
+      "characters": 2825
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.009393,
+      "characters": 2096
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015643,
+      "characters": 3217
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.021608,
+      "characters": 4252
+    },
+    {
+      "seed": 797,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.031923,
+      "characters": 6592
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.000534,
+      "characters": 2800
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.001986,
+      "characters": 2701
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.010709,
+      "characters": 2149
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015193,
+      "characters": 3208
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.020498,
+      "characters": 4284
+    },
+    {
+      "seed": 797,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.032234,
+      "characters": 6373
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.000567,
+      "characters": 2805
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.002143,
+      "characters": 2912
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.013911,
+      "characters": 2205
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.017939,
+      "characters": 3233
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.023612,
+      "characters": 4441
+    },
+    {
+      "seed": 797,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.039164,
+      "characters": 6633
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000568,
+      "characters": 2766
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.002307,
+      "characters": 2777
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.01071,
+      "characters": 2305
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.01438,
+      "characters": 3363
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.020092,
+      "characters": 4410
+    },
+    {
+      "seed": 797,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.02914,
+      "characters": 6590
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000626,
+      "characters": 2787
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "linked",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.002354,
+      "characters": 2837
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.008313,
+      "characters": 2127
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.013235,
+      "characters": 3205
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.017392,
+      "characters": 4277
+    },
+    {
+      "seed": 937,
+      "task": "bindings",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.026731,
+      "characters": 6471
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "direct",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.00038,
+      "characters": 2777
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "linked",
+      "covered": [
+        true,
+        false,
+        false
+      ],
+      "search_s": 0.001754,
+      "characters": 2727
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.014154,
+      "characters": 2151
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019814,
+      "characters": 3206
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.025308,
+      "characters": 4376
+    },
+    {
+      "seed": 937,
+      "task": "tracking",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.035797,
+      "characters": 6571
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "direct",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.000383,
+      "characters": 2753
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "linked",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.001636,
+      "characters": 2842
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "nearby",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.011046,
+      "characters": 2177
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.016679,
+      "characters": 3314
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.021638,
+      "characters": 4304
+    },
+    {
+      "seed": 937,
+      "task": "update",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true
+      ],
+      "search_s": 0.031823,
+      "characters": 6516
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "direct",
+      "covered": [
+        false,
+        false,
+        true
+      ],
+      "search_s": 0.000258,
+      "characters": 1351
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "linked",
+      "covered": [
+        false,
+        true,
+        true
+      ],
+      "search_s": 0.001834,
+      "characters": 2715
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "nearby",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.012173,
+      "characters": 2136
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "nearby12",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.015307,
+      "characters": 3204
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "nearby16",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.019994,
+      "characters": 4307
+    },
+    {
+      "seed": 937,
+      "task": "code",
+      "method": "nearby24",
+      "covered": [
+        true,
+        true,
+        true
+      ],
+      "search_s": 0.030666,
+      "characters": 6477
+    }
+  ]
+}

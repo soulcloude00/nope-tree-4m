@@ -127,3 +127,129 @@ class WordHistory:
             return []
         spans = self.index.find(tokens, width=width, count=count, hops=hops)
         return [(int(self.starts[lo]), int(self.starts[hi])) for lo,hi in spans]
+
+    def _compounds(self, tokens, starts, text):
+        """Remember separators between the components of identifiers."""
+        compounds = {}
+        for pair, pos in zip(self.index._pairs(tokens).tolist(), starts[1:]):
+            separator = text[int(pos)-1]
+            if separator in "_-":
+                compounds.setdefault(pair, set()).add(separator)
+        return compounds
+
+    def _candidates(self, tokens, linked, names, compounds, query):
+        """Group IDF-weighted unigram and bigram hits around an anchor."""
+        starts, values = [], []
+        max_freq = min(2048, max(4, len(self.index.ids)//200))
+        pairs = np.unique(self.index._pairs(tokens))
+        left = self.index.pairs.searchsorted(pairs)
+        right = self.index.pairs.searchsorted(pairs, side="right")
+        for pair, a, b in zip(pairs.tolist(), left.tolist(), right.tolist()):
+            if linked < b-a <= max_freq:
+                starts.append(self.index.positions[a:b])
+                values.append(np.full(b-a, 2.0*np.log1p(max_freq/(b-a))))
+            # An identifier can be rare even when its space-separated
+            # counterpart is a common phrase. Bound posting scans.
+            if pair in compounds and linked < b-a <= 2048:
+                matches = [i for i in self.index.positions[a:b].tolist()
+                           if self.text[int(self.starts[i+1])-1] in compounds[pair]]
+                if len(matches) > linked:
+                    starts.append(np.asarray(matches, dtype=np.uint32))
+                    values.append(np.full(len(matches), 6.0*np.log1p(max_freq/len(matches))))
+        for word in np.unique(tokens).tolist():
+            if word >= len(self.index.offsets):
+                continue
+            a = int(self.index.offsets[word-1]) if word else 0
+            b = int(self.index.offsets[word])
+            if linked < b-a <= max_freq:
+                starts.append(self.index.single[a:b])
+                boost = 4.0 if word in names and word not in query else 1.0
+                values.append(np.full(b-a, boost*np.log1p(max_freq/(b-a))))
+        if not starts:
+            return []
+        places, inv = np.unique(np.concatenate(starts).astype(np.int64), return_inverse=True)
+        weight = np.bincount(inv, weights=np.concatenate(values))
+        sums = np.cumsum(np.r_[0., weight])
+        scores = weight + sums[places.searchsorted(places+7)]-sums[places.searchsorted(places-6)]
+        if linked and names and query:
+            # A newly discovered name or identifier is stronger when the
+            # surrounding text mentions other terms from the question.
+            fresh = np.isin(self.index.ids[places], list(names-query))
+            if fresh.any():
+                positions = places[fresh, None] + np.arange(-6, 7)
+                neighborhood = self.index.ids[positions.clip(0, len(self.index.ids)-1)]
+                scores[fresh] *= 1 + np.isin(neighborhood, list(query)).sum(axis=1).clip(max=2)
+        rank = np.argsort(-scores, kind="stable")[:128]
+        return [(int(places[i]), float(scores[i])) for i in rank]
+
+    def _links(self, p):
+        """Follow names and symbols within a line and its indented continuation."""
+        mid = int(self.starts[p])
+        lo = self.text.rfind("\n", max(0, mid-256), mid)
+        hi = self.text.find("\n", mid, mid+256)
+        while 0 <= hi < mid+256 and self.text[hi+1:hi+2] in (" ", "\t"):
+            hi = self.text.find("\n", hi+1, mid+256)
+        # Match the posting dtype so searchsorted needn't widen the entire
+        # offsets array to match the default Python integer type.
+        a = max(0, p-8, int(self.starts.searchsorted(np.uint32(lo+1))))
+        b = min(len(self.index.ids), p+16, int(self.starts.searchsorted(np.uint32(hi))) if hi >= 0 else p+16)
+        names = {int(self.index.ids[i]) for i in range(a,b) if self.text[int(self.starts[i])].isupper()}
+        ids = self.index.ids[a:b]
+        compounds = self._compounds(ids, self.starts[a:b], self.text)
+        return ids, names, compounds
+
+    def nearby(self, question, *, width=44, count=8):
+        """Expand compact phrase matches through at most two local links."""
+        matches = list(self.pattern.finditer(question))
+        terms = [m.group().casefold() for m in matches]
+        if not terms:
+            return []
+        if len(terms) > 512 or not 16 <= width <= len(self.index.ids) or not 1 <= count <= 32:
+            raise ValueError("Invalid search bounds")
+        variants = [terms]
+        singular = [t[:-1] if len(t)>3 and t.endswith("s") and not t.endswith("ss") else t for t in terms]
+        if singular != terms:
+            variants.append(singular)
+        query = {self.words[t] for t in terms if t in self.words and len(t) >= 4}
+        end = self.index.offsets
+        query = {t for t in query if int(end[t]) - (int(end[t-1]) if t else 0) <= 2048}
+        frontier = []
+        starts = [m.start() for m in matches]
+        for variant in variants:
+            tokens = np.asarray([self.words.get(t, 2**20-1) for t in variant], dtype=np.uint32)
+            frontier.append((tokens, set(), self._compounds(tokens, starts, question), 1.))
+        selected = []
+        base = {}
+        for depth in range(3):
+            votes = {}
+            for context, names, compounds, strength in frontier:
+                for p, score in self._candidates(context, int(depth>0), names, compounds, query):
+                    if any(abs(p-anchor) < width for anchor in selected):
+                        continue
+                    votes[p] = max(votes.get(p, 0.), score*strength)
+            if not votes:
+                break
+            if depth == 0:
+                base = votes.copy()
+            else:
+                # Prefer links corroborated by another term in the question.
+                for p in votes:
+                    votes[p] += max(base.get(p+j, 0.) for j in range(-6, 7)) * .6
+            maximum = max(votes.values())
+            budget = count-len(selected)
+            if depth < 2:
+                budget = (budget+1)//2
+            frontier = []
+            start_count = len(selected)
+            for p in sorted(votes, key=votes.get, reverse=True):
+                if any(abs(p-other) < width for other in selected):
+                    continue
+                selected.append(p)
+                if depth < 2:
+                    frontier.append((*self._links(p), (votes[p]/maximum)**1.5))
+                if len(selected)-start_count >= budget:
+                    break
+            if len(selected) == count:
+                break
+        return [(int(self.starts[max(0,p-width//2)]), int(self.starts[min(len(self.index.ids),p+(width+1)//2)]))
+                for p in sorted(selected)]

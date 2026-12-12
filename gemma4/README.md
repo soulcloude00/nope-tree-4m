@@ -243,3 +243,32 @@ modal run --detach --write-result /tmp/turns.json eval_gemma4_modal.py::run --mo
 modal run --detach --write-result /tmp/lookup.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment lookup --length 4000000
 modal run --detach --write-result /tmp/words.json eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment words --length 4000000
 ```
+
+## Reuse a live chat
+
+[ChatSession](decoding.py) accepts a complete, templated list of token IDs on every
+turn. It verifies the previous prompt is an exact prefix before processing just the
+remaining IDs. The remaining IDs include the assistant reply and the next user
+message. If the user edits or removes text in the cached prefix, it rebuilds.
+Each session owns its slots. Use a dedicated dense text model with a single active
+stream and call `clear()` to release its caches. Close the iterator on cancellation.
+
+```python
+from gemma4.decoding import ChatSession
+from gemma4.runner import load
+
+model, tok = load(model_path)
+session = ChatSession(model, capacity=8192)
+session.prepare(1024)  # optional warm-up for this size
+messages = [{"role": "user", "content": "Suggest two places to visit in Kyoto."}]
+text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                               enable_thinking=False)
+ids = tok.encode(text, add_special_tokens=False)
+reply = list(session.stream(ids, max_new=48, stop={1, 106, tok.eos_token_id}))
+print(tok.decode(reply, skip_special_tokens=True))
+```
+
+Once the live prefix is gone, [archive search](SEARCH.md) can build a shorter prompt
+from a precomputed host index. The paired development run answered 30/30 questions
+exactly with a median first-token time of 150 ms. The model read a median of 869
+tokens. This is a separate workload from the model processing the entire archive.

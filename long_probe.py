@@ -91,7 +91,7 @@ def direct_ids(tok, template, row, limit):
     return ids, full
 
 
-def conversation_cases(tok, length, seed, background, *, bounds=False, alternate=False):
+def conversation_cases(tok, length, seed, background, *, bounds=False, alternate=False, support=False):
     """One token-identical past conversation with five independent follow-up questions."""
     if length < 16384 or len(background) < length:
         raise ValueError("Expected enough background tokens for the shared history")
@@ -185,6 +185,13 @@ def conversation_cases(tok, length, seed, background, *, bounds=False, alternate
         head[i:i+len(words)] = words
     assert len(head) == length
     cases = [(kind, b[len(past_end):], answer) for kind, b, answer in turns]
+    if support:
+        # Held separately for scoring after retrieval. No retrieval function sees these labels.
+        groups = ((0,7,10), (3,4,11), (1,12), (2,8,13), ()) if alternate else (
+            (0,6,11), (3,8,10), (1,13), (2,7,12), ())
+        return head, cases, (len(before), length-len(past_end)), {
+            key: [records[i][1] for i in group] for (key,_,_),group in zip(cases, groups)
+        }
     if bounds:
         return head, cases, (len(before), length-len(past_end))
     return head, cases

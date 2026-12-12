@@ -1,6 +1,8 @@
 """Static native-context Gemma text decode for one live session. No host offload."""
 import torch
 
+from .runner import Context
+
 
 class StaticDecoder:
     """Replay one greedy decode step with fixed addresses and device-side positions.
@@ -87,3 +89,102 @@ class StaticDecoder:
             self.graph.replay()
         self.remaining -= 1
         return self.current.item()
+
+
+class ChatSession:
+    """Greedy text streaming for one conversation on a dedicated dense model.
+
+    Pass the entire templated prompt each time. A strict extension reuses the
+    last input, then processes the previous reply and new user text together.
+    Editing the input rebuilds the cache. Never share a session across users.
+    """
+
+    def __init__(self, model, capacity=8192, *, chunk=2048, graphs=True):
+        if not 8 <= capacity <= model.config.max_position_embeddings or chunk < 1:
+            raise ValueError("Expected a positive chunk and a native context of at least eight tokens")
+        self.ctx = Context(model, capacity)
+        self.chunk = chunk
+        self.graphs = graphs and model.device.type == "cuda"
+        self.decoders = {}
+        self.busy = False
+        self.clear()
+
+    def clear(self):
+        """Release the prefix and all captured slots."""
+        if self.busy:
+            raise RuntimeError("Finish or close the current stream first")
+        self.ctx.cache.clear()
+        self.ctx.offset = self.reused = 0
+        self.prefix, self.first = (), None
+        self.decoders.clear()
+
+    def _bucket(self, end):
+        return min(self.ctx.capacity, max(8, 1 << (end-1).bit_length()))
+
+    @torch.inference_mode()
+    def prepare(self, end):
+        """Optionally prewarm one size before the first request, using a dummy token."""
+        if self.busy:
+            raise RuntimeError("Cannot capture during a turn")
+        if not 1 <= end <= self.ctx.capacity:
+            raise ValueError("Size exceeds the session limit")
+        self._decoder(self._bucket(end))
+
+    @torch.inference_mode()
+    def _decoder(self, size):
+        if size not in self.decoders:
+            model = self.ctx.model
+            demo = Context(model, 8)
+            demo.step(torch.zeros(1, dtype=torch.long, device=model.device))
+            decoder = StaticDecoder(demo, size)
+            if self.graphs:
+                decoder.reset(demo, 0)
+                decoder.capture()
+            self.decoders[size] = decoder
+        return self.decoders[size]
+
+    @torch.inference_mode()
+    def _prefill(self, ids):
+        ctx = self.ctx
+        if ids[:len(self.prefix)] != self.prefix:
+            ctx.offset = 0
+            ctx.cache.clear()
+        self.reused = ctx.offset
+        if len(ids) > ctx.offset:
+            x = torch.tensor(ids[ctx.offset:], device=ctx.model.device, dtype=torch.long)
+            try:
+                for lo in range(0, len(x), self.chunk):
+                    final = lo + self.chunk >= len(x)
+                    logits = ctx.step(x[lo:lo+self.chunk], logits=final)
+                self.first = logits.argmax().item()
+                self.prefix = ids
+            except Exception:
+                ctx.offset, self.prefix, self.first = 0, (), None
+                ctx.cache.clear()
+                raise
+        return self.first
+
+    def stream(self, prompt, max_new, stop=()):
+        """Yield token IDs. Close the iterator when cancelling before completion."""
+        if self.busy:
+            raise RuntimeError("One active turn per session")
+        ids = tuple(prompt)
+        end = len(ids)+max_new
+        if not ids or max_new < 1 or end > self.ctx.capacity:
+            raise ValueError("Prompt and answer must fit in the session")
+        self.busy = True
+        try:
+            token = self._prefill(ids)
+            if token in stop:
+                return
+            yield token
+            if max_new > 1:
+                slot = self._decoder(self._bucket(end))
+                slot.reset(self.ctx, token)
+                for _ in range(max_new-1):
+                    token = slot.next_token()
+                    if token in stop:
+                        break
+                    yield token
+        finally:
+            self.busy = False

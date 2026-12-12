@@ -270,21 +270,23 @@ def compare_decode(model_dir, limit=48, *, bucketed=False):
 
 
 @torch.inference_mode()
-def lookup(model_dir, length, *, words=False):
+def lookup(model_dir, length, *, words=False, nearby=False):
     """Time a cold session using a host search index and a short dense prompt."""
     from array import array
     import hashlib
     from datasets import load_dataset
     from long_probe import conversation_cases
     from history_index import HistoryIndex, WordHistory
+    from .decoding import ChatSession
 
     if not 16384 <= length <= 4000000:
         raise ValueError("Use 16384 through 4000000 history tokens")
+    words = words or nearby
     model, tok = load(model_dir)
     corpus = load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train")
     source = iter(corpus)
     env = dict(length=length, device=torch.cuda.get_device_name(), torch=torch.__version__, history=[],
-               dataset_fingerprint=corpus._fingerprint, recent=256, width=56 if words else 80,
+               dataset_fingerprint=corpus._fingerprint, recent=256, width=44 if nearby else (56 if words else 80),
                coordinate="characters" if words else "tokens", passages=8, limit=40)
     rows = []
     sep = tok.encode("\n...\n", add_special_tokens=False)
@@ -295,6 +297,15 @@ def lookup(model_dir, length, *, words=False):
     demo.step(warm, logits=True)
     demo.step(warm[:1], logits=True)
     del demo
+    stop = {1, 106, tok.eos_token_id}
+    if nearby:
+        session = ChatSession(model, 4096)
+        torch.cuda.synchronize()
+        start = time.perf_counter()
+        for bucket in (512, 1024, 2048, 4096):
+            session.prepare(bucket)
+        torch.cuda.synchronize()
+        env["prepare_s"] = round(time.perf_counter()-start, 5)
     seeds = (197, 367, 941, 389, 797, 937) if words else (197, 367, 941)
     for trial, seed in enumerate(seeds):
         start = time.perf_counter()
@@ -314,15 +325,19 @@ def lookup(model_dir, length, *, words=False):
                                    history_digest=hashlib.sha256(array("I", ids)).hexdigest(),
                                    index_s=round(index_s, 5), bytes=index.nbytes))
         print("INDEXED", json.dumps(env["history"][-1]), flush=True)
-        methods = ["recent", "direct", "linked"]
+        methods = ["nearby", "stream"] if nearby else ["recent", "direct", "linked"]
         for i, (kind, suffix, expected) in enumerate(cases):
             j = (trial+i) % len(methods)
             for mode in methods[j:]+methods[:j]:
                 torch.cuda.synchronize()
                 start = time.perf_counter()
-                spans = [] if mode == "recent" else index.find(
-                                      tok.decode(suffix, skip_special_tokens=True) if words else suffix, count=env["passages"],
-                                      width=env["width"], hops=0 if mode == "direct" else 2)
+                if nearby:
+                    spans = index.nearby(tok.decode(suffix, skip_special_tokens=True), count=env["passages"],
+                                         width=env["width"])
+                else:
+                    spans = [] if mode == "recent" else index.find(
+                        tok.decode(suffix, skip_special_tokens=True) if words else suffix, count=env["passages"],
+                        width=env["width"], hops=0 if mode == "direct" else 2)
                 prompt = ids[:lo]
                 if spans:
                     prompt.extend(marker)
@@ -333,17 +348,26 @@ def lookup(model_dir, length, *, words=False):
                 prompt.extend(ids[pos:])
                 prompt.extend(suffix)
                 search_s = time.perf_counter()-start
-                x = torch.tensor(prompt, device=model.device)
-                ctx = Context(model, len(prompt)+env["limit"])
-                token = ctx.step(x, logits=True).argmax().item()
-                first = time.perf_counter()
-                output = []
-                for k in range(env["limit"]):
-                    if token in (1, 106, tok.eos_token_id):
-                        break
-                    output.append(token)
-                    if k+1 < env["limit"]:
-                        token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
+                if mode == "stream":
+                    tokens = session.stream(prompt, env["limit"], stop)
+                    token = next(tokens, None)
+                    first = time.perf_counter()
+                    output = [] if token is None else [token, *tokens]
+                    if session.reused:
+                        raise ValueError("Independent archive tests must start without a shared prefix")
+                else:
+                    x = torch.tensor(prompt, device=model.device)
+                    ctx = Context(model, len(prompt)+env["limit"])
+                    token = ctx.step(x, logits=True).argmax().item()
+                    first = time.perf_counter()
+                    output = []
+                    for k in range(env["limit"]):
+                        if token in stop:
+                            break
+                        output.append(token)
+                        if k+1 < env["limit"]:
+                            token = ctx.step(x.new_tensor([token]), logits=True).argmax().item()
+                    del ctx
                 end = time.perf_counter()
                 answer = tok.decode(output, skip_special_tokens=True).strip()
                 record = dict(seed=seed, task=kind, mode=mode, prompt=len(prompt), output=len(output),
@@ -353,7 +377,6 @@ def lookup(model_dir, length, *, words=False):
                               answer_digest=hashlib.sha256(answer.encode()).hexdigest())
                 rows.append(record)
                 print("LOOKUP", json.dumps(record), flush=True)
-                del ctx
         del index
     return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
 
