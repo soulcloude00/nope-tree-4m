@@ -178,16 +178,18 @@ def summarize_age(env, rows, seeds):
 def summarize_roles(env, rows):
     """Compare paired query sets without pooling training seeds as new questions."""
     seeds = env["seeds"]
-    expected = {f"{name}_{s}" for s in seeds for name in ("base", "random", "aliases")}
+    modes = ("base", "aliases", "random", "random_aliases", "transformer", "transformer_aliases")
+    expected = {f"{name}_{s}" for s in seeds for name in modes}
     readers = env["readers"]
     _check(set(readers) == expected, "Incomplete training panel")
     for s in seeds:
-        runs = [readers[f"{name}_{s}"] for name in ("base", "random", "aliases")]
+        runs = [readers[f"{name}_{s}"] for name in modes]
         _check(len({r["draws"] for r in runs}) == 1, "Unmatched minibatches")
-        for r in runs:
+        for name, r in zip(modes, runs):
+            parameters = 303648 if name.startswith("transformer") else 303936
             _check(r["training"] == r["unique"] == 180 and r["validation"] == 36 and
                    0 < r["selected"] <= r["steps"] == 160 and r["batch"] == 24 and
-                   r["parameters"] == 303936 and 0 <= r["correct"] <= 36, "Invalid reader budget")
+                   r["parameters"] == parameters and r["seed"] == s and 0 <= r["correct"] <= 36, "Invalid reader budget")
     panels = {"previous", "new", "both_renamed", "fresh", "query_renamed"}
     _check(len(rows) == 15 and {r["task"] for r in rows} == panels, "Missing role comparison")
     _check(len({r["digest"] for r in rows}) == 15, "Duplicate history and questions")

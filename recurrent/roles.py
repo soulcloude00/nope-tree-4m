@@ -1,4 +1,4 @@
-"""A supervised test of number roles in complete records, separate from generation."""
+"""A supervised test of number roles with matched recurrent and attention controls."""
 import argparse
 from hashlib import sha256
 import json
@@ -282,12 +282,15 @@ def run(checkpoint, save=None):
     for seed in (9701, 9743, 9829):
         compare("new", seed, panel(seed))
         compare("both_renamed", seed, panel(seed, ALTERNATES))
+    conditions = (("base", None, False), ("aliases", None, True),
+                  ("random", "recurrent_tree", False), ("random_aliases", "recurrent_tree", True),
+                  ("transformer", "transformer_tree", False), ("transformer_aliases", "transformer_tree", True))
     for seed in env["seeds"]:
-        for name in ("base", "random", "aliases"):
+        for name, kind, aliases in conditions:
             torch.manual_seed(seed)
-            model = ByteLM("recurrent_tree") if name == "random" else load(checkpoint)
+            model = ByteLM(kind) if kind else load(checkpoint)
             key = f"{name}_{seed}"
-            reader, info = tune(model, seed, aliases=name == "aliases")
+            reader, info = tune(model, seed, aliases=aliases)
             methods[key], env["readers"][key] = reader, info
             if save and key == env["demo"]:
                 env["reader_sha256"] = save_reader(reader, save)

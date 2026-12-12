@@ -108,6 +108,10 @@ def test_saved_readers_and_matching_controls():
         assert evaluate(lambda xs:[(0,0)]*len(xs), lines, questions) == r["scores"]["first_key"]
     assert summary["roles/fresh"]["correct"]["pretrained"] == 128
     assert summary["roles/query_renamed"]["correct"]["aliases_37"] == 189
+    for task, totals in (("fresh", (537, 322, 424, 360)), ("query_renamed", (297, 203, 438, 359))):
+        correct = summary["roles/"+task]["correct"]
+        for method, count in zip(("random", "transformer", "random_aliases", "transformer_aliases"), totals):
+            assert sum(correct[f"{method}_{s}"] for s in (37, 101, 149)) == count
     data["env"]["readers"]["aliases_37"]["draws"] = "changed"
     with pytest.raises(ValueError, match="minibatches"):
         summarize(data)

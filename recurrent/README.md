@@ -336,10 +336,34 @@ word. Every ten steps we select by joint field and order accuracy on the
 same validation split, breaking ties by loss. No test template occurs in
 training after normalization.
 
+### Matched classifiers trained from scratch
+
+We repeated the fresh comparison using the same [three-block encoders](model.py)
+initialized from scratch. Both predict field and number order from the same
+five pooled features and store values in the same table. The Transformer
+uses full causal attention within each complete line. The recurrent model
+has 303,936 trainable parameters and the Transformer has 303,648. The
+initial classification heads, minibatch indices, optimizer, validation rule
+and update count match within each seed.
+
+| Training terms | Encoder | Original questions | Renamed questions |
+| --- | --- | ---: | ---: |
+| Original only | Recurrent | 186, 170, 181 (82.9%) | 104, 98, 95 (45.8%) |
+| Original only | Transformer | 175, 91, 56 (49.7%) | 92, 57, 54 (31.3%) |
+| Both | Recurrent | 184, 125, 115 (65.4%) | 184, 139, 115 (67.6%) |
+| Both | Transformer | 145, 123, 92 (55.6%) | 145, 123, 91 (55.4%) |
+
+Every count is out of the same 216 questions, with the three-seed mean in
+parentheses. Recurrence scored higher on these synthetic sentences. Some
+scores vary substantially across seeds. Both models used a common recipe,
+with no separate optimizer search for either. The 95.8% result above
+includes WikiText pretraining and has no paired pretrained Transformer
+control on this task. The parser given both vocabularies still wins.
+
 ### Try the two modes together
 
 After training the [local generator](#try-a-local-continuation), the following
-commands reproduce all nine CPU runs and add a **Record reader** tab. The
+commands reproduce all 18 CPU runs and add a **Record reader** tab. The
 demo uses the first seed, which scored 189/216 on both fresh conditions.
 Try changing the last code, selecting a different field or asking about an
 absent station. The panel on the right shows the model's predicted keys.
