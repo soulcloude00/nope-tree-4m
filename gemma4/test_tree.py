@@ -155,6 +155,11 @@ def test_staged_reuse_excludes_partial_and_stale_pages():
         torch.testing.assert_close(actual[keep], expected[keep], atol=0, rtol=0)
 
 
+def test_mapped_archive_rejects_unsupported_layouts():
+    with pytest.raises(ValueError, match="Mapped"):
+        PageIndex(replace(CFG, mapped=True), 32, torch.zeros(2, 1, 3), torch.arange(3))
+
+
 @pytest.mark.parametrize("queries,keys,window", [(1, 1024, 1024), (70, 126, 37), (2048, 3071, 1024),
                                                 (200, 200, 1024), (127, 255, 1), (32, 158, 64)])
 def test_local_page_union(queries, keys, window):

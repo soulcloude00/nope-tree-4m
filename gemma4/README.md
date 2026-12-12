@@ -272,3 +272,8 @@ Once the live prefix is gone, [archive search](SEARCH.md) can build a shorter pr
 from a precomputed host index. The paired development run answered 30/30 questions
 exactly with a median first-token time of 150 ms. The model read a median of 869
 tokens. This is a separate workload from the model processing the entire archive.
+
+### Faster host reads
+
+[Mapped archive transfers](TRANSFER.md) reduced paired mean processing time from
+39.12 s to 30.94 s for 131,072 tokens, matching logits at all eight sampled points.

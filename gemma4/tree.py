@@ -21,6 +21,7 @@ class TreeConfig:
     offload_after: int = 65536
     fused: bool = False
     sliding_kernel: bool = False
+    mapped: bool = False
 
     def __post_init__(self):
         if min(self.block, self.tile, self.local, self.retrieve, self.roots, self.beam) < 1 or self.branch < 2:
@@ -49,7 +50,11 @@ class PageIndex:
         heads, _, dim = raw.shape
         pages = (max_len + cfg.block - 1) // cfg.block
         device = "cpu" if max_len > cfg.offload_after else raw.device
-        self.archive = None if resident else torch.empty((heads, pages, cfg.block, dim), device=device, dtype=raw.dtype)
+        if cfg.mapped and (resident or device != "cpu" or not raw.is_cuda or not cfg.fused
+                           or raw.dtype != torch.bfloat16 or dim != 512 or cfg.block != 64):
+            raise ValueError("Mapped transfer requires a host archive of BF16 64x512 pages and a CUDA model")
+        self.archive = None if resident else torch.empty((heads, pages, cfg.block, dim), device=device,
+                                                        dtype=raw.dtype, pin_memory=cfg.mapped)
         self.previous = None
         self.levels = []
         while True:
@@ -175,8 +180,17 @@ class PageIndex:
         ids += torch.arange(ids.size(0))[:, None, None] * stride
         unique, inverse = torch.unique(ids, sorted=True, return_inverse=True)
         archive = self.archive.flatten(0, 1)
+
+        def read(wanted):
+            if self.cfg.mapped:
+                from .staged import pull_pages
+                if wanted.numel() and (wanted[0] < 0 or wanted[-1] >= archive.size(0)):
+                    raise ValueError("Out-of-range host page")
+                return pull_pages(archive, wanted.to(pages.device))
+            return archive.index_select(0, wanted).to(pages.device)
+
         if self.previous is None:
-            bank = archive.index_select(0, unique).to(pages.device)
+            bank = read(unique)
         else:
             prev_ids, prev_pages = self.previous
             loc = torch.searchsorted(prev_ids, unique).clamp_max(prev_ids.numel()-1)
@@ -184,7 +198,7 @@ class PageIndex:
             miss = (unique != prev_ids[loc]).nonzero().flatten()
             bank = prev_pages.new_empty((unique.numel(), *prev_pages.shape[1:]))
             bank.index_copy_(0, hit.to(pages.device), prev_pages.index_select(0, loc[hit].to(pages.device)))
-            incoming = archive.index_select(0, unique[miss]).to(pages.device)
+            incoming = read(unique[miss])
             bank.index_copy_(0, miss.to(pages.device), incoming)
         closed = (unique % stride) < (end // self.cfg.block)
         if unique.numel() > 4096:

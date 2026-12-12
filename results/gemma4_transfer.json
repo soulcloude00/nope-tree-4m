@@ -1,0 +1,371 @@
+{
+  "env": {
+    "device": "NVIDIA H100 80GB HBM3",
+    "threads": 16,
+    "pages": 250000,
+    "torch": "2.9.1+cu128",
+    "page_bytes": 65536
+  },
+  "rows": [
+    {
+      "method": "regular",
+      "count": 256,
+      "trial": 0,
+      "seconds": 0.0030469
+    },
+    {
+      "method": "scratch",
+      "count": 256,
+      "trial": 0,
+      "seconds": 0.0044069
+    },
+    {
+      "method": "mapped",
+      "count": 256,
+      "trial": 0,
+      "seconds": 0.0016799
+    },
+    {
+      "method": "scratch",
+      "count": 256,
+      "trial": 1,
+      "seconds": 0.0034152
+    },
+    {
+      "method": "mapped",
+      "count": 256,
+      "trial": 1,
+      "seconds": 0.0015925
+    },
+    {
+      "method": "regular",
+      "count": 256,
+      "trial": 1,
+      "seconds": 0.0050337
+    },
+    {
+      "method": "mapped",
+      "count": 256,
+      "trial": 2,
+      "seconds": 0.0016002
+    },
+    {
+      "method": "regular",
+      "count": 256,
+      "trial": 2,
+      "seconds": 0.0049071
+    },
+    {
+      "method": "scratch",
+      "count": 256,
+      "trial": 2,
+      "seconds": 0.0037753
+    },
+    {
+      "method": "regular",
+      "count": 256,
+      "trial": 3,
+      "seconds": 0.0061604
+    },
+    {
+      "method": "scratch",
+      "count": 256,
+      "trial": 3,
+      "seconds": 0.0024606
+    },
+    {
+      "method": "mapped",
+      "count": 256,
+      "trial": 3,
+      "seconds": 0.0015776
+    },
+    {
+      "method": "scratch",
+      "count": 256,
+      "trial": 4,
+      "seconds": 0.0025932
+    },
+    {
+      "method": "mapped",
+      "count": 256,
+      "trial": 4,
+      "seconds": 0.0015358
+    },
+    {
+      "method": "regular",
+      "count": 256,
+      "trial": 4,
+      "seconds": 0.003809
+    },
+    {
+      "method": "regular",
+      "count": 2048,
+      "trial": 0,
+      "seconds": 0.033207
+    },
+    {
+      "method": "scratch",
+      "count": 2048,
+      "trial": 0,
+      "seconds": 0.0197499
+    },
+    {
+      "method": "mapped",
+      "count": 2048,
+      "trial": 0,
+      "seconds": 0.010627
+    },
+    {
+      "method": "scratch",
+      "count": 2048,
+      "trial": 1,
+      "seconds": 0.0193674
+    },
+    {
+      "method": "mapped",
+      "count": 2048,
+      "trial": 1,
+      "seconds": 0.0108214
+    },
+    {
+      "method": "regular",
+      "count": 2048,
+      "trial": 1,
+      "seconds": 0.0350396
+    },
+    {
+      "method": "mapped",
+      "count": 2048,
+      "trial": 2,
+      "seconds": 0.010527
+    },
+    {
+      "method": "regular",
+      "count": 2048,
+      "trial": 2,
+      "seconds": 0.0343434
+    },
+    {
+      "method": "scratch",
+      "count": 2048,
+      "trial": 2,
+      "seconds": 0.0193693
+    },
+    {
+      "method": "regular",
+      "count": 2048,
+      "trial": 3,
+      "seconds": 0.0330433
+    },
+    {
+      "method": "scratch",
+      "count": 2048,
+      "trial": 3,
+      "seconds": 0.0193337
+    },
+    {
+      "method": "mapped",
+      "count": 2048,
+      "trial": 3,
+      "seconds": 0.0106818
+    },
+    {
+      "method": "scratch",
+      "count": 2048,
+      "trial": 4,
+      "seconds": 0.0193047
+    },
+    {
+      "method": "mapped",
+      "count": 2048,
+      "trial": 4,
+      "seconds": 0.0105632
+    },
+    {
+      "method": "regular",
+      "count": 2048,
+      "trial": 4,
+      "seconds": 0.0328685
+    },
+    {
+      "method": "regular",
+      "count": 8192,
+      "trial": 0,
+      "seconds": 0.1161298
+    },
+    {
+      "method": "scratch",
+      "count": 8192,
+      "trial": 0,
+      "seconds": 0.0765284
+    },
+    {
+      "method": "mapped",
+      "count": 8192,
+      "trial": 0,
+      "seconds": 0.0413507
+    },
+    {
+      "method": "scratch",
+      "count": 8192,
+      "trial": 1,
+      "seconds": 0.0766424
+    },
+    {
+      "method": "mapped",
+      "count": 8192,
+      "trial": 1,
+      "seconds": 0.0414009
+    },
+    {
+      "method": "regular",
+      "count": 8192,
+      "trial": 1,
+      "seconds": 0.1240273
+    },
+    {
+      "method": "mapped",
+      "count": 8192,
+      "trial": 2,
+      "seconds": 0.041302
+    },
+    {
+      "method": "regular",
+      "count": 8192,
+      "trial": 2,
+      "seconds": 0.1183271
+    },
+    {
+      "method": "scratch",
+      "count": 8192,
+      "trial": 2,
+      "seconds": 0.0762148
+    },
+    {
+      "method": "regular",
+      "count": 8192,
+      "trial": 3,
+      "seconds": 0.1393429
+    },
+    {
+      "method": "scratch",
+      "count": 8192,
+      "trial": 3,
+      "seconds": 0.1040632
+    },
+    {
+      "method": "mapped",
+      "count": 8192,
+      "trial": 3,
+      "seconds": 0.0415133
+    },
+    {
+      "method": "scratch",
+      "count": 8192,
+      "trial": 4,
+      "seconds": 0.1916707
+    },
+    {
+      "method": "mapped",
+      "count": 8192,
+      "trial": 4,
+      "seconds": 0.0413593
+    },
+    {
+      "method": "regular",
+      "count": 8192,
+      "trial": 4,
+      "seconds": 0.1137607
+    },
+    {
+      "method": "regular",
+      "count": 14000,
+      "trial": 0,
+      "seconds": 0.1835511
+    },
+    {
+      "method": "scratch",
+      "count": 14000,
+      "trial": 0,
+      "seconds": 0.1613646
+    },
+    {
+      "method": "mapped",
+      "count": 14000,
+      "trial": 0,
+      "seconds": 0.0705737
+    },
+    {
+      "method": "scratch",
+      "count": 14000,
+      "trial": 1,
+      "seconds": 0.2584421
+    },
+    {
+      "method": "mapped",
+      "count": 14000,
+      "trial": 1,
+      "seconds": 0.070442
+    },
+    {
+      "method": "regular",
+      "count": 14000,
+      "trial": 1,
+      "seconds": 0.1948474
+    },
+    {
+      "method": "mapped",
+      "count": 14000,
+      "trial": 2,
+      "seconds": 0.070469
+    },
+    {
+      "method": "regular",
+      "count": 14000,
+      "trial": 2,
+      "seconds": 0.1849887
+    },
+    {
+      "method": "scratch",
+      "count": 14000,
+      "trial": 2,
+      "seconds": 0.1626942
+    },
+    {
+      "method": "regular",
+      "count": 14000,
+      "trial": 3,
+      "seconds": 0.191012
+    },
+    {
+      "method": "scratch",
+      "count": 14000,
+      "trial": 3,
+      "seconds": 0.1628492
+    },
+    {
+      "method": "mapped",
+      "count": 14000,
+      "trial": 3,
+      "seconds": 0.0707302
+    },
+    {
+      "method": "scratch",
+      "count": 14000,
+      "trial": 4,
+      "seconds": 0.1747533
+    },
+    {
+      "method": "mapped",
+      "count": 14000,
+      "trial": 4,
+      "seconds": 0.0705034
+    },
+    {
+      "method": "regular",
+      "count": 14000,
+      "trial": 4,
+      "seconds": 0.1952178
+    }
+  ]
+}

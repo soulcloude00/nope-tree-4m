@@ -15,6 +15,45 @@ image = (modal.Image.from_registry("pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel"
 volume = modal.Volume.from_name(os.getenv("MODEL_VOLUME", "models"), create_if_missing=False)
 
 
+@app.function(image=image, gpu="H100", cpu=16, memory=65536, timeout=900)
+def staging():
+    """Benchmark whole-page movement at the archive size of one global layer."""
+    import json
+    import time
+    import torch
+    from gemma4.staged import pull_pages
+    n = 250000
+    torch.manual_seed(742)
+    env = dict(device=torch.cuda.get_device_name(), threads=torch.get_num_threads(), pages=n,
+               torch=torch.__version__, page_bytes=65536)
+    regular = torch.empty(n, 64, 512, dtype=torch.bfloat16)
+    for i in range(0, n, 1024):
+        regular[i:i+1024].random_(0, 255)
+    pinned = regular.pin_memory()
+    rows = []
+    for count in (256, 2048, 8192, 14000):
+        scratch = torch.empty(count, 64, 512, dtype=torch.bfloat16, pin_memory=True)
+        methods = [("regular", lambda ids: regular.index_select(0, ids).cuda()),
+                   ("scratch", lambda ids: torch.index_select(regular, 0, ids, out=scratch).cuda()),
+                   ("mapped", lambda ids: pull_pages(pinned, ids.cuda()))]
+        for trial in range(-1, 5):
+            ids = torch.randperm(n)[:count].sort().values
+            offset = trial % len(methods)
+            for name, copy in methods[offset:]+methods[:offset]:
+                torch.cuda.synchronize()
+                start = time.perf_counter()
+                out = copy(ids)
+                torch.cuda.synchronize()
+                duration = time.perf_counter()-start
+                if not torch.equal(out.cpu(), regular.index_select(0, ids)):
+                    raise RuntimeError("Page mismatch")
+                if trial >= 0:
+                    rows.append(dict(method=name, count=count, trial=trial, seconds=round(duration, 7)))
+            del out
+        print("TRANSFER", count, json.dumps(rows[-3:]), flush=True)
+    return json.dumps(dict(env=env, rows=rows), indent=2)+"\n"
+
+
 @app.function(image=image, volumes={"/weights": volume}, gpu="H100", max_containers=1,
               timeout=int(os.environ.get("GEMMA_TIMEOUT", "10800")),
               cpu=int(os.environ.get("GEMMA_CPUS", "16")), memory=int(os.environ.get("GEMMA_RAM_MIB", "229376")))
@@ -24,9 +63,11 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
     from gemma4.runner import load
 
     path = Path("/weights") / model
-    if experiment == "cached":
+    if experiment == "transfer":
+        return probes.compare_transfer(path, length, seed, chunk)
+    if experiment in ("cached", "mapped"):
         from gemma4.chat import cached
-        return cached(path, length, seed, chunk)
+        return cached(path, length, seed, chunk, mapped=experiment == "mapped")
     if experiment in ("decode", "buckets"):
         from gemma4.chat import compare_decode
         return compare_decode(path, bucketed=experiment == "buckets")
@@ -49,7 +90,7 @@ def run(model: str, length: int = 131072, seed: int = 82, individual: int = 32, 
         for value in (73, 227, 661):
             probes.probe_index(tower, length, value)
     else:
-        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, long, fast, fused, staged, individual, tune, tail or index")
+        raise ValueError("Expected chat, lookup, words, nearby, decode, buckets, cached, mapped, transfer, long, fast, fused, staged, individual, tune, tail or index")
 
 
 @app.function(image=image, volumes={"/weights": volume}, cpu=8, memory=16384,

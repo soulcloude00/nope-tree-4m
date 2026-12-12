@@ -125,6 +125,62 @@ def record(tag, **row):
 
 
 @torch.inference_mode()
+def compare_transfer(model_dir, length, seed, chunk):
+    """Use the same positions and weights to isolate archive placement and transport."""
+    from array import array
+    import hashlib
+    from datasets import load_dataset
+    from long_probe import conversation_cases
+
+    if not 32768 <= length <= 262144 or chunk != 2048 or length % chunk:
+        raise ValueError("Use 2048-token chunks and an aligned 32K to 256K document")
+    model, tok = load(model_dir)
+    data = iter(load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train"))
+    env = dict(device=torch.cuda.get_device_name(), torch=torch.__version__, length=length, chunk=chunk)
+    rows = []
+    for trial in range(2):
+        text = []
+        while len(text) < length:
+            value = next(data)["text"]
+            if len(value.strip()) > 80:
+                text.extend(tok.encode(value+"\n\n", add_special_tokens=False))
+        tokens, _ = conversation_cases(tok, length, seed+trial, text)
+        x = torch.tensor(tokens, device=model.device)
+        row = dict(seed=seed+trial, digest=hashlib.sha256(array("I", tokens)).hexdigest())
+        ref = None
+        for mapped in (bool(trial), not trial):
+            cfg = TreeConfig(fused=True, offload_after=0, sliding_kernel=True, mapped=mapped)
+            ctx = Context(model, length+64, cfg)
+            for pos in range(0, 8192, chunk):
+                ctx.step(x[pos:pos+chunk])
+            ctx.offset = 0
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+            start = time.perf_counter()
+            logits = []
+            for pos in range(0, length, chunk):
+                probe = (pos+chunk) % 32768 == 0 or pos+chunk == length
+                output = ctx.step(x[pos:pos+chunk], logits=probe)
+                if probe:
+                    logits.append(output)
+            torch.cuda.synchronize()
+            row["mapped" if mapped else "regular"] = dict(seconds=round(time.perf_counter()-start, 5),
+                peak_gib=round(torch.cuda.max_memory_allocated()/2**30, 3))
+            scores = torch.stack(logits)
+            if not torch.isfinite(scores).all():
+                raise RuntimeError("Nonfinite transfer probe logits")
+            if ref is None:
+                ref = scores
+            else:
+                row.update(checks=len(logits), equal=torch.equal(ref, scores),
+                           max_abs=(ref-scores).abs().max().item(), first_match=(ref.argmax(-1)==scores.argmax(-1)).tolist())
+            del ctx
+        rows.append(row)
+        record("MATCHED_TRANSFER", **row)
+    return json.dumps(dict(env=env, rows=rows), indent=2, allow_nan=False)+"\n"
+
+
+@torch.inference_mode()
 def paired(path, length, mode):
     """Six matched trials on one device. Reverse order on the second pass."""
     if not 8192 <= length <= (65504 if mode == "fused" else 131072):

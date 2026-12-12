@@ -104,7 +104,7 @@ def check_tiles(model):
 
 
 @torch.inference_mode()
-def cached(model_dir, length, seed, chunk):
+def cached(model_dir, length, seed, chunk, *, mapped=False):
     """Build one history, then branch multiple independent turns from its immutable prefix."""
     from array import array
     import hashlib
@@ -129,7 +129,8 @@ def cached(model_dir, length, seed, chunk):
     ids, turns = conversation_cases(tok, length, seed, background)
     del background
     env["history_digest"] = hashlib.sha256(array("I", ids)).hexdigest()
-    cfg = TreeConfig(fused=True, offload_after=0, sliding_kernel=True)
+    cfg = TreeConfig(fused=True, offload_after=0, sliding_kernel=True, mapped=mapped)
+    env["mapped"] = mapped
     ctx = Context(model, length+2048, cfg)
     tokens = torch.tensor(ids, device=model.device)
     torch.cuda.synchronize()

@@ -1,0 +1,52 @@
+{
+  "env": {
+    "device": "NVIDIA H100 80GB HBM3",
+    "torch": "2.9.1+cu128",
+    "length": 131072,
+    "chunk": 2048
+  },
+  "rows": [
+    {
+      "seed": 197,
+      "digest": "548db70c1c45e34b00a38a366368010876d20d4a2534a5fa0579c609bdf23cc0",
+      "regular": {
+        "seconds": 38.92502,
+        "peak_gib": 65.519
+      },
+      "mapped": {
+        "seconds": 30.9362,
+        "peak_gib": 65.524
+      },
+      "checks": 4,
+      "equal": true,
+      "max_abs": 0.0,
+      "first_match": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "seed": 198,
+      "digest": "7ebb43c127f804d2e6118fd371fb2d393704bd22b8e2344408561f14b93c3e4c",
+      "mapped": {
+        "seconds": 30.95007,
+        "peak_gib": 65.531
+      },
+      "regular": {
+        "seconds": 39.31056,
+        "peak_gib": 65.529
+      },
+      "checks": 4,
+      "equal": true,
+      "max_abs": 0.0,
+      "first_match": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

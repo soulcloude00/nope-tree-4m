@@ -5,6 +5,34 @@ import triton.language as tl
 
 
 @triton.jit
+def _pull_pages(Archive, Page, Dest, WIDTH: tl.constexpr, CHUNK: tl.constexpr):
+    task = tl.program_id(0)
+    i = task // (WIDTH // CHUNK)
+    j = (task % (WIDTH // CHUNK)) * CHUNK + tl.arange(0, CHUNK)
+    src = tl.load(Page + i).to(tl.int64)
+    x = tl.load(Archive + src * WIDTH + j)
+    tl.store(Dest + i.to(tl.int64) * WIDTH + j, x)
+
+
+def pull_pages(archive, ids):
+    """Copy whole BF16 pages using coalesced reads from mapped pinned memory.
+
+    ids are validated, unique physical page offsets produced by PageIndex. A
+    synchronization keeps the pinned storage alive until the last read finishes.
+    """
+    if (not archive.is_pinned() or archive.dtype != torch.bfloat16 or not archive.is_contiguous()
+            or archive.shape[1:] != (64,512) or not ids.is_cuda or not ids.is_contiguous()
+            or ids.ndim != 1 or ids.dtype != torch.long):
+        raise ValueError("Expected a pinned BF16 archive and CUDA page IDs")
+    dest = archive.new_empty((ids.numel(), 64, 512), device=ids.device)
+    if ids.numel():
+        with torch.cuda.device(ids.device):
+            _pull_pages[(ids.numel()*16,)](archive, ids, dest, 32768, 2048)
+            torch.cuda.current_stream().synchronize()
+    return dest
+
+
+@triton.jit
 def _restore(Bank, Source, Valid, Position, Freq, Weight, K, V, EPS: tl.constexpr):
     r = tl.program_id(0)
     ix = tl.arange(0, 256)
