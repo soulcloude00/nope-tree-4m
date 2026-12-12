@@ -99,6 +99,48 @@ last two stages. [The revised paper](paper/paper.pdf) describes these limitation
 
 ---
 
+### 5. Fused routing and grouped attention
+
+The opt-in implementation reads only the candidate child boxes inside a Triton program. It avoids
+writing a temporary copy for each tile. Packing two query heads from the same group reuses a KV read
+while keeping separate causal positions and softmax accumulators. Both paths keep the 64-page
+retrieval budget. Set the following options on HSSAConfig.
+
+```python
+from hssa_core import HSSAConfig
+
+cfg = HSSAConfig(routing_mode="nope", top_k_blocks=64, beam_width=64,
+                 radius_weight=0.10, strict_causal=True,
+                 fused_children=True, heads_per_program=2)
+```
+
+One H100 per run, batch one, 1,048,576 synthetic BF16 tokens, 16 query heads, four KV heads, D=256.
+Six alternating sparse trials follow compilation and warmup. Each run then times three warm dense SDPA
+calls with expanded K/V. Reported ratios compare medians in the same run.
+
+| Change | Reference strict (ms) | Optimized (ms) | Dense (ms) | Dense / optimized | Largest output change vs strict |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Fused child scores](results/fused_children_h100.json) | 860.018 | 700.985 | 33,871.132 | 48.32× | 0 |
+| [Fused scores and two heads per program](results/packed_h100.json) | 855.152 | 453.056 | 33,770.051 | 74.54× | 0.0004883 |
+
+The second configuration was 1.89× faster than the strict sparse reference. All 131,072 head-tile
+page lists matched that reference in each run. BF16 rounding can affect tied candidates on other
+inputs. Peak allocated GPU memory was 21.63 GB for both sparse paths in the packed run.
+The output differences are relative to the same sparse support. No dense output parity is implied.
+
+[SubQ 1.1 Small Figure 12](https://subq.ai/docs/subq-1-1-small-model-card.pdf#page=16) reports an
+isolated H100 layer against FlashAttention-2. [Savant](https://subq.ai/introducing-subq-savant)
+reports time to first token of 45 seconds at 4M. Different geometry, kernels and systems prevent
+a direct ranking. No speedup here should be applied to the whole model or to a 4M serving request.
+
+```sh
+python -m pytest -q test_causal_routing.py test_score_probes.py test_qwen_cache.py gemma4
+python score_probes.py
+modal run verify_scaling_modal.py::run
+modal run verify_scaling_modal.py::compare --pack 1
+modal run verify_scaling_modal.py::compare --pack 2
+```
+
 ## Gemma 4 research
 
 The [Gemma 4 31B adapter](gemma4/README.md) includes matched dense controls, host offload,

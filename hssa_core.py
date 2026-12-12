@@ -40,6 +40,8 @@ class HSSAConfig:
     dense_fallback_len: int = 2048 # use dense SDPA when L_k <= this threshold
     route_tile_chunk: int = 1024   # chunk query tiles during routing to keep peak memory O(1)
     strict_causal: bool = False    # opt in to prefix-only routing, leaving published runs reproducible
+    fused_children: bool = False   # score indexed child boxes in registers on BF16 CUDA
+    heads_per_program: int = 1     # pack query heads that share an identical routed KV list
 
 
 # ---------------------------------------------------------------------------
@@ -125,6 +127,47 @@ def _score_nodes_upper_bound(
     scores = torch.bmm(q_flat, k_flat.transpose(1, 2))  # [B*H_kv, N_q*G, N_nodes]
     scores = scores.view(B, H_kv, N_q, G, -1).amax(dim=3)  # max over GQA heads
     return scores
+
+
+if HAS_TRITON:
+    @triton.jit
+    def _score_children(Q, Boxes, Ids, Out, tiles, nodes, count, G: tl.constexpr,
+                        D: tl.constexpr, N: tl.constexpr, K: tl.constexpr):
+        row = tl.program_id(0)
+        head = row // tiles
+        col = tl.program_id(1) * N + tl.arange(0, N)
+        group = tl.arange(0, 16)
+        # Each tile has different parents, but all its query heads share them.
+        # Read just the selected boxes instead of expanding [head,tile,child,2D].
+        ix = tl.load(Ids + row * count + col, mask=col < count, other=0).to(tl.int64)
+        offset = (head * nodes + ix) * D
+        scores = tl.zeros((16, N), tl.float32)
+        for segment in tl.static_range(0, D, K):
+            d = segment + tl.arange(0, K)
+            q = tl.load(Q + (row * G + group[:, None]) * D + d[None, :],
+                        mask=group[:, None] < G, other=0.)
+            box = tl.load(Boxes + offset[:, None] + d[None, :])
+            scores = tl.dot(q, tl.trans(box), scores)
+        # Round at the same point as BF16 einsum before pooling across the group.
+        rounded = scores.to(tl.bfloat16).to(tl.float32)
+        best = tl.max(tl.where(group[:, None] < G, rounded, -float("inf")), 0)
+        tl.store(Out + row * count + col, best, mask=col < count)
+
+
+def score_children(queries, boxes, ids, fused):
+    b, h, t, g, d = queries.shape
+    n = ids.size(-1)
+    if (fused and HAS_TRITON and queries.is_cuda and queries.dtype == boxes.dtype == torch.bfloat16
+            and g <= 16 and d in (384, 512, 768, 1024) and torch.cuda.get_device_capability(queries.device)[0] >= 8):
+        out = queries.new_empty((b, h, t, n))
+        with torch.cuda.device(queries.device):
+            _score_children[(b*h*t, triton.cdiv(n, 64))](
+                queries.contiguous(), boxes.contiguous(), ids.contiguous(), out,
+                t, boxes.size(2), n, g, d, 64, 64, num_warps=4, num_stages=2,
+            )
+        return out
+    selected = torch.gather(boxes, 2, ids.reshape(b, h, t*n, 1).expand(-1, -1, -1, d))
+    return torch.einsum("bhtgd,bhtcd->bhtgc", queries, selected.view(b, h, t, n, d)).amax(dim=3)
 
 
 @torch.no_grad()
@@ -253,14 +296,7 @@ def route_blocks_hierarchical(
             child_idx_safe = child_idx.clamp(min=0, max=n_l - 1)
 
             N_cand = child_idx_safe.shape[-1]
-            flat_idx = child_idx_safe.reshape(B, H_kv, cur_tiles * N_cand)
-            gathered_k = torch.gather(
-                k_aug_l,
-                dim=2,
-                index=flat_idx.unsqueeze(-1).expand(B, H_kv, cur_tiles * N_cand, 2 * D_r),
-            ).view(B, H_kv, cur_tiles, N_cand, 2 * D_r)
-
-            child_scores = torch.einsum("bhtgd,bhtcd->bhtgc", q_aug_c, gathered_k).amax(dim=3)
+            child_scores = score_children(q_aug_c, k_aug_l, child_idx_safe, cfg.fused_children)
 
             child_leaf_start = child_idx_safe * stride_l
             child_leaf_end = child_leaf_start + stride_l
@@ -318,17 +354,23 @@ if HAS_TRITON:
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         HEAD_DIM: tl.constexpr,
+        PACK: tl.constexpr,
     ):
         pid_m = tl.program_id(0).to(tl.int64)
-        pid_h = tl.program_id(1).to(tl.int64)
+        pid_h = tl.program_id(1).to(tl.int64) * PACK
         pid_b = tl.program_id(2).to(tl.int64)
         pid_kv = pid_h // G
 
-        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M).to(tl.int64)
+        # Each packed head keeps its own softmax and absolute causal position.
+        # The program reads K and V once for all rows of the shared tile.
+        tile: tl.constexpr = BLOCK_M // PACK
+        row = tl.arange(0, BLOCK_M).to(tl.int64)
+        offs_m = pid_m * tile + row % tile
+        offs_h = pid_h + row // tile
         offs_d = tl.arange(0, HEAD_DIM).to(tl.int64)
         mask_m = offs_m < L_q
 
-        q_ptrs = Q + pid_b * stride_qb + pid_h * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
+        q_ptrs = Q + pid_b * stride_qb + offs_h[:, None] * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd
         q = tl.load(q_ptrs, mask=mask_m[:, None], other=0.0)
 
         m_i = tl.full([BLOCK_M], float("-inf"), dtype=tl.float32)
@@ -371,7 +413,7 @@ if HAS_TRITON:
             m_i = m_ij
 
         acc = acc / tl.maximum(l_i[:, None], 1e-6)
-        o_ptrs = Out + pid_b * stride_ob + pid_h * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
+        o_ptrs = Out + pid_b * stride_ob + offs_h[:, None] * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
         tl.store(o_ptrs, acc.to(Out.dtype.element_ty), mask=mask_m[:, None])
 
 
@@ -402,7 +444,10 @@ def hssa_block_sparse_triton(
     out = torch.empty_like(q)
 
     N_q_tiles = (L_q + cfg.q_block_size - 1) // cfg.q_block_size
-    grid = (N_q_tiles, H_q, B)
+    pack = cfg.heads_per_program
+    if pack not in (1, 2, 4) or G % pack or (pack > 1 and (D > 256 or cfg.q_block_size > 32)):
+        raise ValueError("Pack must divide the query group and fit the tile geometry")
+    grid = (N_q_tiles, H_q // pack, B)
 
     _hssa_fwd_kernel[grid](
         q, k, v, out,
@@ -416,10 +461,11 @@ def hssa_block_sparse_triton(
         L_q, L_k, q_start_pos,
         sm_scale,
         G=G,
-        BLOCK_M=cfg.q_block_size,
+        BLOCK_M=cfg.q_block_size * pack,
         BLOCK_N=cfg.block_size,
         HEAD_DIM=D,
-        num_warps=8 if D == 512 else 4,
+        PACK=pack,
+        num_warps=8 if D == 512 or pack == 4 else 4,
         num_stages=1 if D == 512 else 2,
     )
     return out

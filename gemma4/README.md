@@ -64,3 +64,24 @@ modal run --detach eval_gemma4_modal.py::run --model "$MODEL_PATH" --length 4000
 The long run processes every prompt token. It generates up to 64 tokens after reading three synthetic
 codes at depths of 15%, 50% and 85%. Exact match requires all three codes in order. The index probe
 is an independent synthetic test of a single layer and cannot demonstrate model recall.
+
+## Independent final queries in the full timed path
+
+The [new 98,304-token run](../results/gemma4_individual_98304.json) includes the extra work in
+prefill, with all other model weights and task definitions unchanged. It uses its own contemporary
+dense baseline because host-transfer and GPU timings vary between allocations.
+
+| Path | Prefill | Decode ms/step | Peak allocated GiB | Correct trials |
+| --- | ---: | ---: | ---: | ---: |
+| Dense | 71.19 s | 134.60 | 71.80 | 6/6 |
+| Host sparse with 32 final independent queries | 64.93 s | 140.12 | 59.60 | 6/6 |
+
+Median prefill was 1.096× faster. Sparse won all six prefill comparisons and lost all six decode
+comparisons. Paired 95% t intervals for dense minus sparse were 3.34 to 9.73 seconds for prefill and
+−6.30 to −2.19 ms per step for decode. The three questions had already been used to select the change.
+These are regression tests. Unseen questions are needed to assess generalization.
+
+```sh
+modal run eval_gemma4_modal.py::run --model "$MODEL_PATH" --experiment individual --length 98304
+python -m gemma4.summarize results/gemma4_individual_98304.json individual
+```
