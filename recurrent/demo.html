@@ -62,15 +62,30 @@ dd{font:14px var(--mono);margin:0}
 footer{border-top:1px solid var(--line);padding-top:17px;font-size:13px;display:flex;gap:12px;justify-content:space-between;color:var(--soft);flex-wrap:wrap}
 @media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px}.spec{margin:0;border:0;padding:0}#bars{margin-bottom:0}}
 @media(max-width:575px){header{height:60px}.wordmark{font-size:15px}.status{font-size:11px}main{width:94%}h1{margin-top:25px}.layout{gap:14px;margin:20px 0}section,aside{padding:17px}aside{display:block}.spec{margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}.controls{gap:10px}.controls label:first-of-type{flex:0 0 100%}.controls input[type=range]{height:25px}#go{min-width:110px;padding:11px 15px}#sample{font-size:19px}.row{flex-wrap:wrap}}
+[hidden]{display:none!important}
+nav{display:inline-flex;gap:5px;margin:20px 0 0;padding:4px;border-radius:10px;background:#e9e9e4}
+nav button{border:none;background:transparent;white-space:nowrap}
+nav button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #0001}
+nav:not([hidden])+h1{margin-top:20px}
+#records{font:15px/1.5 var(--mono);margin-bottom:20px;min-height:190px}
+#recordLab .clarify,#where{font-size:14px;margin-top:6px}
+.recordOut{border-top:1px solid var(--line);background:#fafafe}
+#read{background:var(--blue);color:white;padding:12px 20px;font-size:15px;border:none}
+#found{font:600 26px var(--mono);color:var(--blue)}
+#predictions{margin:20px 0;font:13px/1.4 var(--mono)}
+.item{display:flex;justify-content:space-between;gap:7px;border-radius:6px;padding:9px 7px;overflow-wrap:anywhere}
+.hit{color:var(--blue);background:var(--tint);font-weight:bold}
+@media(max-width:575px){#prompt,#question{min-height:115px}#records{font-size:14px;min-height:242px}nav{display:flex}nav button{flex:1;padding:8px}}
 </style>
 <main>
 <header>
   <div class="wordmark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 7h7c6 0 3 9 9 9h4M6 25h7c6 0 3-9 9-9"/><g fill="currentColor"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="25" r="3"/><circle cx="26" cy="16" r="3"/></g></svg>NoPE-Tree</div>
   <span class="status" id="status" role="status">Loading locally</span>
 </header>
-<h1>Recurrent text model</h1>
-<p class="deck">Start a sentence and watch a small model continue it one byte at a time. Try the same seed with phrase memory switched off.</p>
-<div class="layout">
+<nav id="modes" aria-label="Experiment" hidden><button id="textTab" aria-pressed="true">Text generation</button><button id="recordTab" aria-pressed="false">Record reader</button></nav>
+<h1 id="title">Recurrent text model</h1>
+<p class="deck" id="deck">Start a sentence and watch a small model continue it one byte at a time. Try the same seed with phrase memory switched off.</p>
+<div class="layout" id="textLab">
 <div class="card">
 <form id="form">
 <section>
@@ -101,14 +116,102 @@ footer{border-top:1px solid var(--line);padding-top:17px;font-size:13px;display:
 <p>This prototype can repeat itself and invent facts. It has no instruction training.</p></div>
 </aside>
 </div>
+<div class="layout" id="recordLab" hidden>
+<div class="card">
+<form id="recordsForm">
+<section>
+<label for="records">Station records</label>
+<p class="clarify">Use two numbers per line. Later entries replace earlier codes for the same station and field.</p>
+<textarea id="records" required maxlength="6144" rows="7" spellcheck="false">The registry code for station 578921 is 4721.
+Station 578921 now has the dispatch code 9382.
+The access code for station 330126 is 3377.
+The registry code 0458 belongs to station 578921.</textarea>
+<label for="question">Your question</label>
+<textarea required id="question" maxlength="256" rows="2" spellcheck="false">What is the registration code for station 578921?</textarea>
+<div class="hints">
+<button type="button" data-query="What is the registration code for station 578921?">Registry</button>
+<button type="button" data-query="What is the shipment code for station 578921?">Dispatch</button>
+<button type="button" data-query="What number is used for admission by station 330126?">Access</button>
+<button type="button" data-query="What number is used for registration by station 912437?">Missing ID</button>
+</div>
+</section>
+<section class="row recordOut" aria-live="polite">
+<div><strong id="found"></strong><p id="where"></p></div>
+<button id="read" type="submit">Find code &nbsp; →</button>
+</section>
+</form>
+</div>
+<aside class="card">
+<div><h2>Model predictions</h2>
+<p>The reader identifies the station number and the type of code in each line.</p>
+<div id="predictions"></div></div>
+<div class="spec"><h2>Inside the reader</h2>
+<dl><div><dt>Parameters</dt><dd>303,936</dd></div><div><dt>Attention layers</dt><dd>0</dd></div><div><dt>Training examples</dt><dd>180</dd></div></dl>
+<p>This is a separately trained classifier. It learns three fields. A table stores the digits and returns the last matching value.</p>
+<p>Other wording and unrelated questions can trigger a wrong match. Use sample data.</p></div>
+</aside>
+</div>
 <footer><span>Runs in this browser. Your prompt stays on this device.</span><span>Local checkpoint · <span id="fingerprint">__DIGEST__</span></span></footer>
 </main>
+<script type="text/plain" id="reader">__READER__</script>
 <script type="text/plain" id="weights">__WEIGHTS__</script>
 <script type="text/plain" id="engine">__ENGINE__</script>
 <script>
 "use strict";
 const el = id => document.getElementById(id);
 let worker, active, ready = false;
+const included = el("reader").textContent.trim();
+if (included) el("modes").hidden = false;
+function findCode() {
+  el("read").disabled = true;
+  worker.postMessage({records:el("records").value, question:el("question").value});
+}
+function displayRecords(data) {
+  el("predictions").replaceChildren();
+  el("read").disabled = false;
+  if (data.invalid) {
+    el("found").textContent = "Check input";
+    el("where").textContent = data.invalid;
+    return;
+  }
+  const {entries, query, found} = data.lookup;
+  el("found").textContent = found < 0 ? "No match" : entries[found].code;
+  el("where").textContent = query.field + " · station " + query.id + (found < 0 ? "" : " · record " + (found+1));
+  entries.forEach(({id, code, field}, i) => {
+    const row = document.createElement("div");
+    row.className = "item" + (i === found ? " hit" : "");
+    for (const text of [id, field, code]) {
+      const part = document.createElement("span");
+      part.textContent = text;
+      row.appendChild(part);
+    }
+    el("predictions").appendChild(row);
+  });
+}
+function showRecords(visible) {
+  el("recordLab").hidden = !visible;
+  el("textLab").hidden = visible;
+  el("textTab").setAttribute("aria-pressed", String(!visible));
+  el("recordTab").setAttribute("aria-pressed", String(visible));
+  el("title").textContent = visible ? "Record reader" : "Recurrent text model";
+  el("deck").textContent = visible
+    ? "Try a lookup after task training. Change a code or ask for the same field using a different word."
+    : "Start a sentence and watch a small model continue it one byte at a time. Try the same seed with phrase memory switched off.";
+  el("fingerprint").textContent = visible ? "__READER_DIGEST__" : "__DIGEST__";
+  if (visible) findCode();
+}
+el("recordTab").onclick = () => showRecords(true);
+el("textTab").onclick = () => showRecords(false);
+el("recordsForm").onsubmit = event => { event.preventDefault(); findCode(); };
+el("recordsForm").oninput = () => {
+  el("found").textContent = "";
+  el("where").textContent = "Select Find code to update the result.";
+  el("predictions").replaceChildren();
+};
+document.querySelectorAll("[data-query]").forEach(btn => btn.onclick = () => {
+  el("question").value = btn.dataset.query; findCode();
+});
+
 const bytes = text => new TextEncoder().encode(text).length;
 function check() {
   const n = bytes(el("prompt").value);
@@ -174,6 +277,7 @@ try {
   worker = new Worker(url);
   worker.onerror = () => fail("This browser could not start the offline worker.");
   worker.onmessage = ({data}) => {
+    if (data.invalid || data.lookup) return displayRecords(data);
     if (data.error) return fail(data.error);
     if (data.ready) { URL.revokeObjectURL(url); ready = true; check(); start(); return; }
     if (!el("bars").firstChild) draw(data.top);
@@ -186,7 +290,7 @@ try {
           " ms · seed " + active.seed + " · memory " + (active.memory ? "on" : "off");
     }
   };
-  worker.postMessage({weights:el("weights").textContent.trim()});
+  worker.postMessage({weights:el("weights").textContent.trim(), reader:included});
 } catch (error) { fail(error.message); }
 </script>
 </html>

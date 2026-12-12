@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "roles":
+        return summarize_roles(env, rows)
     if env.get("task") == "stream":
         return summarize_stream(env, rows, data["probes"])
     if env.get("task") == "age":
@@ -170,6 +172,41 @@ def summarize_age(env, rows, seeds):
             if split == "validation":
                 best = min(policies, key=lambda p: result[f"age/{kind}/validation/{p}"]["bpb"])
                 _check(best == choice, "Policy differs from validation selection")
+    return result
+
+
+def summarize_roles(env, rows):
+    """Compare paired query sets without pooling training seeds as new questions."""
+    seeds = env["seeds"]
+    expected = {f"{name}_{s}" for s in seeds for name in ("base", "random", "aliases")}
+    readers = env["readers"]
+    _check(set(readers) == expected, "Incomplete training panel")
+    for s in seeds:
+        runs = [readers[f"{name}_{s}"] for name in ("base", "random", "aliases")]
+        _check(len({r["draws"] for r in runs}) == 1, "Unmatched minibatches")
+        for r in runs:
+            _check(r["training"] == r["unique"] == 180 and r["validation"] == 36 and
+                   0 < r["selected"] <= r["steps"] == 160 and r["batch"] == 24 and
+                   r["parameters"] == 303936 and 0 <= r["correct"] <= 36, "Invalid reader budget")
+    panels = {"previous", "new", "both_renamed", "fresh", "query_renamed"}
+    _check(len(rows) == 15 and {r["task"] for r in rows} == panels, "Missing role comparison")
+    _check(len({r["digest"] for r in rows}) == 15, "Duplicate history and questions")
+    result = {}
+    for panel in sorted(panels):
+        group = [r for r in rows if r["task"] == panel]
+        _check(len(group) == len({r["seed"] for r in group}) == 3, "Duplicate seed")
+        methods = {"pretrained", "random", "lexical", "first_key"}
+        if panel in ("fresh", "query_renamed"):
+            methods |= expected | {"lexical_aliases"}
+        total = 24 if panel == "previous" else 72
+        counts = {m:0 for m in sorted(methods)}
+        for r in group:
+            _check(set(r["scores"]) == methods, "Missing control")
+            for m,entry in r["scores"].items():
+                _check(0 <= entry["correct"] <= entry["count"] == total and
+                       0 <= entry["missing"] <= total-entry["correct"], "Invalid role accuracy")
+                counts[m] += entry["correct"]
+        result["roles/"+panel] = dict(questions=total*3, correct=counts)
     return result
 
 

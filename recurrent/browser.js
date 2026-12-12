@@ -63,7 +63,7 @@ class ByteModel {
     }
     return {depth, value, remote, weight};
   }
-  feed(byte, project = true) {
+  feed(byte, project = true, features = false) {
     const w = this.w, x = w["token.weight"].slice(byte * D, (byte + 1) * D);
     for (let j = 0; j < 3; j++) {
       if (j === 1 && this.tables) {
@@ -93,6 +93,7 @@ class ByteModel {
       const down = linear(w[p + "down.weight"], act);
       for (let i = 0; i < D; i++) x[i] += down[i];
     }
+    if (features) return norm(w["norm.weight"], x);
     if (project) return linear(w["head.weight"], norm(w["norm.weight"], x));
   }
 }
@@ -130,12 +131,59 @@ function run(weights, options, report) {
     if (!done) scores = model.feed(byte);
   }
 }
-let weights;
+function classify(reader, line, query) {
+  const nums = line.match(/[0-9]+/g) || [];
+  if (nums.length !== (query ? 1 : 2)) {
+    throw Error(query ? "Include exactly one station number in the question." :
+                        "Write two numbers on each line, a station ID and a code.");
+  }
+  const text = line.trim().toLowerCase().replace(/[0-9]+/g, "0");
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length > 256) throw Error("Use at most 256 bytes per line.");
+  const model = new ByteModel(reader, false);
+  const features = new Float32Array(5 * D), counts = [0, 0, 0];
+  let segment = 0;
+  for (const byte of bytes) {
+    const hidden = model.feed(byte, false, true);
+    for (let j = 0; j < D; j++) features[segment * D + j] += hidden[j];
+    counts[segment]++;
+    if (byte === 48) {
+      features.set(hidden, (3 + segment) * D);
+      segment++;
+    }
+  }
+  for (let k = 0; k < 3; k++) {
+    for (let j = 0; j < D; j++) features[k * D + j] /= counts[k] || 1;
+  }
+  const scores = linear(reader["roles.weight"], features);
+  const field = ["Registry", "Dispatch", "Access"][scores.indexOf(Math.max(...scores.slice(0, 3)))];
+  const which = !query && scores[3] < 0 ? 1 : 0;
+  return {id:nums[which], field, code:nums[1 - which]};
+}
+function lookup(reader, statements, question) {
+  const lines = statements.split(/\r?\n/).filter(s => s.trim());
+  if (!lines.length || lines.length > 24) throw Error("Use between 1 and 24 records.");
+  const entries = lines.map(s => classify(reader, s, false));
+  const query = classify(reader, question, true);
+  let found = -1;
+  entries.forEach(({id, field}, i) => {
+    if (id === query.id && field === query.field) found = i;
+  });
+  return {query, entries, found};
+}
+let weights, reader;
 self.onmessage = event => {
   try {
     if (event.data.weights) {
       weights = unpack(event.data.weights);
+      if (event.data.reader) reader = unpack(event.data.reader);
       self.postMessage({ready: true});
+    } else if (event.data.question !== undefined) {
+      try {
+        self.postMessage({lookup:lookup(reader, event.data.records, event.data.question)});
+      } catch (error) {
+        self.postMessage({invalid:error.message});
+      }
     } else {
       run(weights, event.data, message => self.postMessage(message));
     }

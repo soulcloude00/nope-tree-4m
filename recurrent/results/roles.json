@@ -1,0 +1,1001 @@
+{
+  "env": {
+    "task": "roles",
+    "seeds": [
+      37,
+      101,
+      149
+    ],
+    "checkpoint": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414",
+    "torch": "2.15.0",
+    "pretrained": {
+      "training": 180,
+      "validation": 36,
+      "correct": {
+        "0.01": 28,
+        "0.1": 30,
+        "1.0": 34,
+        "10.0": 33,
+        "100.0": 34
+      },
+      "selected": 1.0,
+      "parameters": 1920
+    },
+    "random": {
+      "training": 180,
+      "validation": 36,
+      "correct": {
+        "0.01": 22,
+        "0.1": 27,
+        "1.0": 29,
+        "10.0": 30,
+        "100.0": 32
+      },
+      "selected": 100.0,
+      "parameters": 1920
+    },
+    "readers": {
+      "base_37": {
+        "seed": 37,
+        "parameters": 303936,
+        "draws": "4d4d5f457d7b1e844a601518c7d8f3ada4b9c1fccbe2fdda104d875cf20b322d",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 160,
+        "correct": 36,
+        "loss": 0.0054514
+      },
+      "random_37": {
+        "seed": 37,
+        "parameters": 303936,
+        "draws": "4d4d5f457d7b1e844a601518c7d8f3ada4b9c1fccbe2fdda104d875cf20b322d",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 90,
+        "correct": 34,
+        "loss": 0.0883535
+      },
+      "aliases_37": {
+        "seed": 37,
+        "parameters": 303936,
+        "draws": "4d4d5f457d7b1e844a601518c7d8f3ada4b9c1fccbe2fdda104d875cf20b322d",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 150,
+        "correct": 36,
+        "loss": 0.023952
+      },
+      "base_101": {
+        "seed": 101,
+        "parameters": 303936,
+        "draws": "959f912d4a82bedfff20218ea62ceb8bb6d8915eab702c9c923ee9dfa3ebffeb",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 130,
+        "correct": 36,
+        "loss": 0.0101455
+      },
+      "random_101": {
+        "seed": 101,
+        "parameters": 303936,
+        "draws": "959f912d4a82bedfff20218ea62ceb8bb6d8915eab702c9c923ee9dfa3ebffeb",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 110,
+        "correct": 34,
+        "loss": 0.1878974
+      },
+      "aliases_101": {
+        "seed": 101,
+        "parameters": 303936,
+        "draws": "959f912d4a82bedfff20218ea62ceb8bb6d8915eab702c9c923ee9dfa3ebffeb",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 140,
+        "correct": 36,
+        "loss": 0.0052131
+      },
+      "base_149": {
+        "seed": 149,
+        "parameters": 303936,
+        "draws": "f882ab7cf1558ed20dd1065803e60230e91181470d14b1a81fe40ea38e977938",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 150,
+        "correct": 36,
+        "loss": 0.0092994
+      },
+      "random_149": {
+        "seed": 149,
+        "parameters": 303936,
+        "draws": "f882ab7cf1558ed20dd1065803e60230e91181470d14b1a81fe40ea38e977938",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 60,
+        "correct": 36,
+        "loss": 0.121885
+      },
+      "aliases_149": {
+        "seed": 149,
+        "parameters": 303936,
+        "draws": "f882ab7cf1558ed20dd1065803e60230e91181470d14b1a81fe40ea38e977938",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 160,
+        "correct": 36,
+        "loss": 0.0089551
+      }
+    },
+    "demo": "aliases_37",
+    "reader_sha256": "d851fbb89a2d8349ace54d9dade4968673fe2afe807847079acb5b92aefb83f6"
+  },
+  "rows": [
+    {
+      "task": "previous",
+      "seed": 3877,
+      "digest": "0fb94952ae9cce440087f835c5e4061a5ab877345f68da3b244bfbbcb149721a",
+      "writes": 32,
+      "scores": {
+        "first_key": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "f4661dda5040f828e4bd0db774618ea49db9a73899b76786466e4fa2c2da3b00"
+        },
+        "lexical": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "f4661dda5040f828e4bd0db774618ea49db9a73899b76786466e4fa2c2da3b00"
+        },
+        "random": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "f4661dda5040f828e4bd0db774618ea49db9a73899b76786466e4fa2c2da3b00"
+        },
+        "pretrained": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "f4661dda5040f828e4bd0db774618ea49db9a73899b76786466e4fa2c2da3b00"
+        }
+      }
+    },
+    {
+      "task": "previous",
+      "seed": 4523,
+      "digest": "78fc8d8748747a52f6fe804a3adb3951a9e71f2520a494279a9bc30717537b91",
+      "writes": 32,
+      "scores": {
+        "first_key": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "ae2b7e228931e451c6ccee63637842c9c5dd0c96fed5929243e1e2b50e38645e"
+        },
+        "lexical": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "ae2b7e228931e451c6ccee63637842c9c5dd0c96fed5929243e1e2b50e38645e"
+        },
+        "random": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "ae2b7e228931e451c6ccee63637842c9c5dd0c96fed5929243e1e2b50e38645e"
+        },
+        "pretrained": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "ae2b7e228931e451c6ccee63637842c9c5dd0c96fed5929243e1e2b50e38645e"
+        }
+      }
+    },
+    {
+      "task": "previous",
+      "seed": 6301,
+      "digest": "c9a7adb548ee88f72ea8904346b2d1977b0050024604362cbf672148d9de9664",
+      "writes": 32,
+      "scores": {
+        "first_key": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "fdcfa89aed1e0ec6c07384b0eaf92909fd322c8ca6ebc78e3ed9a512e65e8f30"
+        },
+        "lexical": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "fdcfa89aed1e0ec6c07384b0eaf92909fd322c8ca6ebc78e3ed9a512e65e8f30"
+        },
+        "random": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "fdcfa89aed1e0ec6c07384b0eaf92909fd322c8ca6ebc78e3ed9a512e65e8f30"
+        },
+        "pretrained": {
+          "correct": 24,
+          "missing": 0,
+          "count": 24,
+          "digest": "fdcfa89aed1e0ec6c07384b0eaf92909fd322c8ca6ebc78e3ed9a512e65e8f30"
+        }
+      }
+    },
+    {
+      "task": "new",
+      "seed": 9701,
+      "digest": "35be018d6d9d608c7b25adb2119ccd2107fcafe098708c0de33f3c0d571d22c3",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 17,
+          "missing": 3,
+          "count": 72,
+          "digest": "4d7dbdeebcbea8bf284b8efc62653bb7bc8dd4d642370a4de3c1df6a2bb8b1c6"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "c47f6ba97b02630e25ade55e531b468cc100d49424a33889b46019030d999d57"
+        },
+        "random": {
+          "correct": 45,
+          "missing": 8,
+          "count": 72,
+          "digest": "388e8911110399aa456daed5ce72af75597dae3a9124d9c9603a28236ed1ccbc"
+        },
+        "pretrained": {
+          "correct": 54,
+          "missing": 5,
+          "count": 72,
+          "digest": "4131d9ca39b4f833d1cbc41a460d955d955267cfdfbbb2dcfa5222ea660741fd"
+        }
+      }
+    },
+    {
+      "task": "both_renamed",
+      "seed": 9701,
+      "digest": "7b9d77310dd0992a3ea80d25ca432b6bfcff2f197218a796779bf749855c93d3",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 17,
+          "missing": 3,
+          "count": 72,
+          "digest": "4d7dbdeebcbea8bf284b8efc62653bb7bc8dd4d642370a4de3c1df6a2bb8b1c6"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 14,
+          "missing": 17,
+          "count": 72,
+          "digest": "437eb4b3d34f9c06237baa0ae3e60c921a5301f239d557241b409a2394baefd5"
+        },
+        "pretrained": {
+          "correct": 29,
+          "missing": 12,
+          "count": 72,
+          "digest": "280e1d89db6748f6e27686cdeef4cec10b148b1161f9e7c5bb35c6f7b5b6e1bf"
+        }
+      }
+    },
+    {
+      "task": "new",
+      "seed": 9743,
+      "digest": "a931dfce4d9dd465a890eccf31ca4a79688030efe52b3acd3110b351c6825bbe",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 6,
+          "count": 72,
+          "digest": "fff5dddb4f2469f1b0fd4ed675ec8cc087439562e078929da92aa0c8652bf6e9"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "03997dea09a9775b529c504b2a0bb5b95b8e4034dcaafb6de26874fa9ab7f46b"
+        },
+        "random": {
+          "correct": 49,
+          "missing": 7,
+          "count": 72,
+          "digest": "3c2d72e06f33a516e9488669ba0dad32b4c5b5ece6812bfa0451f8b2cdf327b5"
+        },
+        "pretrained": {
+          "correct": 52,
+          "missing": 7,
+          "count": 72,
+          "digest": "4c133329c2ddd8f0fd8ff02567c5753493ecc0408c1e13ad25cbb519d371bd7c"
+        }
+      }
+    },
+    {
+      "task": "both_renamed",
+      "seed": 9743,
+      "digest": "f997df2208281ee6568f26568945fd20bb31d6157056ce8f673d5c338c6fa021",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 6,
+          "count": 72,
+          "digest": "fff5dddb4f2469f1b0fd4ed675ec8cc087439562e078929da92aa0c8652bf6e9"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 19,
+          "missing": 19,
+          "count": 72,
+          "digest": "462d4fcd6ab0be142717f7a94ccbfabd29aae31e4f2c6888f82eddc29771d1c0"
+        },
+        "pretrained": {
+          "correct": 27,
+          "missing": 16,
+          "count": 72,
+          "digest": "74d39cdab47b703941fc8626a528e0698f31f641165ce15e4117798d757405ab"
+        }
+      }
+    },
+    {
+      "task": "new",
+      "seed": 9829,
+      "digest": "e89a68284397a5bb9c27fa86659141f74a573479337a1b38c8d05b13e5866dba",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 22,
+          "missing": 0,
+          "count": 72,
+          "digest": "23b6b56e5101937a72f5a73d1a2d098e4c79e332f89d9c3d54c367d59777b57f"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "fa08ae7ab6fa27a24e4fa76334933f09e9a692ce00d2b909da34276e1607448e"
+        },
+        "random": {
+          "correct": 46,
+          "missing": 7,
+          "count": 72,
+          "digest": "fee511de751b6aa6cc0b34a104e26657d2d9395c7d39cd29f94648dd4dd9698b"
+        },
+        "pretrained": {
+          "correct": 51,
+          "missing": 6,
+          "count": 72,
+          "digest": "74849aa7442f501a3b066914dab1e63f40be14697b6466182882255950ba6d1e"
+        }
+      }
+    },
+    {
+      "task": "both_renamed",
+      "seed": 9829,
+      "digest": "501f25ec9462bd5e248630cee67d8173a7dcac5ba4b0dd079fde502b7657b214",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 22,
+          "missing": 0,
+          "count": 72,
+          "digest": "23b6b56e5101937a72f5a73d1a2d098e4c79e332f89d9c3d54c367d59777b57f"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 18,
+          "missing": 21,
+          "count": 72,
+          "digest": "5b7fc9f068af1032693fe7dfe50157085020e26152445f95d7a7d7af9f0c800a"
+        },
+        "pretrained": {
+          "correct": 24,
+          "missing": 20,
+          "count": 72,
+          "digest": "31f66468010b6999e14f4fa42da05283eb8dba1609c6a47f29e20e121639e58e"
+        }
+      }
+    },
+    {
+      "task": "fresh",
+      "seed": 11027,
+      "digest": "a3200bb9d321e7bd73d447a960c3e057d6f44835d9d5654275d7fc7bf6c9625a",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 3,
+          "count": 72,
+          "digest": "940dd8844c5718f3cccc5d4a6e54e8ed88676f2fdd6c0c56006371cd2bfa4e2a"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "random": {
+          "correct": 13,
+          "missing": 46,
+          "count": 72,
+          "digest": "8b91dc24852ae42002fb1fafb82d65a320991f9838898fcae110f9910163d6c6"
+        },
+        "pretrained": {
+          "correct": 51,
+          "missing": 9,
+          "count": 72,
+          "digest": "23afcbff0b9fc760466822cdf91d106a1b5c0855be0aa1fc8c2ce57f5b90ac04"
+        },
+        "base_37": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "random_37": {
+          "correct": 61,
+          "missing": 4,
+          "count": 72,
+          "digest": "ca6ff9070a13142cd0216337a2717e6e15bfaeb3b79932e4d6d18d4dd1bfea98"
+        },
+        "aliases_37": {
+          "correct": 65,
+          "missing": 4,
+          "count": 72,
+          "digest": "bdce83edcbd1dfc5545a6c0a0f88bdc49dea5f8f44cd0b766810e2b8d0b78ed3"
+        },
+        "base_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "random_101": {
+          "correct": 54,
+          "missing": 3,
+          "count": 72,
+          "digest": "7e09893b6cda1493867e4094a863ec1dd18ef8363a3cc26691e646baea31e07b"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "base_149": {
+          "correct": 63,
+          "missing": 2,
+          "count": 72,
+          "digest": "1be89e6934e02ff4e996e159664e34878918fd5a5d43417327ed4d2d4ac87df8"
+        },
+        "random_149": {
+          "correct": 61,
+          "missing": 2,
+          "count": 72,
+          "digest": "1d7bc6199a0c1fe0b662e74efe3344586167269655ddf235dba71d5abdd84314"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        }
+      }
+    },
+    {
+      "task": "query_renamed",
+      "seed": 11027,
+      "digest": "74844215419120923d96b4744a5d489868858dfcbcc1d7b73c0c691dc5f8f10e",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 3,
+          "count": 72,
+          "digest": "940dd8844c5718f3cccc5d4a6e54e8ed88676f2fdd6c0c56006371cd2bfa4e2a"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 11,
+          "missing": 29,
+          "count": 72,
+          "digest": "9ae9185cde13e1eb017165fcaa9434ca5636c26738cb50e99bef8a0ebea4626d"
+        },
+        "pretrained": {
+          "correct": 34,
+          "missing": 0,
+          "count": 72,
+          "digest": "c9018a4aae1d25f3752f04d60abbfc73b09642af149dc507e1a19e9d29c495af"
+        },
+        "base_37": {
+          "correct": 32,
+          "missing": 0,
+          "count": 72,
+          "digest": "ab13f3c63eb168816216b941d7b888e51ababcc3088f1adbc51155a63c8a774b"
+        },
+        "random_37": {
+          "correct": 34,
+          "missing": 4,
+          "count": 72,
+          "digest": "37a898b941ca2d5669139d1a167e127e207b0363b6fe93f36864186418d15e2e"
+        },
+        "aliases_37": {
+          "correct": 65,
+          "missing": 4,
+          "count": 72,
+          "digest": "bdce83edcbd1dfc5545a6c0a0f88bdc49dea5f8f44cd0b766810e2b8d0b78ed3"
+        },
+        "base_101": {
+          "correct": 34,
+          "missing": 0,
+          "count": 72,
+          "digest": "3f7da8939ee0087904f2a45ad77f0464291f517c4d3afd8bc700e832322480c6"
+        },
+        "random_101": {
+          "correct": 33,
+          "missing": 1,
+          "count": 72,
+          "digest": "b74b23fdcccba1565b9aa518d22757d4465499cbffbe6c72cd1a808c4db10209"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "base_149": {
+          "correct": 27,
+          "missing": 0,
+          "count": 72,
+          "digest": "6e478177cb9a6d1b7d0b926f8cd711a00d378de030d23060e2043a0b72aeedd3"
+        },
+        "random_149": {
+          "correct": 28,
+          "missing": 5,
+          "count": 72,
+          "digest": "769456a3c6321a00777cb9cfcbeb0cc6312dab854f0b2342d3a63cff8c1e6c30"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "e913ab542f23b5933bcc5d0ba3647502010f28ad4f1662cb262be6d39c489a28"
+        }
+      }
+    },
+    {
+      "task": "fresh",
+      "seed": 11161,
+      "digest": "9ecdc2289468a9bf893247488d2b1592b8a76ed5c7b8dc406ac26a319b3ebc5a",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 12,
+          "count": 72,
+          "digest": "b8bed496f5369fbd201ff5d30fa0bb3f53587476556a0c6a8fa79fefe3be2f36"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "random": {
+          "correct": 20,
+          "missing": 38,
+          "count": 72,
+          "digest": "31915cece31b2e47f129e0a9db18a78b36782bd3cc229dc2e86844350dc7b4a6"
+        },
+        "pretrained": {
+          "correct": 40,
+          "missing": 17,
+          "count": 72,
+          "digest": "445a0c5d33be5427094c683bc006503decad587b80b085d0f45ae11233dae551"
+        },
+        "base_37": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "random_37": {
+          "correct": 66,
+          "missing": 2,
+          "count": 72,
+          "digest": "0da4752ac410cd783b1ee1d6835b51470d53052e0273b14f591fa18e6b1d2799"
+        },
+        "aliases_37": {
+          "correct": 62,
+          "missing": 5,
+          "count": 72,
+          "digest": "10f9c75a0d6059a74e8ab2200fbaaab41a57539e393798b0d43f59a0c3076af0"
+        },
+        "base_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "random_101": {
+          "correct": 59,
+          "missing": 2,
+          "count": 72,
+          "digest": "b0c36d84540b3bc5908aaf4c476573fe7b6d03ba19895165c27b1a2eab59e6a5"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "base_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "random_149": {
+          "correct": 61,
+          "missing": 2,
+          "count": 72,
+          "digest": "e414f9f71665d8adf7ce4b1c9595481b125a3d5603785ae90a5d97cb205e292e"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        }
+      }
+    },
+    {
+      "task": "query_renamed",
+      "seed": 11161,
+      "digest": "ff6869a72032056131591275b96ea46901680bbb963a78ad8aee4f2d2578c64e",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 18,
+          "missing": 12,
+          "count": 72,
+          "digest": "b8bed496f5369fbd201ff5d30fa0bb3f53587476556a0c6a8fa79fefe3be2f36"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 17,
+          "missing": 31,
+          "count": 72,
+          "digest": "feaa36e19548017c51e8230d160c12311a946242b72cdf9c4a4b467c2c98c215"
+        },
+        "pretrained": {
+          "correct": 28,
+          "missing": 6,
+          "count": 72,
+          "digest": "893603bcf43cabbc5710eb6af0463fab71e0527ad50abf95f6f0cee9f84f95b6"
+        },
+        "base_37": {
+          "correct": 35,
+          "missing": 0,
+          "count": 72,
+          "digest": "c2248c11c0a5c73205dea2201f379d97b76627bfca78db573c7f21b2e69996c8"
+        },
+        "random_37": {
+          "correct": 37,
+          "missing": 4,
+          "count": 72,
+          "digest": "1e9bd9dc8f115c373c95fed2ab6ff08dd0b4207f55cf4e40bf1d249cc822793c"
+        },
+        "aliases_37": {
+          "correct": 62,
+          "missing": 5,
+          "count": 72,
+          "digest": "10f9c75a0d6059a74e8ab2200fbaaab41a57539e393798b0d43f59a0c3076af0"
+        },
+        "base_101": {
+          "correct": 38,
+          "missing": 0,
+          "count": 72,
+          "digest": "d8344db97f38da19119bba810c70bd88a494934d6a17b81e376daef308b06c56"
+        },
+        "random_101": {
+          "correct": 32,
+          "missing": 2,
+          "count": 72,
+          "digest": "6daaf79e64a61e0c13c12bc9071319c2a0c1c4588e993fbc3b27f3e4128bec52"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "base_149": {
+          "correct": 27,
+          "missing": 0,
+          "count": 72,
+          "digest": "225277e39d4e239c19caf4ce2c7936fda4bcb706b495ccdd144e3d8fca983b91"
+        },
+        "random_149": {
+          "correct": 35,
+          "missing": 4,
+          "count": 72,
+          "digest": "fe1a94355f4cc443d2be104dfbbb70c36da36d60a1f2b536ef2e5b3cbaf6cbef"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "a72405e38584616e6eec76b290428face543d103ab0a9778047e4686070f91cc"
+        }
+      }
+    },
+    {
+      "task": "fresh",
+      "seed": 11903,
+      "digest": "1f259559a30c982c4f5bfe86eb161442ce56e521de840150e700e4273df49421",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 20,
+          "missing": 3,
+          "count": 72,
+          "digest": "1062f2351cf6793cb78dcfcd18959aa352b21e4843a77c3ad4497399fa03ef46"
+        },
+        "lexical": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "random": {
+          "correct": 15,
+          "missing": 40,
+          "count": 72,
+          "digest": "2549ae1c1e79b8635c97d64b74d18e3dc9b25eec71c6ee2cb8443c737f621e5e"
+        },
+        "pretrained": {
+          "correct": 37,
+          "missing": 20,
+          "count": 72,
+          "digest": "ab10b2cd503117fcc1e96bbc298ea44c1bb4ce2c9ffcc95468e821b54b99c52b"
+        },
+        "base_37": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "random_37": {
+          "correct": 59,
+          "missing": 7,
+          "count": 72,
+          "digest": "5451285e40f6fce778b67d32c8a8b155c7df920575288b52872a927fa2570a5d"
+        },
+        "aliases_37": {
+          "correct": 62,
+          "missing": 3,
+          "count": 72,
+          "digest": "d644753ccd7fac6646e3f195c3279b1635a2a54e24b7e02a69b8a46a77291bdf"
+        },
+        "base_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "random_101": {
+          "correct": 57,
+          "missing": 7,
+          "count": 72,
+          "digest": "7a4df015ad55c9fcbcfcb6ee3e67dcb097964f9dbe751e7371b0541161384a82"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "base_149": {
+          "correct": 68,
+          "missing": 2,
+          "count": 72,
+          "digest": "57ed00b5a81e6b29fe661f0302ca385ae30ba9e0692ce6393cabbbbc2eec48a7"
+        },
+        "random_149": {
+          "correct": 59,
+          "missing": 5,
+          "count": 72,
+          "digest": "1ca43e797c6c390b8b98caa14f99168f537a20d948863b9eb8259924b8b1fca1"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        }
+      }
+    },
+    {
+      "task": "query_renamed",
+      "seed": 11903,
+      "digest": "228b9e4c0113fd6521e01b1823d8e4fc10c4b0e05a8bb30dee4b89e62c87c3ce",
+      "writes": 96,
+      "scores": {
+        "first_key": {
+          "correct": 20,
+          "missing": 3,
+          "count": 72,
+          "digest": "1062f2351cf6793cb78dcfcd18959aa352b21e4843a77c3ad4497399fa03ef46"
+        },
+        "lexical": {
+          "correct": 0,
+          "missing": 72,
+          "count": 72,
+          "digest": "0805dcdc42ca47abdc3d8fe11f8e0c7a108602022f71ab349648cfdd30a75aa6"
+        },
+        "random": {
+          "correct": 17,
+          "missing": 30,
+          "count": 72,
+          "digest": "9b7e2680eb658ed445aac2a967bd0b9aac004f1dc69392ea4b9cffbb258b487a"
+        },
+        "pretrained": {
+          "correct": 26,
+          "missing": 7,
+          "count": 72,
+          "digest": "44fa41f024df7e72885b0c391289b1231c9f306c4b8f89ad94b9d08d9510b25c"
+        },
+        "base_37": {
+          "correct": 36,
+          "missing": 0,
+          "count": 72,
+          "digest": "65cf40ca4f0298cfe7b0d8381ff384c56b17149fe48f2eee657359b7062b6138"
+        },
+        "random_37": {
+          "correct": 33,
+          "missing": 10,
+          "count": 72,
+          "digest": "df5ee9646a09151b0cc815ac1d1ec84f7b679fa4ffe4706570dae7d10eff19fb"
+        },
+        "aliases_37": {
+          "correct": 62,
+          "missing": 3,
+          "count": 72,
+          "digest": "d644753ccd7fac6646e3f195c3279b1635a2a54e24b7e02a69b8a46a77291bdf"
+        },
+        "base_101": {
+          "correct": 39,
+          "missing": 0,
+          "count": 72,
+          "digest": "ffdcdf08dc6195badeeb707ff512fa6f1720cdf82476e6962c92aeda36259859"
+        },
+        "random_101": {
+          "correct": 33,
+          "missing": 8,
+          "count": 72,
+          "digest": "60e120304bd661cbd496ca468942ce84906fbe8e817de3c7901220995cc4d23c"
+        },
+        "aliases_101": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "base_149": {
+          "correct": 28,
+          "missing": 0,
+          "count": 72,
+          "digest": "66220deedf240e416cc5e5d201a50f1cb36bff9cf84477a37250a9d94219a287"
+        },
+        "random_149": {
+          "correct": 32,
+          "missing": 11,
+          "count": 72,
+          "digest": "2042f339eaa103be70ad4ad1bd0cb2462d61b64bd75c77ddf80f6205ca0cdc79"
+        },
+        "aliases_149": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        },
+        "lexical_aliases": {
+          "correct": 72,
+          "missing": 0,
+          "count": 72,
+          "digest": "5dc6603ba77c16168bbfb7ec60983d03868b68772da795613208bad2d02b1681"
+        }
+      }
+    }
+  ]
+}

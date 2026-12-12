@@ -15,7 +15,8 @@ if modal.is_local():
     for name in files:
         path = root / name
         if (path.suffix in (".py", ".md", ".bib", ".tex", ".pdf", ".png", ".json", ".mp4")
-                or name in ("LICENSE", "requirements.txt")) and path.is_file() and not path.is_symlink():
+                or name in ("LICENSE", "requirements.txt", "recurrent/reader.cpp",
+                            "recurrent/demo.html", "recurrent/browser.js")) and path.is_file() and not path.is_symlink():
             image = image.add_local_file(path, "/repo/"+name)
 
 

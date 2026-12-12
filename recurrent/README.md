@@ -20,7 +20,7 @@ python -m recurrent.export
 ```
 
 Open `recurrent/local/try.html` in a browser. The [exporter](export.py) puts
-the weights and [inference code](browser.js) in the same file. Anyone with
+the weights and [inference code](browser.js) in the same file. An optional [second tab](#try-the-two-modes-together) demonstrates a trained record reader. Anyone with
 that file has the weights. Each run starts with empty memory. The browser
 accepts up to 4,096 prompt bytes and 512 new bytes. Its next-byte display
 shows probabilities before temperature scaling. Use **Repeated phrase** with
@@ -269,6 +269,86 @@ c++ -std=c++17 -O3 -fPIC -shared recurrent/reader.cpp -o recurrent/local/reader.
 RECURRENT_READER=recurrent/local/reader.so python -m pytest -q recurrent
 python -m recurrent.stream_eval --write recurrent/local/stream.json
 python -m recurrent.summarize recurrent/local/stream.json
+```
+
+## Learning which number a question asks for
+
+[The record reader](roles.py) is a supervised classifier with a lookup table.
+Its input contract gives it one complete record per line, two digit strings
+per record and one ID per question. The encoder sees the same single `0`
+marker in place of every number. After a line ends it pools the recurrent
+features in three regions and at the two markers. Four linear outputs predict
+the field and which of two numbers is the station ID. The table stores the
+other number under the ID and predicted field, overwriting older assignments.
+Questions query the table. This procedure copies stored values. The text
+generator above still uses its original weights.
+
+**Why a stronger control matters.** Filtering the three 4M-byte logs down to
+their 32 two-number records let every method answer all 72 reworded questions.
+Simply treating the first number as the key and keeping its last value also
+worked. Those 72 answers tell us little about learning. The classifier only
+processed the extracted records, so that score cannot measure end-to-end 4M
+language modelling.
+
+The harder test assigns **three codes to each station**. Identifiers and
+codes are all distinct six-digit strings. Each list contains 96 records for
+24 stations, including 24 updates. Half the templates name the code first.
+Each of three lists gets 72 questions. On the [first panel](results/roles.json)
+a linear head fitted to the frozen text encoder scored 157/216. Random
+features with the same fitting procedure scored 140/216. A rule using
+the first number as key scored 57/216. When both records and questions
+used alternate field names the frozen reader fell to 80/216.
+
+### Training the recurrent layers
+
+After seeing the first panel we tested a fresh set of six record forms and
+four question forms, with three new randomized lists. A second version changed
+only the question's field word. We paired registry with registration, dispatch
+with shipment and access with admission. These associations define this task.
+Each test condition uses 216 answers but only 12 different question strings
+after masking the digits. The two columns share the same correct values.
+
+| Method on the fresh lists | Original terms | Alternate terms in questions |
+| --- | ---: | ---: |
+| Use first number as key and ignore field | 56/216 | 56/216 |
+| Parser with the three original terms | 216/216 | 0/216 |
+| Parser with all six terms | 216/216 | 216/216 |
+| Frozen text encoder and fitted head | 128/216 | 88/216 |
+| Recurrent classifier from scratch | 186, 170, 181 | 104, 98, 95 |
+| Fine-tune the text encoder | 216, 216, 203 | 103, 111, 82 |
+| Fine-tune with alternate terms | 189, 216, 216 | 189, 216, 216 |
+
+The final three rows give counts out of 216 for seeds 37, 101 and 149 on the
+same questions. Training on alternate terms lifted the mean on reworded
+questions from 45.7% to 95.8%. Original-term accuracy fell from 98.0% to
+95.8%. The alternate words appeared in supervised training. The parser with
+the same vocabulary was perfect. This is evidence for learning a restricted
+record format, with no demonstrated advantage over rules or transfer to
+arbitrary questions.
+
+The frozen comparison selects a ridge penalty using 36 validation lines.
+The trainable classifier drops the phrase reader and next-byte head and
+updates 303,936 parameters. Fine-tuning begins from the same CPU language
+checkpoint for all seeds. Each condition uses 180 training lines, 160 AdamW
+steps of 24 lines, learning rate 0.0015 and gradient clipping at 1.0. Mini-batch
+indices match within a seed. In the last condition 90 lines replace a field
+word. Every ten steps we select by joint field and order accuracy on the
+same validation split, breaking ties by loss. No test template occurs in
+training after normalization.
+
+### Try the two modes together
+
+After training the [local generator](#try-a-local-continuation), the following
+commands reproduce all nine CPU runs and add a **Record reader** tab. The
+demo uses the first seed, which scored 189/216 on both fresh conditions.
+Try changing the last code, selecting a different field or asking about an
+absent station. The panel on the right shows the model's predicted keys.
+Unsupported field names may select an unrelated known field.
+
+```sh
+python -m recurrent.roles --write recurrent/local/roles.json --save recurrent/local/roles37.safetensors
+python -m recurrent.export --reader recurrent/local/roles37.safetensors
+python -m recurrent.summarize recurrent/local/roles.json
 ```
 
 ## Reproduction

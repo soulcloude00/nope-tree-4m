@@ -31,6 +31,8 @@ correct answers. Both measurements exclude the cost of loading model weights.
 generates text without a GPU. In a [separate test of four-byte answers](recurrent/README.md#generating-four-bytes-after-a-four-million-byte-history),
 interpolating output probabilities recovered 46/72 codes from literal prompts
 and 0/72 with changed wording. A literal lookup recovered all 72 with repeated wording.
+An optional [second tab](recurrent/README.md#try-the-two-modes-together) demonstrates
+a separate recurrent classifier trained to read station records.
 
 ## Core Idea
 
