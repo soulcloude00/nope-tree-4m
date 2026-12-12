@@ -65,8 +65,32 @@ An aligned query can also see up to 64 tokens in its current block, for up to 5,
 
 - **LongBench v2 (24-question subset, avg 39,855 tokens):** `10/24 (41.7%)` matching Dense (`10/24 = 41.7%`) at **2.96× faster** (`36.0 s` vs. `106.6 s`).
 - **WikiText-103 Test Perplexity:** `6.739` vs. Dense `6.730` at 16K (`+0.13%`), `7.528` vs. Dense `7.480` at 32K (`+0.64%`).
-- **Single-Layer Prefill Scaling (H100):** `9.57×` measured speedup at 262K (`101.56 ms` vs. `972.27 ms`), scaling linearly (`2.0×` per doubling) to `413.69 ms` at 1M (`~37.6×` vs. extrapolated $O(N^2)$ dense SDPA).
+- **Single-layer timing on an H100.** The historical 32-block benchmark used all 256 coordinates and skipped dense beyond 262K. Its 37.6× at 1M was projected. The [direct timing run](results/scaling_h100.json) uses a separate environment and measures both dense and strict NoPE at the same lengths.
 - **Single 48 GB L40S Serving (CPU-Offloaded FP8 KV):** Live **2,998,894-token** cross-file code query answered exact (`167`) in **`14.63 GB` peak GPU VRAM**; **4,000,080-token** run completed in **`15.24 GB` peak GPU VRAM** (`0.000000` max diff vs. GPU-resident FP8 KV).
+
+### 4. What the measurements establish
+
+A new [single-layer benchmark](verify_scaling_modal.py) measures the prefix-only router on one H100 80 GB
+with PyTorch 2.9.1+cu128 and Triton 3.5.1. It uses BF16 random tensors, 16 query heads, four KV heads,
+head dimension 256, 64 retrieved pages, beam 64 and radius weight 0.10. Each time is the median of three
+synchronized runs after warmup. The ratio uses the faster of the two dense medians. Expanding KV is untimed.
+
+| Tokens | Dense native GQA (ms) | Dense expanded KV (ms) | Strict NoPE (ms) | Dense / sparse |
+| ---: | ---: | ---: | ---: | ---: |
+| 262,144 | 2,052.04 | 2,053.06 | 138.53 | 14.81× |
+| 524,288 | 8,308.21 | 8,298.80 | 404.02 | 20.54× |
+| 1,048,576 | 33,286.34 | 33,076.04 | 854.26 | 38.72× |
+
+These are synthetic attention timings. Host transfers, model projections and generation are outside the
+measurement. The original scaling plot below describes the historical configuration. The new dense path
+is substantially slower at 262K, so mixing measurements across runs would distort the comparison.
+
+[Re-scoring the saved answers](results/qwen_rescored.json) by key and value gives 3/3, 0/3, 1/3 and
+0/3 at 262K, 1M, 2M and 4M for the trained checkpoint. The original scorer counted the two swapped
+assignments at 2M as correct. The separate zero-shot 4M result used an explicit formatting instruction.
+One question each for variable tracking and code tracing at 4M cannot establish general accuracy.
+The [original results](results/eval_results.json) remain available. The saved training log covers the
+last two stages. [The revised paper](paper/paper.pdf) describes these limitations.
 
 <p align="center">
   <img src="paper/figures/fig1_scaling.png" width="48%" alt="Prefill Scaling H100"/>

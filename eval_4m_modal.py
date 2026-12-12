@@ -5,7 +5,11 @@ bounding-box tree, and 3-needle multi-depth NIAH (15%, 50%, 85% depth).
 
 Run: modal run /Users/hareshk/dev/myllm/hssa/eval_4m_modal.py
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -21,8 +25,9 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "score_probes.py", "/root/score_probes.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -160,7 +165,8 @@ def eval_4m():
         torch.cuda.empty_cache()
 
         ans = tok.decode(generated, skip_special_tokens=True).strip()
-        hits = [v in ans for _, _, v in needles]
+        from score_probes import bindings
+        hits = bindings(ans, {key: value for _, key, value in needles})
         print(
             f"  [H-SSA FP8] ctx={L:9,d} | prefill={t_prefill:6.2f}s | total={dt:6.2f}s | "
             f"peak={peak_gb:5.1f} GB | hits={sum(hits)}/3 {hits} | ans={ans!r}",

@@ -1,0 +1,81 @@
+{
+  "probes": [
+    {
+      "task": "MK-NIAH-3",
+      "length": 262144,
+      "original_hits": 3,
+      "revised_hits": 3,
+      "targets": 3
+    },
+    {
+      "task": "MK-NIAH-3",
+      "length": 1000000,
+      "original_hits": 0,
+      "revised_hits": 0,
+      "targets": 3
+    },
+    {
+      "task": "MK-NIAH-3",
+      "length": 2000000,
+      "original_hits": 3,
+      "revised_hits": 1,
+      "targets": 3
+    },
+    {
+      "task": "MK-NIAH-3",
+      "length": 4000000,
+      "original_hits": 0,
+      "revised_hits": 0,
+      "targets": 3
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "length": 262144,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "length": 1000000,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "length": 2000000,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    },
+    {
+      "task": "RULER-VT-3hop",
+      "length": 4000000,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    },
+    {
+      "task": "Code-Trace",
+      "length": 1000000,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    },
+    {
+      "task": "Code-Trace",
+      "length": 4000000,
+      "original_hits": 1,
+      "revised_hits": 1,
+      "targets": 1
+    }
+  ],
+  "recomputed_ruler": {
+    "Dense (fixed causal)": 78.22,
+    "Quest-Full (RoPE+NoPE, \u03bb=1.0)": 58.01,
+    "NoPE-Quest (NoPE only, \u03bb=1.0)": 56.06,
+    "NoPE-Tree (NoPE 2-lvl, \u03bb=0.1)": 64.24,
+    "NoPE-Centroid (NoPE, \u03bb=0.0)": 63.22
+  }
+}

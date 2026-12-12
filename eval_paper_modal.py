@@ -12,7 +12,11 @@ Saves JSON results to `/checkpoints/qwen35-4b-hssa-4m/eval_results.json`.
 Run:
   modal run /Users/hareshk/dev/myllm/hssa/eval_paper_modal.py
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -29,8 +33,9 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "score_probes.py", "/root/score_probes.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -186,7 +191,9 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
         torch.cuda.empty_cache()
 
         ans = tok.decode(gen, skip_special_tokens=True).strip()
-        hits = [e in ans for e in expected]
+        from score_probes import score as score_answer
+        hits = score_answer(task_name, ans, expected)
+        legacy_hits = [e in ans for e in expected]
         score = sum(hits) / len(expected)
         print(
             f"  [{task_name:14s}] ctx={L:9,d} | prefill={t_prefill:6.2f}s | peak={peak_gb:5.1f}GB | "
@@ -194,7 +201,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
             flush=True,
         )
         results["benchmarks"].append(
-            {"task": task_name, "ctx": L, "prefill_s": round(t_prefill, 2), "total_s": round(dt, 2), "peak_gb": round(peak_gb, 1), "score": score, "hits": hits, "ans": ans}
+            {"task": task_name, "ctx": L, "prefill_s": round(t_prefill, 2), "total_s": round(dt, 2), "peak_gb": round(peak_gb, 1), "score": score, "hits": hits, "legacy_substring_hits": legacy_hits, "ans": ans}
         )
 
     # 2. Multi-Needle NIAH across 256K -> 1M -> 2M -> 4M
@@ -242,7 +249,7 @@ def run_paper_eval(ckpt_name: str = "qwen35-4b-hssa-4m/hssa_attn.pt"):
             "Code-Trace",
         )
 
-    out_json = os.path.join(os.path.dirname(ckpt_path), "eval_results.json")
+    out_json = os.path.join(os.path.dirname(ckpt_path), "eval_results_bindings.json")
     with open(out_json, "w") as f:
         json.dump(results, f, indent=2)
     ckpt_vol.commit()

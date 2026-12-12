@@ -8,7 +8,11 @@ Runs 3 checks in one go:
 
 Run: modal run /Users/hareshk/dev/myllm/hssa/bench_modal.py
 """
+from pathlib import Path
+
 import modal
+
+root = Path(__file__).resolve().parent
 
 BASE_ID = "Qwen/Qwen3.5-4B"
 
@@ -24,8 +28,8 @@ image = (
         "huggingface_hub",
     )
     .env({"HF_HOME": "/cache"})
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/hssa_core.py", "/root/hssa_core.py")
-    .add_local_file("/Users/hareshk/dev/myllm/hssa/qwen35_hssa.py", "/root/qwen35_hssa.py")
+    .add_local_file(root / "hssa_core.py", "/root/hssa_core.py")
+    .add_local_file(root / "qwen35_hssa.py", "/root/qwen35_hssa.py")
 )
 
 
@@ -126,7 +130,7 @@ def run_all_tests():
             hssa_mem = torch.cuda.max_memory_allocated() / 1e9
 
         # Time Dense SDPA (skip if too slow/OOM above 262K)
-        dense_str = "OOM/skipped"
+        dense_str = "skipped"
         speedup_str = "-"
         if seq_len <= 262144:
             try:
@@ -143,7 +147,7 @@ def run_all_tests():
                     dense_str = f"{dense_ms:16.2f}"
                     speedup_str = f"{dense_ms / hssa_ms:8.2f}x"
                     del k_exp, v_exp
-            except RuntimeError as e:
+            except torch.cuda.OutOfMemoryError:
                 dense_str = "OOM"
         print(f"{seq_len:>10,} | {dense_str:>16} | {hssa_ms:12.2f} | {speedup_str:>9} | {hssa_mem:15.2f}")
         del qb, kb, vb

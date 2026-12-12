@@ -1,0 +1,134 @@
+[
+  {
+    "length": 262144,
+    "mode": "legacy_full_32",
+    "ms": [
+      77.068,
+      75.529,
+      75.554
+    ],
+    "median_ms": 75.554,
+    "peak_gb": 5.553
+  },
+  {
+    "length": 262144,
+    "mode": "strict_nope_64",
+    "ms": [
+      138.461,
+      138.534,
+      139.196
+    ],
+    "median_ms": 138.534,
+    "peak_gb": 5.43
+  },
+  {
+    "length": 262144,
+    "mode": "dense_native_gqa",
+    "ms": [
+      2049.166,
+      2052.041,
+      2056.645
+    ],
+    "median_ms": 2052.041,
+    "peak_gb": 5.419
+  },
+  {
+    "length": 262144,
+    "mode": "dense_expanded",
+    "ms": [
+      2050.193,
+      2053.059,
+      2054.747
+    ],
+    "median_ms": 2053.059,
+    "peak_gb": 9.714
+  },
+  {
+    "length": 524288,
+    "mode": "legacy_full_32",
+    "ms": [
+      181.638,
+      181.068,
+      181.437
+    ],
+    "median_ms": 181.437,
+    "peak_gb": 11.075
+  },
+  {
+    "length": 524288,
+    "mode": "strict_nope_64",
+    "ms": [
+      403.142,
+      406.378,
+      404.016
+    ],
+    "median_ms": 404.016,
+    "peak_gb": 13.584
+  },
+  {
+    "length": 524288,
+    "mode": "dense_native_gqa",
+    "ms": [
+      8276.903,
+      8308.207,
+      8315.266
+    ],
+    "median_ms": 8308.207,
+    "peak_gb": 10.805
+  },
+  {
+    "length": 524288,
+    "mode": "dense_expanded",
+    "ms": [
+      8298.795,
+      8305.05,
+      8297.283
+    ],
+    "median_ms": 8298.795,
+    "peak_gb": 19.394
+  },
+  {
+    "length": 1048576,
+    "mode": "legacy_full_32",
+    "ms": [
+      364.905,
+      372.746,
+      365.763
+    ],
+    "median_ms": 365.763,
+    "peak_gb": 22.117
+  },
+  {
+    "length": 1048576,
+    "mode": "strict_nope_64",
+    "ms": [
+      854.099,
+      854.711,
+      854.26
+    ],
+    "median_ms": 854.26,
+    "peak_gb": 21.624
+  },
+  {
+    "length": 1048576,
+    "mode": "dense_native_gqa",
+    "ms": [
+      33288.57,
+      33280.509,
+      33286.338
+    ],
+    "median_ms": 33286.338,
+    "peak_gb": 21.576
+  },
+  {
+    "length": 1048576,
+    "mode": "dense_expanded",
+    "ms": [
+      33154.379,
+      33076.037,
+      33070.54
+    ],
+    "median_ms": 33076.037,
+    "peak_gb": 38.755
+  }
+]

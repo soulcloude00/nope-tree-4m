@@ -27,7 +27,7 @@ from xml.sax.saxutils import escape
 
 from PIL import Image
 
-BASE_DIR = Path("/Users/hareshk/dev/myllm/hssa")
+BASE_DIR = Path(__file__).resolve().parents[1]
 METRICS_PATH = BASE_DIR / "results" / "train_metrics.json"
 OUT_DIR = BASE_DIR / "paper" / "figures"
 
@@ -231,7 +231,7 @@ def build_fig1_scaling() -> str:
         svg_text(
             ml + pw / 2,
             44,
-            "Qwen3.5-4B Geometry (H_q = 16, H_kv = 4, D = 256) — Exact O(N) vs. Quadratic O(N²)",
+            "Qwen3.5-4B Geometry (H_q = 16, H_kv = 4, D = 256) — Historical 32-block sparse benchmark",
             size=11,
             fill=MID,
         )
@@ -287,7 +287,7 @@ def build_fig1_scaling() -> str:
         out.append(svg_circle(sx(x), sy(y), 4.5, fill=BLUE, stroke="#ffffff", stroke_width=1.4))
 
     # Data value labels for key points (1M & 256K)
-    out.append(svg_text(sx(1048576) - 10, sy(15560) - 10, "~15,560 ms (OOM)", size=10, weight="bold", fill=RED, anchor="end"))
+    out.append(svg_text(sx(1048576) - 10, sy(15560) - 10, "~15,560 ms (est.)", size=10, weight="bold", fill=RED, anchor="end"))
     out.append(svg_text(sx(1048576) + 4, sy(413.69) + 21, "413.7 ms", size=10.5, weight="bold", fill=BLUE, anchor="end"))
     out.append(svg_text(sx(262144) - 8, sy(972.27) - 9, "972.3 ms", size=9.5, fill=RED, anchor="end"))
     out.append(svg_text(sx(262144) + 8, sy(101.56) + 15, "101.6 ms", size=9.5, fill=BLUE, anchor="start"))
@@ -303,7 +303,7 @@ def build_fig1_scaling() -> str:
     # Place badge cleanly in open space below the 512K red line and above the 1M blue line
     ymid = sy(1550.0)
     out.append(svg_rect(x1m - 124, ymid - 16, 114, 32, fill="#f0f7ff", stroke=BLUE, stroke_width=1.3, rx=5))
-    out.append(svg_text(x1m - 67, ymid - 1, "37.6× speedup", size=11.5, weight="bold", fill=BLUE))
+    out.append(svg_text(x1m - 67, ymid - 1, "37.6× projected", size=11.5, weight="bold", fill=BLUE))
     out.append(svg_text(x1m - 67, ymid + 12, "at 1M tokens", size=9.5, fill=MID))
 
     # Axes spines (left & bottom only)
@@ -331,7 +331,7 @@ def build_fig1_scaling() -> str:
     # Legend item 3: NoPE-Tree Triton
     out.append(svg_line(lx + 12, ly + 60, lx + 38, ly + 60, stroke=BLUE, width=2.5))
     out.append(svg_circle(lx + 25, ly + 60, 4.0, fill=BLUE, stroke="#ffffff", stroke_width=1.1))
-    out.append(svg_text(lx + 46, ly + 64, "NoPE-Tree Triton (Ours, O(N))", size=10.5, weight="bold", fill=DARK, anchor="start"))
+    out.append(svg_text(lx + 46, ly + 64, "Triton sparse (32 blocks)", size=10.5, weight="bold", fill=DARK, anchor="start"))
 
     out.extend(svg_footer())
     return "\n".join(out)

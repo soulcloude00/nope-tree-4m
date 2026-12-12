@@ -1,5 +1,9 @@
 # Research & Experiment Log: NoPE-Box / H-SSA — Fully Subquadratic 4M-Token Long-Context LLM on a Single 48GB GPU
 
+> Historical experiment notes. See the [revised paper](paper/paper.pdf) and [rescoring](results/qwen_rescored.json)
+> for corrections to the causal checks, block counts, training claims and key assignments.
+> The original scaling script skipped dense above 262K. The [new measurements](results/scaling_h100.json) time it directly.
+
 > **Naming Note (Important for Paper Submission):**
 > During development we called our method **H-SSA** (Hierarchical Content-Routed Sparse Attention). Our literature audit identified a name collision with Stanford's `"H-SSA"` (`arXiv:2604.20920`, gist-token hierarchy). Before arXiv submission, rename to **NoPE-Tree**, **NoPE-Box**, or **SubQ-NoPE**.
 
