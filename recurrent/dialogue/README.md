@@ -10,6 +10,10 @@ This line of work is separate from the sparse Qwen and Gemma experiments.
 Sequences here count **bytes**. The [GPU comparison](../gpu/README.md) uses
 a related byte model with a phrase reader. Bit disables that reader.
 
+The [paired follow-up](PAIRED.md) measures free answers and answer rankings
+after the same lessons on recurrent and Transformer controls. This page
+describes the earlier checkpoints before those lessons.
+
 ## What worked and what failed
 
 The `broaden` checkpoint has 11,029,768 parameters. It often answers a

@@ -27,10 +27,10 @@ SOURCES = (
 )
 
 
-def fetch(root,extended=False):
+def fetch(root,extended=False,*,base_only=False):
     root.mkdir(exist_ok=True,parents=True)
     records = []
-    for i,(repo,rev,sub,length,expected) in enumerate(SOURCES if extended else SOURCES[:3]):
+    for i,(repo,rev,sub,length,expected) in enumerate(SOURCES[:2] if base_only else SOURCES if extended else SOURCES[:3]):
         target = root/f"source-{i}.parquet"
         if not target.exists():
             url = f"https://huggingface.co/datasets/{repo}/resolve/{rev}/{sub}"
@@ -86,7 +86,7 @@ def partition(prompt):
     return ("test","val")[bucket] if bucket<2 else "train"
 
 
-def prepare(root,extended=False):
+def prepare(root,extended=False,*,base_only=False):
     from contextlib import ExitStack
     seen = set()
     stats = {}
@@ -117,6 +117,8 @@ def prepare(root,extended=False):
         print(stats,flush=True)
     (root/"stats.json").write_text(json.dumps(stats,indent=2)+"\n")
 
+    if base_only:
+        return
     for i,key in ((2,"new"),(3,"third"),(4,"fourth")):
         if i==3 and not extended:
             break
@@ -145,8 +147,10 @@ if __name__=="__main__":
     from . import exercises
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path",type=Path)
-    parser.add_argument("--extended",action="store_true",help="Also prepare SmolTalk training shards three and four")
+    size = parser.add_mutually_exclusive_group()
+    size.add_argument("--extended",action="store_true",help="Also prepare SmolTalk training shards three and four")
+    size.add_argument("--base-only",action="store_true",help="Prepare only the two sources with test splits")
     args = parser.parse_args()
-    fetch(args.path,args.extended)
-    prepare(args.path,args.extended)
+    fetch(args.path,args.extended,base_only=args.base_only)
+    prepare(args.path,args.extended,base_only=args.base_only)
     exercises.prepare(args.path)

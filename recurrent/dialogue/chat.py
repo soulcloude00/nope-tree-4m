@@ -22,6 +22,11 @@ class Conversation:
     def __init__(self,model,library=None,seed=37):
         from ..inference import Native
         self.net = model.eval()
+        if not model.recurrent:
+            if library:
+                raise ValueError("The native backend needs a recurrent model")
+            for block in model.blocks:
+                block.mix.cached,block.mix.window = True,256
         self.native = Native(model,library) if library else None
         self.rng = torch.Generator().manual_seed(seed)
         self.reset()
@@ -136,7 +141,13 @@ def open_model(checkpoint):
         raise ValueError("Expected a dialogue checkpoint with phrase memory disabled")
     if recipe["model"] in BINARY_MODELS:
         return load_binary(checkpoint)
+    if recipe["model"]=="transformer_tree":
+        return load(checkpoint,kind="transformer_tree")
     return load(checkpoint)
+
+
+def session(model,seed=37):
+    return BinaryConversation(model,seed) if isinstance(model,BinaryLM) else Conversation(model,seed=seed)
 
 
 def main():

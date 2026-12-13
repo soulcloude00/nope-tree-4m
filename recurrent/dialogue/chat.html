@@ -137,8 +137,8 @@ footer span:last-child{font:11px var(--mono)}
 <h2>Try a conversation.</h2>
 <p>Bit learns from examples and replies one bit at a time. Try a short question or introduce yourself.</p>
 <div class="hints">
-<button disabled>Hey, how are you?</button><button disabled>Tell me a joke.</button>
-<button disabled>My name is Mira.</button><button disabled>How can I learn guitar?</button>
+<button disabled>Hey, how are you?</button><button disabled>__QUESTION__</button>
+<button disabled>My name is Mira.</button><button disabled>__EXERCISE__</button>
 </div>
 </div>
 </section>
@@ -164,7 +164,7 @@ footer span:last-child{font:11px var(--mono)}
 <p id="hint">Pick the more likely bit every time.</p>
 <div class="memory" id="options" hidden>
 <label><input id="memory" type="checkbox" checked disabled autocomplete="off">Use learned memory</label>
-<p>Three slots hold up to 32 bytes each. Changing this starts a new chat.</p>
+<p>Three slots hold up to 32 bytes each. Changing this starts a new chat. Avoid sharing secrets.</p>
 <output id="usage" aria-live="polite">0 writes · 0 reads</output>
 </div>
 <label id="voice" hidden><input type="checkbox" id="speak">Read replies with a device voice</label>

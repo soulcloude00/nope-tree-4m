@@ -12,7 +12,7 @@ from safetensors.torch import load_file
 
 from ..model import ByteLM
 from ..memory import rolling
-from .chat import BinaryConversation,open_model
+from .chat import open_model,session
 
 
 def cases():
@@ -46,8 +46,8 @@ def cases():
         yield "two_step",qs,("I have ",(str(a0-inc),str(b0-inc)))
 
 
-def encode(dialog):
-    for group,questions,(prefix,options) in cases():
+def encode(dialog,probes=None):
+    for group,questions,(prefix,options) in (cases() if probes is None else probes):
         assert len(set(questions))==len(set(options))==2 and len(options[0])==len(options[1])
         for q in questions:
             raw = (b"\1\2"+q.encode()+b"\3" if dialog else q.encode()+b" ")+prefix.encode()
@@ -57,9 +57,10 @@ def encode(dialog):
 
 
 @torch.inference_mode()
-def score(model,dialog):
+def score(model,dialog,probes=None):
     from .train import error
-    rows = list(encode(dialog))
+    probes = list(cases() if probes is None else probes)
+    rows = list(encode(dialog,probes))
     costs = []
     for i in range(0,len(rows),16):
         part = rows[i:i+16]
@@ -76,7 +77,7 @@ def score(model,dialog):
             loss = F.cross_entropy(z.flatten(0,1),y.flatten(),reduction="none").reshape_as(w)
         costs.extend((loss.double()*w).sum(1).tolist())
     out = {}
-    for j,(kind,_,_) in enumerate(cases()):
+    for j,(kind,_,_) in enumerate(probes):
         a,b,c,d = costs[4*j:4*j+4]
         # Correct answers are first in the first prompt, second in the second prompt.
         out.setdefault(kind,[]).append([b-a,c-d])
@@ -90,7 +91,7 @@ def summary(margins):
 
 
 def generate(model,count):
-    chat = BinaryConversation(model)
+    chat = session(model)
     records = {}
     for tag,questions,(_,options) in cases():
         rows = records.setdefault(tag,[])

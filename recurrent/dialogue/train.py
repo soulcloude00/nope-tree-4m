@@ -50,7 +50,7 @@ def checkpoint(net,prefix,metadata):
 def initialize(path):
     meta = json.loads(path.with_suffix(".json").read_text())
     recipe = meta.get("training",meta)
-    if recipe["model"]!="recurrent_tree" or recipe["sha256"]!=_digest(path):
+    if recipe["model"] not in ("recurrent_tree","transformer_tree") or recipe["sha256"]!=_digest(path):
         raise ValueError("Wrong architecture or checkpoint checksum")
     info = {k:recipe[k] for k in ("model","width","layers","readout")}
     net = ByteLM(info["model"],info["width"],info["layers"],readout=info["readout"])
@@ -159,6 +159,8 @@ def schedule(stage,step):
 def make(path,stage,device,data):
     if stage in ("early","full","byte","binary"):
         net,spec = initialize(path)
+        if not net.recurrent:
+            raise ValueError("These stages require a recurrent initialization")
         net.to(device)
         if stage=="binary":
             rng = torch.Generator(device=device).manual_seed(405)

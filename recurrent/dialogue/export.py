@@ -2,6 +2,7 @@
 import argparse
 from base64 import b64encode
 from hashlib import sha256
+import json
 from pathlib import Path
 
 from .chat import open_model
@@ -23,7 +24,6 @@ def compile_kernel(source):
 
 def snapshot_packet(directory,net,digest):
     """Attach a measured four-million-byte prefill, never an answer to a test question."""
-    import json
     from .refresh import calibrate
     from .snapshots import resume
     if directory is None:
@@ -62,7 +62,10 @@ def export(checkpoint,output,simd=False,passage=None):
     page = template.read_text()
     packet = snapshot_packet(passage,net,sha256(raw).hexdigest())
     kernel = compile_kernel(root/"project.c") if simd else ""
-    for key,value in (("__COUNT__",f"{total:,}"),("__DIGEST__",sha256(raw).hexdigest()[:12]),
+    taught = json.loads(checkpoint.with_suffix(".json").read_text()).get("schedule")=="course"
+    for key,value in (("__QUESTION__","Why is Earth round?" if taught else "Tell me a joke."),
+                      ("__EXERCISE__","What is 6 + 7?" if taught else "How can I learn guitar?"),
+                      ("__COUNT__",f"{total:,}"),("__DIGEST__",sha256(raw).hexdigest()[:12]),
                       ("__PASSAGE__",packet),("__KERNEL__",kernel),("__WORKER__",worker),("__MODEL__",b64encode(raw).decode("ascii"))):
         if page.count(key)!=1:
             raise ValueError(f"Unexpected placeholder count for {key}")

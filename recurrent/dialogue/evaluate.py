@@ -63,7 +63,7 @@ def evaluate(path,root,device,accelerate=True):
     else:
         net,_ = initialize(path)
     net.to(device).eval()
-    if accelerate:
+    if accelerate and net.recurrent:
         from ..gpu.scan import enable
         enable(net)
     out = {}

@@ -7,7 +7,7 @@ import re
 
 import torch
 
-from .chat import BinaryConversation,open_model
+from .chat import open_model,session
 
 
 def cases():
@@ -29,11 +29,11 @@ def metrics(answer,a,b):
 
 def run(model,output):
     torch.set_num_threads(1)
-    chat = BinaryConversation(open_model(model))
+    chat = session(open_model(model))
     report = dict(checkpoint=sha256(model.read_bytes()).hexdigest(),rows=[])
     for name,a,b,q in cases():
         chat.reset()
-        text = chat.reply(q,50).decode(errors="replace")
+        text = chat.reply(q,50,0.).decode(errors="replace")
         report["rows"].append(dict(group=name,a=a,b=b,reply=text,**metrics(text,a,b)))
     for key in ("digits","words","tens"):
         rows = [r for r in report["rows"] if r["group"]==key]
