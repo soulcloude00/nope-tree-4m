@@ -21,23 +21,23 @@ def _carry(a, b):
     return torch.stack((before, after), 2).flatten(1, 2)[:, :n]
 
 
-def scan(decay, value, initial=None):
-    """Evaluate h[t] = decay[t]*h[t-1] + (1-decay[t])*value[t].
+def scan(decay, value, initial=None, *, gain=None):
+    """Evaluate h[t] = decay[t]*h[t-1] + gain[t]*value[t], default gain 1-decay.
 
     Within each 32-row group a prefix product is at least 2^-32 because
     decay >= 0.5. Only the group summaries enter the longer binary scan.
     """
     decay, value = decay.float(), value.float()
+    drive = ((1-decay) if gain is None else gain.float()) * value
     n = decay.size(1)
     if n == 1:
-        out = (1-decay)*value
-        return out if initial is None else out+decay*initial[:, None]
+        return drive if initial is None else drive+decay*initial[:, None]
     pad = (-n) % 32
     if pad:
         decay = F.pad(decay, (0, 0, 0, pad), value=1.)
-        value = F.pad(value, (0, 0, 0, pad))
+        drive = F.pad(drive, (0, 0, 0, pad))
     a = decay.unflatten(1, (-1, 32))
-    b = (1-a) * value.unflatten(1, (-1, 32))
+    b = drive.unflatten(1, (-1, 32))
     p = a.cumprod(2)
     within = p * (b/p).cumsum(2)
     if p.size(1) == 1 and initial is None:
@@ -51,6 +51,15 @@ def scan(decay, value, initial=None):
     return (within + p * offset[:, :, None]).flatten(1, 2)[:, :n]
 
 
+READOUTS = ("silu", "signed", "boundary", "normalized", "lattice")
+
+
+def lattice_gain(decay):
+    """Orthogonal two-port update. Saturated retention uses an exact identity."""
+    power = (1-decay)*(1+decay)
+    return power.clamp_min(1.e-12).sqrt().masked_fill(power == 0, 0.)
+
+
 class Recurrent(nn.Module):
     """A diagonal recurrent state with a token-dependent decay and output gate."""
 
@@ -59,11 +68,42 @@ class Recurrent(nn.Module):
         self.input = nn.Linear(width, 3*width, bias=False)
         self.output = nn.Linear(width, width, bias=False)
         self.bias = nn.Parameter(torch.linspace(-3., 4., width))
+        self.readout = "silu"
 
-    def forward(self, x, initial):
+    def forward(self, x, initial, *, active=None):
         v, f, g = self.input(x).chunk(3, -1)
-        y = scan(.5+.5*torch.sigmoid(f.float()+self.bias), v, initial)
-        return self.output(y.to(g.dtype) * F.silu(g)), y[:, -1].clone()
+        decay = .5+.5*torch.sigmoid(f.float()+self.bias)
+        if active is not None:
+            # Identity transitions preserve state past the last complete group.
+            decay = decay.masked_fill(~active[..., None], 1.)
+        if self.readout == "boundary":
+            if active is not None:
+                raise ValueError("The boundary readout requires unpadded transitions")
+            if initial is None:
+                past = torch.zeros_like(v[:, :1])
+            else:
+                initial, last = initial.chunk(2, dim=-1)
+                past = last[:, None]
+        gain = lattice_gain(decay) if self.readout in ("normalized","lattice") else None
+        y = scan(decay, v, initial, gain=gain)
+        state = y[:, -1].clone()
+        if self.readout == "lattice":
+            # [y, innovation] = [[f,s],[-s,f]] [past, value].
+            # Recover the second output without shifting or retaining past.
+            innovation = ((v.float()-gain*y)/decay).to(g.dtype)
+            use_state = F.silu(g)
+            out = use_state*y.to(g.dtype) + (g-use_state)*innovation
+        elif self.readout == "boundary":
+            # Restart only the output at the preceding value. The next step
+            # still inherits the full memory. g - SiLU(g) = g*sigmoid(-g).
+            previous = torch.cat((past, v[:, :-1]), dim=1)
+            short = torch.lerp(v.float(), previous.float(), decay).to(g.dtype)
+            use_long = F.silu(g)
+            out = use_long*y.to(g.dtype) + (g-use_long)*short
+            state = torch.cat((state, v[:, -1].float()), dim=-1)
+        else:
+            out = y.to(g.dtype) * (g if self.readout == "signed" else F.silu(g))
+        return self.output(out), state
 
 
 class Attention(nn.Module):
@@ -75,28 +115,40 @@ class Attention(nn.Module):
         self.output = nn.Linear(width, width, bias=False)
         self.register_buffer("freq", torch.exp(-math.log(10000.)*torch.arange(16)/16))
         self.window = None
+        self.cached = False
 
     def forward(self, x, initial):
-        if initial is not None:
+        if initial is not None and not self.cached:
             raise ValueError("The attention control needs the whole sequence")
-        angle = torch.arange(x.size(1), device=x.device)[:, None]*self.freq
         q, k, v = (part.unflatten(-1, (-1, 32)).transpose(1, 2) for part in self.input(x).chunk(3, -1))
+        new = None
+        if self.cached:
+            if self.window is None or self.window < 1:
+                raise ValueError("Cached attention requires a positive causal window")
+            if initial is not None:
+                k = torch.cat((initial[0], k), dim=2)
+                v = torch.cat((initial[1], v), dim=2)
+            start = max(0, k.size(2)-self.window+1)
+            new = k[:, :, start:].clone(), v[:, :, start:].clone()
+        # Rebase both rotations to the oldest retained unrotated key.
+        angle = torch.arange(k.size(2), device=x.device)[:, None]*self.freq
         c, s = angle.cos().to(q.dtype), angle.sin().to(q.dtype)
 
         def rotate(t):
             l, r = t.chunk(2, -1)
-            return torch.cat((l*c-r*s, r*c+l*s), -1)
+            cos, sin = c[-t.size(2):], s[-t.size(2):]
+            return torch.cat((l*cos-r*sin, r*cos+l*sin), -1)
 
         visible = None
         if self.window is not None:
             if self.window < 1:
                 raise ValueError("The causal window must include the current byte")
-            t = torch.arange(x.size(1), device=x.device)
-            age = t[:, None]-t[None, :]
+            t = torch.arange(k.size(2), device=x.device)
+            age = t[-q.size(2):, None]-t[None, :]
             visible = (age >= 0) & (age < self.window)
         out = F.scaled_dot_product_attention(rotate(q), rotate(k), v,
                                              attn_mask=visible, is_causal=visible is None)
-        return self.output(out.transpose(1, 2).flatten(2)), None
+        return self.output(out.transpose(1, 2).flatten(2)), new
 
 
 class Read(nn.Module):
@@ -126,8 +178,9 @@ class Block(nn.Module):
         self.up = nn.Linear(width, 2*hidden, bias=False)
         self.down = nn.Linear(hidden, width, bias=False)
 
-    def forward(self, x, state):
-        y, state = self.mix(self.pre(x), state)
+    def forward(self, x, state, *, active=None):
+        kwargs = {} if active is None else {"active": active}
+        y, state = self.mix(self.pre(x), state, **kwargs)
         x = x+y
         a, b = self.up(self.post(x)).chunk(2, -1)
         return x+self.down(F.silu(a)*b), state
@@ -139,17 +192,22 @@ MODELS = ("recurrent", "recurrent_tree", "transformer", "transformer_tree")
 class ByteLM(nn.Module):
     """Shared embeddings and output design. Models train independently from scratch."""
 
-    def __init__(self, kind, width=96, layers=3):
+    def __init__(self, kind, width=96, layers=3, *, readout="silu"):
         super().__init__()
         if kind not in MODELS or width < 32 or width % 32 or layers < 1:
             raise ValueError("Unknown variant or invalid model dimensions")
         self.recurrent = kind.startswith("recurrent")
+        if readout not in READOUTS or (not self.recurrent and readout != "silu"):
+            raise ValueError("Unknown or incompatible recurrent readout")
         self.token = nn.Embedding(256, width)
         self.read = Read(width) if kind.endswith("_tree") else None
         # Allocate the tree reader's parameter budget to the control MLPs.
         hidden = 2*width + (0 if self.read else 4*round((width+262)/(12*layers)))
         mixer = Recurrent if self.recurrent else Attention
         self.blocks = nn.ModuleList(Block(width, hidden, mixer) for _ in range(layers))
+        if self.recurrent:
+            for block in self.blocks:
+                block.mix.readout = readout
         self.norm = nn.RMSNorm(width, eps=1e-5)
         self.head = nn.Linear(width, 256, bias=False)
 

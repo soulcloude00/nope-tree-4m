@@ -6,6 +6,14 @@ On continuous held-out prose, an unrestricted reader made prediction worse. [Sof
 
 The [recurrent model](model.py) has **zero self-attention blocks**. It uses a learned diagonal recurrence, a radix tree keyed by short suffixes and a learned gate. It indexes literal byte contexts and is separate from the pretrained Gemma and Qwen experiments. NoPE-Tree in the [main paper](../paper/paper.pdf) indexes projected features.
 
+**[Scaling and memory experiments](scaling.md)** now include an 11M
+comparison with cached attention and a 100M two-rate model trained on one
+L4. At 11M the ordinary recurrent model scored 1.549 bits per byte versus
+1.591 for cached attention. The cached Transformer trained and scored
+the stream faster. A separate [online mixture](scaling.md#combining-the-two-ways-to-weigh-a-match)
+lowered test loss from 1.757 to 1.646 on the small CPU model. Its memory
+guarantee concerns cumulative log loss. Individual predictions can regress.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.
@@ -28,8 +36,14 @@ temperature zero to compare memory on and off. Greedy decoding often loops.
 Sampled text resembles English but frequently loses grammar and meaning.
 The model was trained on next-byte prediction and has no instruction tuning.
 
-The demo uses the original phrase rule. The Python command also accepts
-`--mix` to try [output interpolation](#output-interpolation-on-the-cpu).
+Choose **Multiple matches** for the new memory, **One adaptive match**
+for a single-candidate update, **Original memory** for the original
+hidden-state update, or **Off** to disable phrase reads. The first
+prediction shows how many previous matches the mixture used and how
+much probability it assigned to copying. Python also accepts `--mix`
+for [fixed interpolation](#output-interpolation-on-the-cpu).
+See [reproduction commands](scaling.md#reproduction) for the compiled
+multiple-match predictor.
 The two samplers have different random number generators. Use zero temperature
 to compare greedy continuations. A local check compared all 256 next-byte
 scores on six inputs with memory enabled and disabled. All twelve top choices
@@ -438,6 +452,25 @@ uses the same 216 questions. The two new panels use three different histories
 and ask every template at every station. Repeated IDs and training seeds do
 not add independent evidence for how well a new synonym will work.
 
+**Which word actually drove the answer?** In the first panel the byte encoder
+selected the intended word and the right field in only eight of the twelve
+masked questions. A word such as `number` could select the right field by
+coincidence. We added a stricter check after seeing those cases. It requires
+the method to select the intended field word, classify it correctly and
+return the right code. Test labels enter this check after prediction.
+The original classifier has no explicit word selection to audit.
+
+| Questions across three reader seeds | Correct code, byte encoder | All three checks, byte encoder | All three, letters only | All three, GloVe |
+| --- | ---: | ---: | ---: | ---: |
+| Three alternate names | 578/648 | **419/648 (64.7%)** | 428/648 (66.0%) | 602/648 (92.9%) |
+| New phrasings | 79.9% | 1,640/2,592 (63.3%) | 1,454/2,592 (56.1%) | 2,504/2,592 (96.6%) |
+| Different initials | 27.9% | 209/7,776 (2.7%) | 842/7,776 (10.8%) | 4,948/7,776 (63.6%) |
+
+On the first panel, spelling alone passes the stricter check more often
+than the frozen encoder. On the different-initials panel the encoder picks
+the right word and field in just one of 36 forms. These measurements give
+little evidence for general synonym understanding from byte pretraining.
+
 All familiar outputs match by digest, including incorrect predictions. The
 reader trained with aliases also retains its original outputs on both
 old panels (95.8%). The matched Transformer goes from 60.6% to 70.8%
@@ -446,6 +479,12 @@ phrasings and 27.4% on different initials. The spelling shortcut matters.
 Both models can lose accuracy when it fails. This experiment concerns a
 supervised three-field lookup. The four-million-byte generative probe
 and next-byte model are unchanged.
+
+The entire WikiText-2 training split contains only eight occurrences
+of “registry”, six of “dispatch” and seven of “shipment”. “Consignment”
+never occurs. These are case-insensitive whole words under the same
+ASCII word rule as the transfer experiment. Repeating training windows
+cannot add missing examples of those meanings.
 
 The last column uses a separate vocabulary from
 [GloVe](https://nlp.stanford.edu/projects/glove/) trained on six billion
@@ -460,9 +499,18 @@ the `--vectors` argument to use only local models.
 ```sh
 curl -fL https://github.com/piskvorky/gensim-data/releases/download/glove-wiki-gigaword-100/glove-wiki-gigaword-100.gz -o recurrent/local/glove-wiki-gigaword-100.gz
 python -m recurrent.transfer --control recurrent/local/control37.safetensors \
-  --vectors recurrent/local/glove-wiki-gigaword-100.gz --write recurrent/local/transfer.json
+  --vectors recurrent/local/glove-wiki-gigaword-100.gz --write recurrent/local/transfer.json \
+  --save recurrent/local/base37.safetensors
 python -m recurrent.summarize recurrent/local/transfer.json
+python -m recurrent.export --reader recurrent/local/base37.safetensors --vocabulary known \
+  --vectors recurrent/local/glove-wiki-gigaword-100.gz --output recurrent/local/try-transfer.html
 ```
+
+The export runs offline and shows the selected word for each method. When
+included, the external vectors are projected onto the three training fields
+before export. The browser defaults to that external control. Select the byte
+model to see the local model's answer. The file contains the model weights
+and optional projected vocabulary. Use an unused path with `--save`.
 
 ## Reproduction
 

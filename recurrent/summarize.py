@@ -16,10 +16,18 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "scaling":
+        return summarize_scaling(env, rows)
+    if env.get("task") in ("rate_ablation","readout_ablation"):
+        return summarize_rate(env, rows)
+    if env.get("task") == "transfer_scale":
+        return summarize_transfer_scale(env, rows)
     if env.get("task") == "transfer":
         return summarize_transfer(env, rows)
     if env.get("task") == "roles":
         return summarize_roles(env, rows)
+    if env.get("task") == "prefix_trials":
+        return summarize_trials(env, rows)
     if env.get("task") == "stream":
         return summarize_stream(env, rows, data["probes"])
     if env.get("task") == "age":
@@ -224,6 +232,171 @@ def summarize_roles(env, rows):
 
 
 
+
+def summarize_rate(env, rows):
+    """Reject mismatched training and incomplete comparisons, including timeouts."""
+    common = {"recurrent_tree":11150848, "transformer_tree":11148800}
+    grouped = {k:11165952 for k in ("adaptive_innovation","adaptive_raw","fixed_innovation","fixed_raw")}
+    readout = env["task"] == "readout_ablation"
+    expected = ({"signed":11150848,"boundary":11150848,"cached_transformer":11148800} if readout
+                else {**common,**grouped})
+    _check(len(rows) == len(expected) and {r["model"] for r in rows} == set(expected)
+           and "partial" not in env, "Incomplete architecture ablation")
+    _check(env["seeds"] == [37] and env["width"] == 512 and env["layers"] == 4 and
+           env["steps"] == 3200 and env["batch"] == 32 and env["length"] == env["attention_window"] == 256
+           and env["lr"] == .001 and env["policy"] == "phrase8_16" and env["chunk"] == 2048
+           and (env["auxiliary"] == 0 if readout else env["auxiliary"] == .15 and env["fast"] == 128),
+           "Changed architecture budget")
+    _check(len({(r["fit"]["first_batch"],r["generator"]) for r in rows}) == 1,
+           "Unmatched training windows")
+    result = {}
+    for r in rows:
+        name, trace = r["model"], r["fit"]["trace"]
+        _check(r["parameters"] == expected[name] and trace[-1]["step"] == 3200
+               and all(math.isfinite(t["mean_nats"]) and t["seconds"]>0 for t in trace),
+               "Wrong size or training budget")
+        for task in ("validation","test","reset") + (("overlap",) if "overlap" in r else ()):
+            d = r[task]
+            count = env["corpus"]["validation" if task=="validation" else "test"]["bytes"]-1
+            if task == "reset":
+                count = count//256*256
+            _check(d["bytes"] == count and math.isfinite(d["bpb"]) and d["bpb"]>0
+                   and 0<=d["correct"]<=count and (task=="reset" or d["seconds"]>0), "Invalid stream score")
+        out = dict(parameters=r["parameters"], train_seconds=trace[-1]["seconds"],
+                   reset=r["reset"]["bpb"], validation=r["validation"]["bpb"], test=r["test"]["bpb"],
+                   test_seconds=r["test"]["seconds"], accuracy=r["test"]["correct"]/r["test"]["bytes"])
+        if readout:
+            timing = r["timing"]
+            _check(timing["prefix"] == 65536 and timing["tail"] == 64
+                   and len(timing["prefix_seconds"]) == len(timing["tail_seconds"]) == 3
+                   and min(timing["prefix_seconds"]+timing["tail_seconds"])>0, "Incomplete timings")
+            out["prefill_bytes_s"] = round(timing["prefix"]/median(timing["prefix_seconds"]))
+            out["step_bytes_s"] = round(timing["tail"]/median(timing["tail_seconds"]),2)
+            if name == "cached_transformer":
+                _check(abs(r["overlap"]["bpb"]-r["test"]["bpb"]) < .01,
+                       "Cached attention differs materially from overlap")
+                out["overlap_bpb"] = r["overlap"]["bpb"]
+        result[name] = out
+    return result
+
+
+def summarize_scaling(env, rows):
+    """Verify complete CPU scores and the online likelihood bounds, with rounding tolerance."""
+    _check(len(rows)>0 and len({r["training"]["sha256"] for r in rows}) == len(rows),
+           "Duplicate or missing scaling result")
+    _check(env["bins"] == 30 and env["experts"] == 20 and env["chunk"] == 2048
+           and env["horizon"] == 4_000_000, "Changed calibration budget")
+    splits = env.get("external", {k: env["corpus"][k] for k in ("validation","test")})
+    _check(splits and len({x["sha256"] for x in splits.values()}) == len(splits), "Missing or duplicate text")
+    modes = set()
+    if "continuation_bins" in env:
+        _check(env["continuation_bins"] == 48, "Wrong continuation budget")
+        modes = {p+k for p in ("","adaptive_") for k in ("length","information","mixture")}
+    result = {}
+    first = set()
+    for r in rows:
+        train = r["training"]
+        first.add(train["fit"]["first_batch"])
+        _check(train["length"]==256 and train["steps"]==train["fit"]["trace"][-1]["step"]==3200
+               and train["batch"]==32 and train["seed"]==37 and train.get("scheduled",3200)==3200,
+               "Incomplete scaling run")
+        d, layers = train.get("width",96), train.get("layers",3)
+        _check(train["model"] in ("two_rate","transformer_tree","recurrent_tree"), "Unknown architecture")
+        two = train["model"]=="two_rate"
+        if two:
+            fast = train["groups"]["fast"]
+            count = 21*fast**2 + 1038*fast + 3*fast*d + layers*(10*d*d+3*d) + d
+        elif train["model"] == "transformer_tree":
+            _check(r.get("attention") == dict(window=256,cached=True,chunk=256), "Unmatched attention window")
+            count = d*(d+775)+layers*(10*d*d+2*d)
+        else:
+            count = d*(d+775)+layers*(10*d*d+3*d)
+        _check(r["parameters"]==count,"Wrong parameter count")
+        key = f'{train["model"]}/{count}/{train.get("readout","silu")}'
+        _check(key not in result, "Duplicate scaling configuration")
+        out = result[key] = {}
+        for split, source in splits.items():
+            row = r[split]
+            n = source["bytes"]-1
+            _check(row["targets"] == n and row["network_seconds"]>0, "Incomplete split")
+            groups = row["completed"]
+            _check((n//16 <= groups <= (n*13)//16) if two else groups==0, "Invalid group count")
+            scores = row["scores"]
+            _check(set(scores) == {"base","fixed","adaptive"} | modes and all(
+                0<d["bpb"]<100 and 0<=d["correct"]<=n and (k in modes or d["extra_seconds"]>=0)
+                for k,d in scores.items()),
+                "Invalid copy comparison")
+            _check((scores["adaptive"]["bpb"]-scores["base"]["bpb"])*n <= env["bins"]+1 and
+                   (scores["adaptive"]["bpb"]-scores["fixed"]["bpb"])*n <=
+                   env["bins"]*math.log2(2*(env["experts"]-1))+1, "Copy regret bound failed")
+            for method in modes:
+                entry = scores[method]
+                prefix = "adaptive_" if method.startswith("adaptive_") else ""
+                ref = scores["adaptive" if prefix else "base"]
+                shared = row[prefix+"continuations"]
+                if method == prefix+"mixture":
+                    best = min(scores[prefix+k]["bpb"] for k in ("information","length"))
+                    _check((entry["bpb"]-ref["bpb"])*n <= 1+1 and (entry["bpb"]-best)*n <= 3+1,
+                           "Mixture regret bound failed")
+                _check(shared["storage"] > 0 and shared["seconds"]>0 and 0 <= entry["lost"] <= ref["correct"] and
+                       0 <= entry["gained"] <= n-ref["correct"] and
+                       entry["correct"] == ref["correct"]+entry["gained"]-entry["lost"] and
+                       (entry["bpb"]-ref["bpb"])*n <= env["continuation_bins"]+1,
+                       "Inconsistent continuation comparison")
+            out[split] = {k:v["bpb"] for k,v in scores.items()}
+            out[split]["delta_correct"] = scores["adaptive"]["correct"]-scores["fixed"]["correct"]
+            if two and groups:
+                out[split]["bytes_per_group"] = round(n/groups,3)
+    _check(len(first)==1, "Scaling runs used different first batches")
+    return result
+
+
+TRANSFER_PANELS = {"known": (216, 12), "renamed": (216, 12), "new_phrasing": (864, 12),
+                   "different_initials": (2592, 36)}
+
+
+def strict_score(row, forms):
+    audit = row.get("attribution")
+    _check(isinstance(audit, dict), "Missing word attribution")
+    _check(audit["forms"] == forms and
+           max(0, audit["field"] + audit["word"] - forms) <= audit["both"] <= min(audit["field"], audit["word"])
+           and max(audit["field"], audit["word"]) <= forms
+           and 0 <= audit["strict_correct"] <= row["correct"]
+           and (audit["both"] or audit["strict_correct"] == 0), "Invalid word attribution")
+    return audit["strict_correct"]
+
+
+def summarize_transfer_scale(env, rows):
+    seeds = env["seeds"]
+    expected = {(k, s) for k in env["encoders"] for s in seeds}
+    _check(seeds == [37,101,149] and len(set(env["encoders"].values())) == len(env["encoders"]) >= 2
+           and len(rows) == len(expected) and {(r["encoder"],r["seed"]) for r in rows} == expected,
+           "Incomplete frozen encoder comparison")
+    _check(set(env["references"]) == set(env["panels"]) == set(TRANSFER_PANELS) and
+           all(env["readers"][str(s)]["seed"] == s and env["readers"][str(s)]["parameters"] == 303936
+               for s in seeds), "Changed transfer reader")
+    result = {}
+    for row in rows:
+        scores = row["scores"]
+        _check(set(scores) == set(TRANSFER_PANELS), "Incomplete frozen score")
+        outputs = result.setdefault(row["encoder"], {})
+        for key, (n, forms) in TRANSFER_PANELS.items():
+            ref = env["references"][key][seeds.index(row["seed"])]
+            info, entry = env["panels"][key], scores[key]
+            _check((info["questions"],info["forms"]) == (n,forms)
+                   and 0 <= entry["lost"] <= ref["correct"] and 0 <= entry["gained"] <= n-ref["correct"]
+                   and entry["correct"] == ref["correct"] - entry["lost"] + entry["gained"]
+                   and 0 <= entry["missing"] <= n-entry["correct"], "Invalid encoder pairing")
+            out = outputs.setdefault(key, dict(questions=0,correct=0))
+            out["questions"] += n
+            out["correct"] += entry["correct"]
+            if key == "known":
+                _check(entry == ref, "Changed protected predictions")
+            else:
+                out["strict"] = out.get("strict",0) + strict_score(entry, forms)
+    return result
+
+
 def summarize_transfer(env, rows):
     """Paired answer changes. Different seeds reuse the same questions."""
     families, seeds = set(env["training"]), env["seeds"]
@@ -234,8 +407,7 @@ def summarize_transfer(env, rows):
            "Missing or duplicate transfer run")
     _check(len({(v["width"], v["layers"], v["first_batch"]) for v in env["training"].values()}) == 1,
            "Unmatched transfer checkpoints")
-    totals = {"known": (216, 12), "renamed": (216, 12), "new_phrasing": (864, 12),
-              "different_initials": (2592, 36)}
+    totals = TRANSFER_PANELS
     _check(set(env["panels"]) == set(totals) and len({v["sha256"] for v in env["panels"].values()}) == 4,
            "Incomplete transfer panels")
     result, batches = {}, {}
@@ -266,10 +438,44 @@ def summarize_transfer(env, rows):
                 if task == "known" or key in ("base", "taught", "taught_transfer"):
                     _check(row["gained"] == row["lost"] == 0 and row["digest"] == orig["digest"],
                            "Transfer changed a protected answer")
+                else:
+                    out.setdefault("strict", {}).setdefault(key, []).append(strict_score(row, forms))
                 for metric in ("correct","gained","lost"):
                     out[metric].setdefault(key, []).append(row[metric])
     for out in result.values():
-        out["mean_percent"] = {k: round(100*mean(v)/out["questions"], 3) for k,v in out["correct"].items()}
+        for old, new in (("correct", "mean_percent"), ("strict", "strict_percent")):
+            if old in out:
+                out[new] = {k: round(100*mean(v)/out["questions"], 3) for k,v in out[old].items()}
+    return result
+
+
+def summarize_trials(env, rows):
+    _check(env["horizon"] == 4000000 and env["seeds"] == [3877,4523,6301] and
+           [r["seed"] for r in rows] == env["seeds"] and len({r["sha256"] for r in rows})==3,
+           "Incomplete prefix trials")
+    result = {}
+    for stream in rows:
+        trials = stream["trials"]
+        _check(0<stream["journal"]<stream["storage"] and stream["seconds"]>0 and
+               len(trials)==48 and len({r["station"] for r in trials})==24 and
+               sum(r["updated"] for r in trials)==16 and
+               len({(r["station"],r["task"]) for r in trials})==48, "Unmatched prefix questions")
+        for r in trials:
+            _check(r["copy"]["prediction"] == r["trial"]["prediction"] and
+                   r["task"] in ("literal","paraphrase") and
+                   all(0 < r[k]["first_ms"] <= r[k]["total_ms"] < math.inf for k in ("copy","trial")),
+                   "Divergent prefix trials")
+            for method in ("model","mixed","length","information","mixture"):
+                pred = r["trial"]["prediction"] if method=="mixture" else r[method]
+                _check(len(bytes.fromhex(pred)) == len(bytes.fromhex(r["expected"])) == 4,"Incomplete answer")
+                out = result.setdefault(r["task"]+"/"+method,dict(correct=0,updated=0,questions=0))
+                out["questions"] += 1
+                if pred==r["expected"]:
+                    out["correct"] += 1
+                    out["updated"] += int(r["updated"])
+    for k in ("copy","trial"):
+        result[k] = {m:median(r[k][m] for stream in rows for r in stream["trials"])
+                     for m in ("first_ms","total_ms")}
     return result
 
 

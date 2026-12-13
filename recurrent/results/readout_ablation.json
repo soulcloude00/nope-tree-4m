@@ -1,0 +1,253 @@
+{
+  "env": {
+    "task": "readout_ablation",
+    "device": "NVIDIA L4",
+    "torch": "2.9.1+cu128",
+    "seeds": [
+      37
+    ],
+    "corpus": {
+      "train": {
+        "bytes": 10914845,
+        "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+      },
+      "validation": {
+        "bytes": 1144248,
+        "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+      },
+      "test": {
+        "bytes": 1287656,
+        "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+      }
+    },
+    "batch": 32,
+    "length": 256,
+    "steps": 3200,
+    "width": 512,
+    "layers": 4,
+    "lr": 0.001,
+    "auxiliary": 0.0,
+    "policy": "phrase8_16",
+    "chunk": 2048,
+    "attention_window": 256,
+    "autocast": "bfloat16",
+    "untrained_shape_timing": {
+      "prefix": 65536,
+      "tail": 64,
+      "prefix_seconds": [
+        0.226441,
+        0.225205,
+        0.225707
+      ],
+      "tail_seconds": [
+        0.18569,
+        0.183268,
+        0.192437
+      ]
+    },
+    "seconds": 517.2132
+  },
+  "rows": [
+    {
+      "model": "boundary",
+      "parameters": 11150848,
+      "fit": {
+        "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.594177,
+            "seconds": 46.417
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.404748,
+            "seconds": 92.839
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.311853,
+            "seconds": 139.484
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.249737,
+            "seconds": 186.448
+          }
+        ]
+      },
+      "generator": "ddaeb9bb04aa5b18ab78721cee6466c83459258a786cb8f18a16321b1692d417",
+      "reset": {
+        "bytes": 1287424,
+        "correct": 842134,
+        "bpb": 1.717071,
+        "without_memory_bpb": 1.773913
+      },
+      "timing": {
+        "prefix": 65536,
+        "tail": 64,
+        "prefix_seconds": [
+          0.249016,
+          0.251113,
+          0.247232
+        ],
+        "tail_seconds": [
+          0.231761,
+          0.233759,
+          0.230317
+        ]
+      },
+      "validation": {
+        "bytes": 1144247,
+        "bpb": 1.544763,
+        "correct": 790827,
+        "seconds": 4.4578,
+        "peak_bytes": 249148928
+      },
+      "test": {
+        "bytes": 1287655,
+        "bpb": 1.546885,
+        "correct": 890091,
+        "seconds": 4.9864,
+        "peak_bytes": 271825408
+      },
+      "sha256": "c987c6f027c523d28c393afc5e61d2223cb9036157b0b6f9b0d498aed674957c"
+    },
+    {
+      "model": "cached_transformer",
+      "parameters": 11148800,
+      "fit": {
+        "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.689957,
+            "seconds": 26.762
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.480349,
+            "seconds": 53.496
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.379414,
+            "seconds": 80.281
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.313682,
+            "seconds": 106.978
+          }
+        ]
+      },
+      "generator": "ddaeb9bb04aa5b18ab78721cee6466c83459258a786cb8f18a16321b1692d417",
+      "reset": {
+        "bytes": 1287424,
+        "correct": 829387,
+        "bpb": 1.761931,
+        "without_memory_bpb": 1.818832
+      },
+      "timing": {
+        "prefix": 65536,
+        "tail": 64,
+        "prefix_seconds": [
+          0.19228,
+          0.191411,
+          0.191221
+        ],
+        "tail_seconds": [
+          0.297391,
+          0.28509,
+          0.291942
+        ]
+      },
+      "validation": {
+        "bytes": 1144247,
+        "bpb": 1.58739,
+        "correct": 780887,
+        "seconds": 3.5633,
+        "peak_bytes": 250099712
+      },
+      "test": {
+        "bytes": 1287655,
+        "bpb": 1.591061,
+        "correct": 878451,
+        "seconds": 4.0611,
+        "peak_bytes": 272871424
+      },
+      "overlap": {
+        "bytes": 1287655,
+        "bpb": 1.591078,
+        "correct": 878489,
+        "seconds": 8.1609,
+        "peak_bytes": 300546048
+      }
+    },
+    {
+      "model": "signed",
+      "parameters": 11150848,
+      "fit": {
+        "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+        "trace": [
+          {
+            "step": 800,
+            "mean_nats": 1.648133,
+            "seconds": 39.177
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.434801,
+            "seconds": 78.475
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.331362,
+            "seconds": 117.717
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.262447,
+            "seconds": 156.993
+          }
+        ]
+      },
+      "generator": "ddaeb9bb04aa5b18ab78721cee6466c83459258a786cb8f18a16321b1692d417",
+      "reset": {
+        "bytes": 1287424,
+        "correct": 841339,
+        "bpb": 1.726995,
+        "without_memory_bpb": 1.782209
+      },
+      "timing": {
+        "prefix": 65536,
+        "tail": 64,
+        "prefix_seconds": [
+          0.236389,
+          0.232405,
+          0.231674
+        ],
+        "tail_seconds": [
+          0.191371,
+          0.189109,
+          0.18068
+        ]
+      },
+      "validation": {
+        "bytes": 1144247,
+        "bpb": 1.552325,
+        "correct": 790332,
+        "seconds": 4.0583,
+        "peak_bytes": 262279168
+      },
+      "test": {
+        "bytes": 1287655,
+        "bpb": 1.555615,
+        "correct": 889493,
+        "seconds": 4.57,
+        "peak_bytes": 284655616
+      },
+      "sha256": "09658d57f5d5b050f71b7bf0c7f6bc32ee203afdf1f1414a602a98bed554887b"
+    }
+  ]
+}

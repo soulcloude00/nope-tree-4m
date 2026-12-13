@@ -32,7 +32,8 @@ def segments(model, ids, reads, chunk, carry):
     """Yield each prediction once. Recompute the exact local receptive field at boundaries."""
     states = None
     overlap = 0
-    if carry and not model.recurrent:
+    stateful = model.recurrent or all(layer.mix.cached for layer in model.blocks)
+    if carry and not stateful:
         if any(layer.mix.window is None for layer in model.blocks):
             raise ValueError("The overlap comparison requires local attention")
         overlap = sum(layer.mix.window-1 for layer in model.blocks)
@@ -40,7 +41,7 @@ def segments(model, ids, reads, chunk, carry):
         left, end = max(0, start-overlap), start+chunk
         memory = tuple(t[:, left:end] for t in reads)
         logits, new = model.segment(ids[:, left:end], memory, states)
-        if carry and model.recurrent:
+        if carry and stateful:
             states = new
         yield start, logits[:, start-left:]
 

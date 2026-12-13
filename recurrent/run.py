@@ -28,39 +28,68 @@ def digest(ids):
     return hashlib.sha256(bytes(ids.flatten().cpu().tolist())).hexdigest()
 
 
-def fit(model, corpus, gen, steps, batch, length, *, auxiliary=None):
-    device = gen.device
-    optim = torch.optim.AdamW(model.parameters(), lr=.003, weight_decay=.05, fused=device.type == "cuda")
+def fit(model, corpus, gen, steps, batch, length, *, auxiliary=None, lr=.003, recovery=None, objective=None,
+        max_seconds=None):
+    device = next(model.parameters()).device
+    optim = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=.05, fused=device.type == "cuda")
     trace = []
     loss_sum = torch.zeros((), device=device)
     sample = None
+    completed, elapsed = 0, 0.
+    if recovery and recovery[0].exists():
+        path, recipe = recovery
+        state = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
+        if state["recipe"] != recipe:
+            raise ValueError("Recovery file belongs to a different training run")
+        model.load_state_dict(state["model"])
+        optim.load_state_dict(state["optimizer"])
+        gen.set_state(state["generator"])
+        sample, trace = state["first_batch"], state["trace"]
+        completed, elapsed = trace[-1]["step"], trace[-1]["seconds"]
+        loss_sum.copy_(state["loss_sum"])
+        del state
     sync(device)
-    start = time.perf_counter()
-    for step in range(1, steps+1):
+    start = time.perf_counter() - elapsed
+    for step in range(completed+1, steps+1):
         if corpus is None:
             ids, pos, labels, extra = recall(gen, batch, length, queries=length//32, pairs=auxiliary is not None)
         else:
             ids, pos, labels, _ = text_batch(corpus["train"], gen, batch, length)
+            # A CPU generator can supply identical windows to CPU and GPU runs.
+            ids, labels = ids.to(device), labels.to(device)
         if step == 1:
             sample = digest(ids)
-        optim.param_groups[0]["lr"] = .003*min(1., 20*step/steps)*(.55+.45*math.cos(math.pi*step/steps))
+        optim.param_groups[0]["lr"] = lr*min(1., 20*step/steps)*(.55+.45*math.cos(math.pi*step/steps))
         optim.zero_grad(set_to_none=True)
         with precision(device):
-            logits = model(ids, pos)
-            loss = F.cross_entropy(logits[..., :256].flatten(0, 1), labels.flatten())
-            if auxiliary:
-                loss = loss+F.cross_entropy(logits[..., 256:].reshape(-1, 16), extra.flatten())
+            if objective is not None:
+                loss = objective(ids, labels)
+            else:
+                logits = model(ids, pos)
+                loss = F.cross_entropy(logits[..., :256].flatten(0, 1), labels.flatten())
+                if auxiliary:
+                    loss = loss+F.cross_entropy(logits[..., 256:].reshape(-1, 16), extra.flatten())
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.)
         optim.step()
         loss_sum += loss.detach()
-        if step % max(1, steps//4) == 0 or step == steps:
+        stop = max_seconds is not None and time.perf_counter()-start >= max_seconds
+        if step % max(1, steps//(16 if recovery else 4)) == 0 or step == steps or stop:
             loss_nats = float(loss_sum)/step
             if not math.isfinite(loss_nats):
                 raise RuntimeError("Nonfinite training loss")
             elapsed = time.perf_counter()-start
             trace.append(dict(step=step, mean_nats=round(loss_nats, 6), seconds=round(elapsed, 3)))
             print("FIT", trace[-1], flush=True)
+            if recovery and step < steps:
+                path, recipe = recovery
+                temporary = path.with_suffix(".partial")
+                torch.save(dict(recipe=recipe, model=model.state_dict(), optimizer=optim.state_dict(),
+                                generator=gen.get_state(), first_batch=sample, trace=trace,
+                                loss_sum=loss_sum), temporary)
+                temporary.replace(path)
+            if stop:
+                break
     optim.zero_grad(set_to_none=True)
     return dict(first_batch=sample, trace=trace)
 

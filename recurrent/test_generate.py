@@ -261,17 +261,22 @@ def test_saved_stream_results_match_validation_and_latest_records():
 def test_browser_scores_and_number_roles_match_pytorch(tmp_path):
     """Run the packaged worker logic on throwaway weights, without a browser."""
     import base64
+    import os
     import shutil
     import subprocess
     from pathlib import Path
     from safetensors.torch import save_file
-    from .roles import Reader, save_reader
+    from .roles import Reader, save_reader, FIELDS
+    from .export import word_schema
+    from .posterior import CopyPosterior
+    from .transfer import Transfer
+    from copy import deepcopy
 
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node is optional for worker parity checks")
     torch.manual_seed(394)
-    model = ByteLM("recurrent_tree").eval()
+    model = ByteLM("recurrent_tree", 64, 4).eval()
     base = tmp_path / "byte.safetensors"
     save_file(model.state_dict(), str(base))
     reader = Reader(ByteLM("recurrent_tree"))
@@ -289,22 +294,41 @@ const fs = require('fs');
 const read = n => fs.readFileSync(process.argv[n],'base64');
 const names = JSON.parse(fs.readFileSync(0,'utf8'));
 const program = fs.readFileSync(process.argv[1],'utf8') +
-  '\\nreturn {ByteModel,unpack,classify};';
-const {ByteModel,unpack,classify} = new Function('self',program)({});
+  '\\nreturn {ByteModel,unpack,classify,transferField};';
+const {ByteModel,unpack,classify,transferField} = new Function('self',program)({});
 const weights = unpack(read(2)), reader = unpack(read(3));
 const scores = [];
 for (const x of names.prompts) {
-  for (const memory of [true,false]) {
-    const net = new ByteModel(weights, memory);
+  for (const mode of ["memory","none","adapt"]) {
+    const net = new ByteModel(weights, mode !== "none",mode==="adapt" && names.calibration);
+    let last;
+    for (const b of Buffer.from(x,'base64')) last = net.feed(b);
+    scores.push(Array.from(last));
+  }
+  if (names.native) {
+    const net = new ByteModel(weights,true,{...names.calibration,multiple:true});
     let last;
     for (const b of Buffer.from(x,'base64')) last = net.feed(b);
     scores.push(Array.from(last));
   }
 }
+for (const readout of names.variants) {
+  const net = new ByteModel({...weights,readout},true);
+  let last;
+  for (const b of Buffer.from(names.prompts[1],'base64')) last = net.feed(b);
+  scores.push(Array.from(last));
+}
 const labels = names.lines.map((line,i)=>classify(reader,line,i===2));
-process.stdout.write(JSON.stringify({scores,labels}));
+const slot = names.queries.map(q=>transferField(weights,names.schema,q)?.field ?? null);
+process.stdout.write(JSON.stringify({scores,labels,slot}));
 """
-    payload = json.dumps(dict(prompts=[base64.b64encode(t).decode() for t in prompts],
+    queries = ["What is the registration code for station 63?", "Which dispatch code belongs to 91?",
+               "station 77 needs permission", "find the shipment code for 28", "use admission for 348"]
+    native = os.environ.get("RECURRENT_CONTINUATION")
+    variants = ("boundary","signed","normalized","lattice")
+    payload = json.dumps(dict(schema=word_schema(model),queries=queries,native=bool(native),variants=variants,
+                              calibration=dict(tilts=CopyPosterior.TILTS,masses=CopyPosterior.MASSES),
+                              prompts=[base64.b64encode(t).decode() for t in prompts],
                               lines=[line.decode() for line in lines]))
     result = json.loads(subprocess.check_output([node, "-e", js, worker, base, role_file],
                                                  input=payload, text=True))
@@ -313,6 +337,18 @@ process.stdout.write(JSON.stringify({scores,labels}));
         for text in prompts:
             targets.append(Stream(model).feed(text))
             targets.append(model(torch.tensor([list(text)]), use_memory=False)[0, -1])
+            targets.append(Stream(model,adapt=True).feed(text))
+            if native:
+                targets.append(Stream(model,library=native,continuation="mixture").feed(text))
+        for variant in variants:
+            alt = deepcopy(model)
+            for block in alt.blocks:
+                block.mix.readout = variant
+            targets.append(Stream(alt).feed(prompts[1]))
+    transfer = Transfer(None,Reader(deepcopy(model)).model)
+    for query, field in zip(queries,result["slot"],strict=True):
+        resolved = transfer.resolve(query.encode())
+        assert field == (None if resolved is None else FIELDS[resolved].title())
     torch.testing.assert_close(torch.tensor(result["scores"]), torch.stack(targets), rtol=1e-5, atol=5e-5)
     for i, ((slot, direction), guess) in enumerate(zip(reader(lines), result["labels"], strict=True)):
         assert guess["field"] == ("Registry", "Dispatch", "Access")[slot]

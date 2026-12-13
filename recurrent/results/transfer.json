@@ -155,42 +155,84 @@
             "gained": 94,
             "lost": 30,
             "missing": 0,
-            "digest": "17df95c03386483ab134603b81a32deccc4a3ce9c71b19e85aa7eaa20e352e26"
+            "digest": "17df95c03386483ab134603b81a32deccc4a3ce9c71b19e85aa7eaa20e352e26",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 9,
+              "both": 6,
+              "strict_correct": 106
+            }
           },
           "mean": {
             "correct": 144,
             "gained": 41,
             "lost": 0,
             "missing": 0,
-            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1"
+            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 72
+            }
           },
           "both": {
             "correct": 197,
             "gained": 94,
             "lost": 0,
             "missing": 0,
-            "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae"
+            "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 11,
+              "both": 8,
+              "strict_correct": 144
+            }
           },
           "random": {
             "correct": 123,
             "gained": 36,
             "lost": 16,
             "missing": 0,
-            "digest": "c0eb412b302fbd52dfe64341f5eb9703c47d271320f6b0ca9416127de493ea11"
+            "digest": "c0eb412b302fbd52dfe64341f5eb9703c47d271320f6b0ca9416127de493ea11",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 7,
+              "both": 6,
+              "strict_correct": 108
+            }
           },
           "letters": {
             "correct": 161,
             "gained": 58,
             "lost": 0,
             "missing": 0,
-            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c"
+            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 146
+            }
           },
           "glove": {
             "correct": 216,
             "gained": 113,
             "lost": 0,
             "missing": 0,
-            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 205
+            }
           },
           "taught": {
             "correct": 189,
@@ -220,42 +262,84 @@
             "gained": 288,
             "lost": 144,
             "missing": 0,
-            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a"
+            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "mean": {
             "correct": 576,
             "gained": 144,
             "lost": 0,
             "missing": 0,
-            "digest": "2995c6c4542e93ccc720add39555ffae404860c714aa186ed60b7de314af6144"
+            "digest": "2995c6c4542e93ccc720add39555ffae404860c714aa186ed60b7de314af6144",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 5,
+              "strict_correct": 360
+            }
           },
           "both": {
             "correct": 720,
             "gained": 288,
             "lost": 0,
             "missing": 0,
-            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19"
+            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "random": {
             "correct": 576,
             "gained": 144,
             "lost": 0,
             "missing": 0,
-            "digest": "87d75225e949e1a44e45e8372de8005d239d9accfe9daced87cad1cf1cc3ae39"
+            "digest": "87d75225e949e1a44e45e8372de8005d239d9accfe9daced87cad1cf1cc3ae39",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "letters": {
             "correct": 648,
             "gained": 216,
             "lost": 0,
             "missing": 0,
-            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581"
+            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 504
+            }
           },
           "glove": {
             "correct": 864,
             "gained": 432,
             "lost": 0,
             "missing": 0,
-            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f"
+            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 864
+            }
           }
         },
         "different_initials": {
@@ -271,42 +355,84 @@
             "gained": 216,
             "lost": 360,
             "missing": 0,
-            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09"
+            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09",
+            "attribution": {
+              "forms": 36,
+              "word": 10,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "mean": {
             "correct": 792,
             "gained": 504,
             "lost": 648,
             "missing": 0,
-            "digest": "435a2df687549dbc71ba532eab31474ac83ee21442045139d4fe9271c8902dd6"
+            "digest": "435a2df687549dbc71ba532eab31474ac83ee21442045139d4fe9271c8902dd6",
+            "attribution": {
+              "forms": 36,
+              "word": 12,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "both": {
             "correct": 720,
             "gained": 0,
             "lost": 216,
             "missing": 0,
-            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e"
+            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+            "attribution": {
+              "forms": 36,
+              "word": 7,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 72
+            }
           },
           "random": {
             "correct": 864,
             "gained": 0,
             "lost": 72,
             "missing": 0,
-            "digest": "239b65c850faeae5c3fb002cc82466c63209cdec004fc67bed6b3ae89576bb27"
+            "digest": "239b65c850faeae5c3fb002cc82466c63209cdec004fc67bed6b3ae89576bb27",
+            "attribution": {
+              "forms": 36,
+              "word": 12,
+              "field": 12,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "letters": {
             "correct": 1008,
             "gained": 288,
             "lost": 216,
             "missing": 0,
-            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6"
+            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 288
+            }
           },
           "glove": {
             "correct": 1728,
             "gained": 1296,
             "lost": 504,
             "missing": 0,
-            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5"
+            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1728
+            }
           }
         }
       }
@@ -419,42 +545,84 @@
             "gained": 72,
             "lost": 16,
             "missing": 0,
-            "digest": "17df95c03386483ab134603b81a32deccc4a3ce9c71b19e85aa7eaa20e352e26"
+            "digest": "17df95c03386483ab134603b81a32deccc4a3ce9c71b19e85aa7eaa20e352e26",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 9,
+              "both": 6,
+              "strict_correct": 106
+            }
           },
           "mean": {
             "correct": 144,
             "gained": 33,
             "lost": 0,
             "missing": 0,
-            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1"
+            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 72
+            }
           },
           "both": {
             "correct": 197,
             "gained": 86,
             "lost": 0,
             "missing": 0,
-            "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae"
+            "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 11,
+              "both": 8,
+              "strict_correct": 144
+            }
           },
           "random": {
             "correct": 172,
             "gained": 61,
             "lost": 0,
             "missing": 0,
-            "digest": "74a320cb014c45fc628b5a4c99fc862a6e5870f905a34496f94702b3a8c652f9"
+            "digest": "74a320cb014c45fc628b5a4c99fc862a6e5870f905a34496f94702b3a8c652f9",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 9,
+              "strict_correct": 157
+            }
           },
           "letters": {
             "correct": 161,
             "gained": 50,
             "lost": 0,
             "missing": 0,
-            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c"
+            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 146
+            }
           },
           "glove": {
             "correct": 216,
             "gained": 105,
             "lost": 0,
             "missing": 0,
-            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 205
+            }
           },
           "taught": {
             "correct": 216,
@@ -484,42 +652,84 @@
             "gained": 288,
             "lost": 288,
             "missing": 0,
-            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a"
+            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "mean": {
             "correct": 576,
             "gained": 0,
             "lost": 0,
             "missing": 0,
-            "digest": "2995c6c4542e93ccc720add39555ffae404860c714aa186ed60b7de314af6144"
+            "digest": "2995c6c4542e93ccc720add39555ffae404860c714aa186ed60b7de314af6144",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 5,
+              "strict_correct": 360
+            }
           },
           "both": {
             "correct": 720,
             "gained": 288,
             "lost": 144,
             "missing": 0,
-            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19"
+            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "random": {
             "correct": 720,
             "gained": 144,
             "lost": 0,
             "missing": 0,
-            "digest": "910c233e70ca53cff085356636b605ba9cec24eabd40aa77935d364fd1f14f49"
+            "digest": "910c233e70ca53cff085356636b605ba9cec24eabd40aa77935d364fd1f14f49",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "letters": {
             "correct": 648,
             "gained": 144,
             "lost": 72,
             "missing": 0,
-            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581"
+            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 504
+            }
           },
           "glove": {
             "correct": 864,
             "gained": 288,
             "lost": 0,
             "missing": 0,
-            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f"
+            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 864
+            }
           }
         },
         "different_initials": {
@@ -535,42 +745,84 @@
             "gained": 360,
             "lost": 504,
             "missing": 0,
-            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09"
+            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09",
+            "attribution": {
+              "forms": 36,
+              "word": 10,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "mean": {
             "correct": 792,
             "gained": 144,
             "lost": 288,
             "missing": 0,
-            "digest": "435a2df687549dbc71ba532eab31474ac83ee21442045139d4fe9271c8902dd6"
+            "digest": "435a2df687549dbc71ba532eab31474ac83ee21442045139d4fe9271c8902dd6",
+            "attribution": {
+              "forms": 36,
+              "word": 12,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "both": {
             "correct": 720,
             "gained": 216,
             "lost": 432,
             "missing": 0,
-            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e"
+            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+            "attribution": {
+              "forms": 36,
+              "word": 7,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 72
+            }
           },
           "random": {
             "correct": 792,
             "gained": 72,
             "lost": 216,
             "missing": 0,
-            "digest": "40785492b4080f686ffedabc4c5cf7b33feb7d0b6f9c7e15150075830223920b"
+            "digest": "40785492b4080f686ffedabc4c5cf7b33feb7d0b6f9c7e15150075830223920b",
+            "attribution": {
+              "forms": 36,
+              "word": 8,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "letters": {
             "correct": 1008,
             "gained": 288,
             "lost": 216,
             "missing": 0,
-            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6"
+            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 288
+            }
           },
           "glove": {
             "correct": 1728,
             "gained": 1440,
             "lost": 648,
             "missing": 0,
-            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5"
+            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1728
+            }
           }
         }
       }
@@ -683,42 +935,84 @@
             "gained": 87,
             "lost": 15,
             "missing": 4,
-            "digest": "f504d508ab4f1beaaa87008af0b2970f61d79056940a23b182bab8af47b5d286"
+            "digest": "f504d508ab4f1beaaa87008af0b2970f61d79056940a23b182bab8af47b5d286",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 9,
+              "both": 6,
+              "strict_correct": 96
+            }
           },
           "mean": {
             "correct": 138,
             "gained": 57,
             "lost": 1,
             "missing": 0,
-            "digest": "96a606c6694d58130d62a5ef400087b7e0504dd6cbc46014ecf550a6bc2b5cc4"
+            "digest": "96a606c6694d58130d62a5ef400087b7e0504dd6cbc46014ecf550a6bc2b5cc4",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 66
+            }
           },
           "both": {
             "correct": 184,
             "gained": 103,
             "lost": 1,
             "missing": 4,
-            "digest": "5dc580da9f627c3874ba97c0bb891f2f9b0ac518bfa6d09e4bf8c088fe42c123"
+            "digest": "5dc580da9f627c3874ba97c0bb891f2f9b0ac518bfa6d09e4bf8c088fe42c123",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 11,
+              "both": 8,
+              "strict_correct": 131
+            }
           },
           "random": {
             "correct": 135,
             "gained": 54,
             "lost": 1,
             "missing": 1,
-            "digest": "e8995d579f7a67949659bdeeffe908931f5e8a832b0e493515d8a3d4c66d94e7"
+            "digest": "e8995d579f7a67949659bdeeffe908931f5e8a832b0e493515d8a3d4c66d94e7",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 98
+            }
           },
           "letters": {
             "correct": 151,
             "gained": 70,
             "lost": 1,
             "missing": 1,
-            "digest": "9692a01a45239287b0adabb5c89328a0d7f4df85aadd3a6db627fcbc7bd4ce33"
+            "digest": "9692a01a45239287b0adabb5c89328a0d7f4df85aadd3a6db627fcbc7bd4ce33",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 136
+            }
           },
           "glove": {
             "correct": 203,
             "gained": 122,
             "lost": 1,
             "missing": 4,
-            "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+            "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 192
+            }
           },
           "taught": {
             "correct": 216,
@@ -748,42 +1042,84 @@
             "gained": 300,
             "lost": 136,
             "missing": 65,
-            "digest": "e4ac33c12d54c2f73b9bc872d0374141e2e52d469b9022f94eb9523a6e6a95cd"
+            "digest": "e4ac33c12d54c2f73b9bc872d0374141e2e52d469b9022f94eb9523a6e6a95cd",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 358
+            }
           },
           "mean": {
             "correct": 554,
             "gained": 222,
             "lost": 6,
             "missing": 0,
-            "digest": "f6dc0c57b0b8eca6753f8385683f089cddd6288cea149f9cd472fccbf696db57"
+            "digest": "f6dc0c57b0b8eca6753f8385683f089cddd6288cea149f9cd472fccbf696db57",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 5,
+              "strict_correct": 332
+            }
           },
           "both": {
             "correct": 632,
             "gained": 300,
             "lost": 6,
             "missing": 52,
-            "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa"
+            "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 488
+            }
           },
           "random": {
             "correct": 590,
             "gained": 258,
             "lost": 6,
             "missing": 39,
-            "digest": "fb2ba26464e25359ec31f7880e02e82a55eaa25d90fa13c6a78cc3353cd8fff9"
+            "digest": "fb2ba26464e25359ec31f7880e02e82a55eaa25d90fa13c6a78cc3353cd8fff9",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 9,
+              "both": 6,
+              "strict_correct": 374
+            }
           },
           "letters": {
             "correct": 590,
             "gained": 258,
             "lost": 6,
             "missing": 39,
-            "digest": "fb2ba26464e25359ec31f7880e02e82a55eaa25d90fa13c6a78cc3353cd8fff9"
+            "digest": "fb2ba26464e25359ec31f7880e02e82a55eaa25d90fa13c6a78cc3353cd8fff9",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 446
+            }
           },
           "glove": {
             "correct": 776,
             "gained": 444,
             "lost": 6,
             "missing": 52,
-            "digest": "c5f75fe3fcb26d2e0be5759fdc932ceed7e2e0947b05e89564fe19de5402375a"
+            "digest": "c5f75fe3fcb26d2e0be5759fdc932ceed7e2e0947b05e89564fe19de5402375a",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 776
+            }
           }
         },
         "different_initials": {
@@ -799,42 +1135,84 @@
             "gained": 456,
             "lost": 576,
             "missing": 130,
-            "digest": "f2fa54d45276654553f45a68cd83e3d6b3f61f96a50fe3781aa19f50824e13e8"
+            "digest": "f2fa54d45276654553f45a68cd83e3d6b3f61f96a50fe3781aa19f50824e13e8",
+            "attribution": {
+              "forms": 36,
+              "word": 10,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 122
+            }
           },
           "mean": {
             "correct": 802,
             "gained": 574,
             "lost": 629,
             "missing": 0,
-            "digest": "7bca34c2f8e7d235cc947bf9557776a910b128bb17343ce0ac8f0a841ceec75c"
+            "digest": "7bca34c2f8e7d235cc947bf9557776a910b128bb17343ce0ac8f0a841ceec75c",
+            "attribution": {
+              "forms": 36,
+              "word": 12,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 137
+            }
           },
           "both": {
             "correct": 728,
             "gained": 228,
             "lost": 357,
             "missing": 0,
-            "digest": "04454af6f9e9defac6fd759384d43e19d00146a9d9810366c0116f83d981c56e"
+            "digest": "04454af6f9e9defac6fd759384d43e19d00146a9d9810366c0116f83d981c56e",
+            "attribution": {
+              "forms": 36,
+              "word": 7,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 65
+            }
           },
           "random": {
             "correct": 882,
             "gained": 660,
             "lost": 635,
             "missing": 117,
-            "digest": "771d9acaa4e562866efd8a2617a46dd6d928b6faba1f8cd4286a7189d3fc3941"
+            "digest": "771d9acaa4e562866efd8a2617a46dd6d928b6faba1f8cd4286a7189d3fc3941",
+            "attribution": {
+              "forms": 36,
+              "word": 6,
+              "field": 13,
+              "both": 2,
+              "strict_correct": 129
+            }
           },
           "letters": {
             "correct": 974,
             "gained": 603,
             "lost": 486,
             "missing": 91,
-            "digest": "31592f3834917332f7b01d9585fe3225df1e8ce3b335f00748f576407865dcbf"
+            "digest": "31592f3834917332f7b01d9585fe3225df1e8ce3b335f00748f576407865dcbf",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 266
+            }
           },
           "glove": {
             "correct": 1492,
             "gained": 1160,
             "lost": 525,
             "missing": 260,
-            "digest": "fd60ed3bfb20ed39a2976b2ca1a7d4bb6d4bdc874f994b7f72364a7f6f737138"
+            "digest": "fd60ed3bfb20ed39a2976b2ca1a7d4bb6d4bdc874f994b7f72364a7f6f737138",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1492
+            }
           }
         }
       }
@@ -947,42 +1325,84 @@
             "gained": 53,
             "lost": 52,
             "missing": 0,
-            "digest": "7de3d7480c5c522eb24580a7518f693f4ccb5e1facd1a8a62ae4259700e9a084"
+            "digest": "7de3d7480c5c522eb24580a7518f693f4ccb5e1facd1a8a62ae4259700e9a084",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 106
+            }
           },
           "mean": {
             "correct": 144,
             "gained": 58,
             "lost": 58,
             "missing": 0,
-            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1"
+            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 72
+            }
           },
           "both": {
             "correct": 159,
             "gained": 53,
             "lost": 38,
             "missing": 0,
-            "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c"
+            "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 144
+            }
           },
           "random": {
             "correct": 123,
             "gained": 53,
             "lost": 74,
             "missing": 0,
-            "digest": "aec88b1214adb33214d746a609bbdd228c8d090f64da0f9654b4af2304677cbe"
+            "digest": "aec88b1214adb33214d746a609bbdd228c8d090f64da0f9654b4af2304677cbe",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 7,
+              "both": 6,
+              "strict_correct": 108
+            }
           },
           "letters": {
             "correct": 161,
             "gained": 53,
             "lost": 36,
             "missing": 0,
-            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c"
+            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 146
+            }
           },
           "glove": {
             "correct": 216,
             "gained": 72,
             "lost": 0,
             "missing": 0,
-            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 205
+            }
           },
           "taught": {
             "correct": 201,
@@ -1012,42 +1432,84 @@
             "gained": 144,
             "lost": 144,
             "missing": 0,
-            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a"
+            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "mean": {
             "correct": 504,
             "gained": 144,
             "lost": 216,
             "missing": 0,
-            "digest": "51226bee29aaf082dd8acf7c1d89551aa66f9f3f4787398ef4b1861aad8b8db3"
+            "digest": "51226bee29aaf082dd8acf7c1d89551aa66f9f3f4787398ef4b1861aad8b8db3",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 7,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "both": {
             "correct": 720,
             "gained": 216,
             "lost": 72,
             "missing": 0,
-            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19"
+            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "random": {
             "correct": 648,
             "gained": 216,
             "lost": 144,
             "missing": 0,
-            "digest": "9fef20e169152ac158de5a554f70cd47724136fb495a9ae625da11d0a291cf2c"
+            "digest": "9fef20e169152ac158de5a554f70cd47724136fb495a9ae625da11d0a291cf2c",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 9,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "letters": {
             "correct": 648,
             "gained": 144,
             "lost": 72,
             "missing": 0,
-            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581"
+            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 504
+            }
           },
           "glove": {
             "correct": 864,
             "gained": 288,
             "lost": 0,
             "missing": 0,
-            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f"
+            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 864
+            }
           }
         },
         "different_initials": {
@@ -1063,42 +1525,84 @@
             "gained": 504,
             "lost": 792,
             "missing": 0,
-            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09"
+            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09",
+            "attribution": {
+              "forms": 36,
+              "word": 8,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "mean": {
             "correct": 720,
             "gained": 144,
             "lost": 504,
             "missing": 0,
-            "digest": "15f72ed2e588811caf25a311519b185a5ad98befa44d170e13e6603b5e8b5709"
+            "digest": "15f72ed2e588811caf25a311519b185a5ad98befa44d170e13e6603b5e8b5709",
+            "attribution": {
+              "forms": 36,
+              "word": 15,
+              "field": 10,
+              "both": 3,
+              "strict_correct": 216
+            }
           },
           "both": {
             "correct": 720,
             "gained": 216,
             "lost": 576,
             "missing": 0,
-            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e"
+            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+            "attribution": {
+              "forms": 36,
+              "word": 6,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 72
+            }
           },
           "random": {
             "correct": 1080,
             "gained": 576,
             "lost": 576,
             "missing": 0,
-            "digest": "4e5759e5869bbabdc34610b7f404176d3e21351f08899fb895d9d6aea21ffc10"
+            "digest": "4e5759e5869bbabdc34610b7f404176d3e21351f08899fb895d9d6aea21ffc10",
+            "attribution": {
+              "forms": 36,
+              "word": 12,
+              "field": 15,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "letters": {
             "correct": 1008,
             "gained": 576,
             "lost": 648,
             "missing": 0,
-            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6"
+            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 288
+            }
           },
           "glove": {
             "correct": 1728,
             "gained": 1152,
             "lost": 504,
             "missing": 0,
-            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5"
+            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1728
+            }
           }
         }
       }
@@ -1211,42 +1715,84 @@
             "gained": 36,
             "lost": 52,
             "missing": 0,
-            "digest": "7de3d7480c5c522eb24580a7518f693f4ccb5e1facd1a8a62ae4259700e9a084"
+            "digest": "7de3d7480c5c522eb24580a7518f693f4ccb5e1facd1a8a62ae4259700e9a084",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 106
+            }
           },
           "mean": {
             "correct": 144,
             "gained": 19,
             "lost": 36,
             "missing": 0,
-            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1"
+            "digest": "339acabb62e683db4e0047f1e52e1e4cc2ead5656e6e9a847f2fe76c80febcc1",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 72
+            }
           },
           "both": {
             "correct": 159,
             "gained": 36,
             "lost": 38,
             "missing": 0,
-            "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c"
+            "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 144
+            }
           },
           "random": {
             "correct": 161,
             "gained": 36,
             "lost": 36,
             "missing": 0,
-            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c"
+            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 146
+            }
           },
           "letters": {
             "correct": 161,
             "gained": 36,
             "lost": 36,
             "missing": 0,
-            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c"
+            "digest": "b587363cd4adf100a4f4fa4ab8e571c1837b5fe0057c0a2ddeb7d4fce20fa26c",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 146
+            }
           },
           "glove": {
             "correct": 216,
             "gained": 55,
             "lost": 0,
             "missing": 0,
-            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+            "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 205
+            }
           },
           "taught": {
             "correct": 197,
@@ -1276,42 +1822,84 @@
             "gained": 216,
             "lost": 288,
             "missing": 0,
-            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a"
+            "digest": "ef6ad558d9051138ac9aecd0eb6490b455ad5afc8e859089e5871277ce47ec4a",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "mean": {
             "correct": 504,
             "gained": 72,
             "lost": 216,
             "missing": 0,
-            "digest": "51226bee29aaf082dd8acf7c1d89551aa66f9f3f4787398ef4b1861aad8b8db3"
+            "digest": "51226bee29aaf082dd8acf7c1d89551aa66f9f3f4787398ef4b1861aad8b8db3",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 7,
+              "both": 6,
+              "strict_correct": 432
+            }
           },
           "both": {
             "correct": 720,
             "gained": 216,
             "lost": 144,
             "missing": 0,
-            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19"
+            "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "random": {
             "correct": 720,
             "gained": 144,
             "lost": 72,
             "missing": 0,
-            "digest": "910c233e70ca53cff085356636b605ba9cec24eabd40aa77935d364fd1f14f49"
+            "digest": "910c233e70ca53cff085356636b605ba9cec24eabd40aa77935d364fd1f14f49",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 576
+            }
           },
           "letters": {
             "correct": 648,
             "gained": 144,
             "lost": 144,
             "missing": 0,
-            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581"
+            "digest": "df215e47f3539dd4da9119fb84863b0b087a4fed32ad38e042d9f73ca0d5a581",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 504
+            }
           },
           "glove": {
             "correct": 864,
             "gained": 216,
             "lost": 0,
             "missing": 0,
-            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f"
+            "digest": "0103d00b1bdfb1a5428a08a4d8d347aacd7b423b41eb9fefae906cdd6a52b03f",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 864
+            }
           }
         },
         "different_initials": {
@@ -1327,42 +1915,84 @@
             "gained": 720,
             "lost": 720,
             "missing": 0,
-            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09"
+            "digest": "785028df018c7e4c2c3daf5e545a26d52a83ac85fa75f11ca9c950be9e4eff09",
+            "attribution": {
+              "forms": 36,
+              "word": 8,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 144
+            }
           },
           "mean": {
             "correct": 720,
             "gained": 432,
             "lost": 504,
             "missing": 0,
-            "digest": "15f72ed2e588811caf25a311519b185a5ad98befa44d170e13e6603b5e8b5709"
+            "digest": "15f72ed2e588811caf25a311519b185a5ad98befa44d170e13e6603b5e8b5709",
+            "attribution": {
+              "forms": 36,
+              "word": 15,
+              "field": 10,
+              "both": 3,
+              "strict_correct": 216
+            }
           },
           "both": {
             "correct": 720,
             "gained": 504,
             "lost": 576,
             "missing": 0,
-            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e"
+            "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+            "attribution": {
+              "forms": 36,
+              "word": 6,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 72
+            }
           },
           "random": {
             "correct": 792,
             "gained": 576,
             "lost": 576,
             "missing": 0,
-            "digest": "b24be138d93ee3f63a3bf2878cf2e97f2119efb9cc0dc51ab2d24b842e20fe11"
+            "digest": "b24be138d93ee3f63a3bf2878cf2e97f2119efb9cc0dc51ab2d24b842e20fe11",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 11,
+              "both": 3,
+              "strict_correct": 216
+            }
           },
           "letters": {
             "correct": 1008,
             "gained": 720,
             "lost": 504,
             "missing": 0,
-            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6"
+            "digest": "f1b24db67f00b17ca443f06c003db4385212f5a9d5a069038e1926b58b7404a6",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 288
+            }
           },
           "glove": {
             "correct": 1728,
             "gained": 1440,
             "lost": 504,
             "missing": 0,
-            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5"
+            "digest": "7f138b75ad34adfd64c0f4c9ff5d3f300c11de0db9333de17f9183547cbc70b5",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1728
+            }
           }
         }
       }
@@ -1475,42 +2105,84 @@
             "gained": 50,
             "lost": 0,
             "missing": 15,
-            "digest": "fcdca6f16a750e8a1870ce7b7e24bc62180bbaf7426748bea9624439b6c51c0f"
+            "digest": "fcdca6f16a750e8a1870ce7b7e24bc62180bbaf7426748bea9624439b6c51c0f",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 98
+            }
           },
           "mean": {
             "correct": 117,
             "gained": 56,
             "lost": 27,
             "missing": 12,
-            "digest": "9392d78402d35f26fd22f9ae65d1ade5429ac37f5c6da48ed3a6279bb416ac52"
+            "digest": "9392d78402d35f26fd22f9ae65d1ade5429ac37f5c6da48ed3a6279bb416ac52",
+            "attribution": {
+              "forms": 12,
+              "word": 4,
+              "field": 8,
+              "both": 4,
+              "strict_correct": 56
+            }
           },
           "both": {
             "correct": 141,
             "gained": 58,
             "lost": 5,
             "missing": 22,
-            "digest": "d1c664e9117acef82f60fcacf7e67f773d23ea50d5161cee696fa8cbe39d5dfe"
+            "digest": "d1c664e9117acef82f60fcacf7e67f773d23ea50d5161cee696fa8cbe39d5dfe",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 128
+            }
           },
           "random": {
             "correct": 124,
             "gained": 41,
             "lost": 5,
             "missing": 22,
-            "digest": "f3545148b433dcb2c87524287b5a629f2887546b7f83f8723d8d04074fcfbb7e"
+            "digest": "f3545148b433dcb2c87524287b5a629f2887546b7f83f8723d8d04074fcfbb7e",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 92
+            }
           },
           "letters": {
             "correct": 136,
             "gained": 53,
             "lost": 5,
             "missing": 20,
-            "digest": "5563259123ef62ec65ee11b2394d6ce165b3f5a32731f57b1e5f19b45daa8920"
+            "digest": "5563259123ef62ec65ee11b2394d6ce165b3f5a32731f57b1e5f19b45daa8920",
+            "attribution": {
+              "forms": 12,
+              "word": 8,
+              "field": 9,
+              "both": 8,
+              "strict_correct": 123
+            }
           },
           "glove": {
             "correct": 189,
             "gained": 106,
             "lost": 5,
             "missing": 12,
-            "digest": "601f88a35ddb1e1023251583da0a5a309d49f43799ca33f903bcec2c3b1abfb7"
+            "digest": "601f88a35ddb1e1023251583da0a5a309d49f43799ca33f903bcec2c3b1abfb7",
+            "attribution": {
+              "forms": 12,
+              "word": 11,
+              "field": 12,
+              "both": 11,
+              "strict_correct": 178
+            }
           },
           "taught": {
             "correct": 216,
@@ -1540,42 +2212,84 @@
             "gained": 360,
             "lost": 130,
             "missing": 18,
-            "digest": "d9ca81d21d9d7e8e7c1713b15a6b8b9410f2b2a7445bc10898db0ec570dc1b48"
+            "digest": "d9ca81d21d9d7e8e7c1713b15a6b8b9410f2b2a7445bc10898db0ec570dc1b48",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 8,
+              "both": 6,
+              "strict_correct": 412
+            }
           },
           "mean": {
             "correct": 456,
             "gained": 270,
             "lost": 140,
             "missing": 48,
-            "digest": "7ed96537e49973200faa464d21d6935b9db8881a3cd3236b1d72ba5513b04d45"
+            "digest": "7ed96537e49973200faa464d21d6935b9db8881a3cd3236b1d72ba5513b04d45",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 7,
+              "both": 6,
+              "strict_correct": 388
+            }
           },
           "both": {
             "correct": 672,
             "gained": 418,
             "lost": 72,
             "missing": 36,
-            "digest": "2b863e4e2b6f9e2d53b4a5dbd6af5c17ed1cc1f64d8482b6d49ed6fe88d12b4a"
+            "digest": "2b863e4e2b6f9e2d53b4a5dbd6af5c17ed1cc1f64d8482b6d49ed6fe88d12b4a",
+            "attribution": {
+              "forms": 12,
+              "word": 9,
+              "field": 10,
+              "both": 8,
+              "strict_correct": 536
+            }
           },
           "random": {
             "correct": 664,
             "gained": 342,
             "lost": 4,
             "missing": 24,
-            "digest": "51be5c9dccabac643eed148fe9261f3f5737d1fa5a7e9e0618a754102d0253d2"
+            "digest": "51be5c9dccabac643eed148fe9261f3f5737d1fa5a7e9e0618a754102d0253d2",
+            "attribution": {
+              "forms": 12,
+              "word": 6,
+              "field": 10,
+              "both": 6,
+              "strict_correct": 392
+            }
           },
           "letters": {
             "correct": 596,
             "gained": 342,
             "lost": 72,
             "missing": 24,
-            "digest": "3d51df6048da8ec0bb62528bfff88e73b52285c5552f4ac97f592c7adc7f8116"
+            "digest": "3d51df6048da8ec0bb62528bfff88e73b52285c5552f4ac97f592c7adc7f8116",
+            "attribution": {
+              "forms": 12,
+              "word": 7,
+              "field": 9,
+              "both": 7,
+              "strict_correct": 460
+            }
           },
           "glove": {
             "correct": 808,
             "gained": 486,
             "lost": 4,
             "missing": 24,
-            "digest": "742783ccc3476fdc70366f162b4645198dc47cbd5ab07a26c09be7050a05819f"
+            "digest": "742783ccc3476fdc70366f162b4645198dc47cbd5ab07a26c09be7050a05819f",
+            "attribution": {
+              "forms": 12,
+              "word": 12,
+              "field": 12,
+              "both": 12,
+              "strict_correct": 808
+            }
           }
         },
         "different_initials": {
@@ -1591,42 +2305,84 @@
             "gained": 502,
             "lost": 714,
             "missing": 36,
-            "digest": "53d256d850b1b4c213fd09999b60950d51e935a6d83229e0d210d4902a821756"
+            "digest": "53d256d850b1b4c213fd09999b60950d51e935a6d83229e0d210d4902a821756",
+            "attribution": {
+              "forms": 36,
+              "word": 8,
+              "field": 11,
+              "both": 2,
+              "strict_correct": 134
+            }
           },
           "mean": {
             "correct": 678,
             "gained": 410,
             "lost": 734,
             "missing": 96,
-            "digest": "7cfae26e8d4596ff88730dc0d720b7525bb95c68b1be0bab694dc34bab28b8cf"
+            "digest": "7cfae26e8d4596ff88730dc0d720b7525bb95c68b1be0bab694dc34bab28b8cf",
+            "attribution": {
+              "forms": 36,
+              "word": 15,
+              "field": 10,
+              "both": 3,
+              "strict_correct": 198
+            }
           },
           "both": {
             "correct": 688,
             "gained": 214,
             "lost": 528,
             "missing": 96,
-            "digest": "6050c4cc5f04b2c938456b303674351d6d1467cecde7399e4a26954782d28e73"
+            "digest": "6050c4cc5f04b2c938456b303674351d6d1467cecde7399e4a26954782d28e73",
+            "attribution": {
+              "forms": 36,
+              "word": 6,
+              "field": 10,
+              "both": 1,
+              "strict_correct": 62
+            }
           },
           "random": {
             "correct": 936,
             "gained": 440,
             "lost": 506,
             "missing": 0,
-            "digest": "91234dc6a921343c5f5ae1b1813d262a610a250cea36adf809e381a048603520"
+            "digest": "91234dc6a921343c5f5ae1b1813d262a610a250cea36adf809e381a048603520",
+            "attribution": {
+              "forms": 36,
+              "word": 6,
+              "field": 13,
+              "both": 1,
+              "strict_correct": 72
+            }
           },
           "letters": {
             "correct": 994,
             "gained": 508,
             "lost": 516,
             "missing": 24,
-            "digest": "790919e180c6fa86d6e252bdb3de9d0698b4d359eb7c5651f690af12a748e452"
+            "digest": "790919e180c6fa86d6e252bdb3de9d0698b4d359eb7c5651f690af12a748e452",
+            "attribution": {
+              "forms": 36,
+              "word": 9,
+              "field": 14,
+              "both": 4,
+              "strict_correct": 270
+            }
           },
           "glove": {
             "correct": 1632,
             "gained": 1244,
             "lost": 614,
             "missing": 72,
-            "digest": "e11cb85db518ab4de494d64725b4ec9aa584c34e44f558e6c79db9cf29412373"
+            "digest": "e11cb85db518ab4de494d64725b4ec9aa584c34e44f558e6c79db9cf29412373",
+            "attribution": {
+              "forms": 36,
+              "word": 36,
+              "field": 24,
+              "both": 24,
+              "strict_correct": 1632
+            }
           }
         }
       }

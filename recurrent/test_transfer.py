@@ -89,6 +89,36 @@ def test_published_transfer_scores_match_previous_readers():
     assert sum(updated["lost"]["both"])==1
     other = s["transfer/recurrent/different_initials"]["mean_percent"]
     assert other["both"] < other["base"] < other["glove"]
+    for task, byte, external in (("renamed",419,602), ("new_phrasing",1640,2504), ("different_initials",209,4948)):
+        audited = s["transfer/recurrent/"+task]
+        assert sum(audited["strict"]["both"]) == byte
+        assert sum(audited["strict"]["glove"]) == external
+    assert sum(updated["strict"]["letters"]) == 428
+    entry = data["rows"][0]["scores"]["renamed"]["both"]
+    removed = entry.pop("attribution")
+    with pytest.raises(ValueError,match="Missing word"):
+        summarize(data)
+    entry["attribution"] = dict(removed, strict_correct=entry["correct"]+1)
+    with pytest.raises(ValueError,match="Invalid word"):
+        summarize(data)
+    entry["attribution"] = removed
     data["rows"][0]["scores"]["known"]["both"]["digest"] = "edited"
     with pytest.raises(ValueError,match="protected"):
         summarize(data)
+
+
+def test_browser_projection_retains_all_scores_with_no_evaluation_word_list(monkeypatch):
+    import base64
+    from .export import projection
+    from . import transfer
+
+    names, shared = schema()
+    torch.manual_seed(51)
+    vocabulary = {w:torch.randn(32) for w in set(names)|shared|{b"strange",b"novel",b"unused"}}
+    monkeypatch.setattr(transfer,"glove",lambda path:vocabulary)
+    saved = projection("test.gz",False)
+    words = saved["words"].encode().split()
+    assert words == [b"novel",b"strange",b"unused"]
+    vectors = torch.frombuffer(bytearray(base64.b64decode(saved["scores"])),dtype=torch.float32).view(-1,3)
+    reference = Transfer(None,None,external=vocabulary)
+    torch.testing.assert_close(vectors,reference.vectors(words)@(reference.fields-reference.center).T)

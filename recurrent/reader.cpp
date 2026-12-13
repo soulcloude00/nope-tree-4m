@@ -50,12 +50,28 @@ struct Reader {
     Pos end = 0, horizon;
     std::vector<Byte> text;
     std::array<Table, 5> tables;
+    struct Undo {
+        Byte old;
+        struct Change { Pos pending, head, link; };
+        std::array<Change,5> tables;
+    };
+    std::vector<Undo> journal;
+    std::size_t limit = 0;
 
     Reader(Pos window, Pos horizon) : horizon(horizon), text(horizon + 16),
         tables{{{2, window}, {4, window}, {6, window}, {8, horizon}, {16, horizon}}} {}
 
     void push(Byte b, Byte *out, std::size_t stride) {
         const Pos pos = end % horizon;
+        if (limit) {
+            Undo event;
+            event.old = text[pos];
+            for (unsigned i = 0; i < tables.size(); ++i) {
+                const Table &t = tables[i];
+                event.tables[i] = {t.pending,t.head[t.pending],t.previous[end % t.previous.size()]};
+            }
+            journal.push_back(event);
+        }
         text[pos] = b;
         if (pos < 16) text[pos + horizon] = b;  // contiguous view across the wrap
         Byte local = 0, depth = 0, remote = 0, quarters = 0;
@@ -106,8 +122,39 @@ std::size_t reader_storage(const Reader *r) {
     return bytes;
 }
 
+// Scoped sequential trials can restore the prefix without copying a full index.
+std::size_t reader_begin(Reader *r, std::size_t limit) {
+    if (!r || !limit || r->limit || limit > std::numeric_limits<Pos>::max()-r->end) return 0;
+    try {
+        r->journal.reserve(limit);
+        r->limit = limit;
+        return r->journal.capacity() * sizeof(Reader::Undo);
+    } catch (...) {
+        return 0;
+    }
+}
+
+void reader_restore(Reader *r) {
+    while (!r->journal.empty()) {
+        const auto &entry = r->journal.back();
+        const Pos pos = --r->end % r->horizon;
+        r->text[pos] = entry.old;
+        if (pos < 16) r->text[pos+r->horizon] = entry.old;
+        for (unsigned i = 0; i < r->tables.size(); ++i) {
+            const auto &old = entry.tables[i];
+            Table &t = r->tables[i];
+            t.pending = old.pending;
+            t.head[t.pending] = old.head;
+            t.previous[r->end % t.previous.size()] = old.link;
+        }
+        r->journal.pop_back();
+    }
+    r->limit = 0;
+}
+
 int reader_feed(Reader *r, const Byte *data, std::size_t n, Byte *output) {
-    if (!r || !data || !output || n > std::numeric_limits<Pos>::max() - r->end) return 0;
+    if (!r || !data || !output || n > std::numeric_limits<Pos>::max() - r->end
+            || (r->limit && n > r->limit-r->journal.size())) return 0;
     for (std::size_t i = 0; i < n; ++i) r->push(data[i], output + i, n);
     return 1;
 }

@@ -27,6 +27,14 @@ on five follow-ups. Only the absent-record answer was correct. In a separate
 the split read reduced median first-token time from 174 to 69 ms with the same 31/40
 correct answers. Both measurements exclude the cost of loading model weights.
 
+**[Training through 100M parameters](recurrent/scaling.md).** On an L4,
+an 11M recurrent model scored 1.549 bits per byte on WikiText-2 versus
+1.591 for an 11M Transformer with the same phrase memory. The cached
+Transformer processed the test stream in 4.06 seconds versus 4.77 for
+recurrence. A 100M grouped model still trailed the 11M recurrent model
+on loss at this training budget. A separate multiple-match memory improved
+both small models, reaching 1.646 for recurrence and 1.688 for attention.
+
 **Try the attention-free model.** The [local demo](recurrent/README.md#try-a-local-continuation)
 generates text without a GPU. In a [separate test of four-byte answers](recurrent/README.md#generating-four-bytes-after-a-four-million-byte-history),
 interpolating output probabilities recovered 46/72 codes from literal prompts
@@ -38,9 +46,11 @@ it reached 95.8% versus 94.8% for a pretrained Transformer when both learned the
 alternate terms. With those terms withheld from task training, it scored
 45.7% versus 60.6% on reworded questions.
 [Reusing the frozen text encoder](recurrent/README.md#transferring-unfamiliar-field-names)
-raised the recurrent reader to 89.2% on those questions while preserving its
-familiar answers. A harder test with nine names starting with different
-letters fell from 35.1% to 27.9%.
+preserved all familiar answers. It returned 89.2% of the codes correctly
+on the three alternate names, but just **64.7%** also used the intended
+word and field. Letters alone achieved 66.0% on that stricter check.
+With nine names starting with different letters, accuracy fell from 35.1%
+to 27.9%, and just 2.7% passed the stricter check.
 
 ## Core Idea
 

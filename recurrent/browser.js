@@ -1,10 +1,14 @@
-// FP32 weights from the local checkpoint. Only the shipped 3 x 96 configuration.
+// FP32 byte models. The language model and record reader can have different widths.
 "use strict";
-const D = 96;
 const sigmoid = x => 1 / (1 + Math.exp(-x));
 const silu = x => x * sigmoid(x);
+function binary(base64) {
+  const data = atob(base64), raw = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) raw[i] = data.charCodeAt(i);
+  return raw;
+}
 function unpack(base64) {
-  const raw = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const raw = binary(base64);
   const view = new DataView(raw.buffer);
   const offset = 8 + view.getUint32(0, true);
   const spec = JSON.parse(new TextDecoder().decode(raw.subarray(8, offset)));
@@ -27,6 +31,7 @@ function linear(w, x) {
   return y;
 }
 function norm(w, x) {
+  const D = x.length;
   let sum = 0;
   for (let i = 0; i < D; i++) sum += x[i] * x[i];
   const y = new Float32Array(D), scale = 1 / Math.sqrt(sum / D + 1e-5);
@@ -34,9 +39,15 @@ function norm(w, x) {
   return y;
 }
 class ByteModel {
-  constructor(weights, memory) {
+  constructor(weights, memory, calibration) {
     this.w = weights;
-    this.state = Array.from({length: 3}, () => new Float32Array(D));
+    this.width = weights["norm.weight"].length;
+    this.posterior = memory && calibration && !calibration.multiple ? new CopyPosterior(calibration) : null;
+    this.continuations = memory && calibration?.multiple ? new Continuations(calibration.masses) : null;
+    const length = Object.keys(weights).filter(name => name.endsWith(".mix.bias")).length;
+    this.state = Array.from({length}, () => new Float32Array(this.width));
+    this.readout = weights.readout || "silu";
+    if (this.readout === "boundary") this.previous = this.state.map(s=>s.slice());
     this.tables = memory ? [2, 4, 6, 8, 16].map(width => [width, new Map()]) : null;
     this.tail = "";
     this.end = 0;
@@ -64,10 +75,12 @@ class ByteModel {
     return {depth, value, remote, weight};
   }
   feed(byte, project = true, features = false) {
-    const w = this.w, x = w["token.weight"].slice(byte * D, (byte + 1) * D);
-    for (let j = 0; j < 3; j++) {
-      if (j === 1 && this.tables) {
-        const {depth, value, remote, weight} = this.remember(byte);
+    let read;
+    const D = this.width, w = this.w, x = w["token.weight"].slice(byte * D, (byte + 1) * D);
+    for (let j = 0; j < this.state.length; j++) {
+      if (j === Math.floor(this.state.length/2) && this.tables) {
+        read = this.remember(byte);
+        const {depth, value, remote, weight} = read;
         const gate = linear(w["read.gate.weight"], norm(w["read.norm.weight"], x));
         const bias = w["read.bias.weight"], embedding = w["read.value.weight"];
         for (let i = 0; i < D; i++) {
@@ -82,8 +95,16 @@ class ByteModel {
       const hidden = new Float32Array(D);
       for (let i = 0; i < D; i++) {
         const f = .5 + .5 * sigmoid(v[D + i] + w[p + "mix.bias"][i]);
-        state[i] = f * state[i] + (1 - f) * v[i];
-        hidden[i] = state[i] * silu(v[2 * D + i]);
+        const g = v[2*D+i], normalized = this.readout === "normalized" || this.readout === "lattice";
+        const scale = normalized ? Math.sqrt(1-f*f) : 1-f;
+        state[i] = f*state[i]+scale*v[i];
+        hidden[i] = state[i]*(this.readout === "signed" ? g : silu(g));
+        if (this.readout === "boundary") {
+          hidden[i] -= silu(-g)*(f*this.previous[j][i] + (1-f)*v[i]);
+          this.previous[j][i] = v[i];
+        } else if (this.readout === "lattice") {
+          hidden[i] -= silu(-g)*(v[i]-scale*state[i])/f;
+        }
       }
       const out = linear(w[p + "mix.output.weight"], hidden);
       for (let i = 0; i < D; i++) x[i] += out[i];
@@ -94,7 +115,11 @@ class ByteModel {
       for (let i = 0; i < D; i++) x[i] += down[i];
     }
     if (features) return norm(w["norm.weight"], x);
-    if (project) return linear(w["head.weight"], norm(w["norm.weight"], x));
+    if (project || this.posterior || this.continuations) {
+      const scores = linear(w["head.weight"], norm(w["norm.weight"], x));
+      if (this.continuations) return this.continuations.adjust(scores,byte);
+      return this.posterior ? this.posterior.adjust(scores, read, byte) : scores;
+    }
   }
 }
 function probabilities(scores, temperature) {
@@ -103,14 +128,198 @@ function probabilities(scores, temperature) {
   const total = p.reduce((a, b) => a + b);
   return p.map(x => x / total);
 }
+// One causal filter per sample. Only a later observed byte can update trust.
+class CopyPosterior {
+  constructor({tilts, masses}) {
+    this.tilts = tilts;
+    this.masses = masses;
+    this.bins = new Map();
+  }
+  adjust(scores, read, observed) {
+    if (this.pending) {
+      const {w, hit, miss, candidate} = this.pending;
+      const add = candidate === observed ? hit : miss;
+      const peak = Math.max(...w.map((v,i) => v + add[i]));
+      for (let i = 0; i < w.length; i++) w[i] += add[i] - peak;
+      this.pending = null;
+    }
+    const {remote, weight, depth, value} = read;
+    if (!weight && !depth) return scores;
+    const candidate = weight ? remote : value;
+    const p = probabilities(scores, 1)[candidate];
+    const band = weight ? (weight === .5 ? 5 : 4) : depth;
+    const key = [band, p >= 1/4 ? 2 : p >= 1/64 ? 1 : 0, candidate >= 48 && candidate <= 57].join("/");
+    const hit = [], miss = [];
+    for (const a of this.tilts) {
+      const base = -Math.log1p(p * Math.expm1(a));
+      hit.push(base + a);
+      miss.push(base);
+    }
+    for (const a of this.masses) {
+      hit.push(Math.log(1-a + a/p));
+      miss.push(Math.log1p(-a));
+    }
+    if (!this.bins.has(key)) {
+      const prior = Array(hit.length).fill(-Math.log(hit.length-1));
+      prior[0] = 0;
+      this.bins.set(key, prior);
+    }
+    const w = this.bins.get(key);
+    const mix = evidence => w.reduce((s,v,i) => s + Math.exp(v + evidence[i]), 0);
+    scores[candidate] += Math.log(mix(hit)) - Math.log(mix(miss));
+    this.pending = {w, hit, miss, candidate};
+    return scores;
+  }
+}
+
+// The browser limit is 4,608 bytes. Keep only occupied buckets and mirror
+// the native predictor's 4M-byte indexing, probe count and posterior weights.
+class Continuations {
+  constructor(masses) {
+    this.mass = masses;
+    this.bytes = [];
+    this.factors = [];
+    this.head = new Map();
+    this.key = 0;
+    this.banks = [new Map(), new Map()];
+    this.difference = new Float64Array(8);
+    this.gain = 0;
+  }
+  bucket() {
+    return Number(BigInt.asUintN(64, BigInt(this.key)*0x9e3779b97f4a7c15n) >> 32n) % 1000000;
+  }
+  bank(i, depth, q, p) {
+    let best = -1, peak = -1;
+    for (const [c,w] of q) if (w > peak) {best = c; peak = w;}
+    const conf = Number(p[best] >= 1/64) + Number(p[best] >= 1/4);
+    const k = (3*depth+conf)*2 + Number(peak >= .75);
+    if (!this.banks[i].has(k)) this.banks[i].set(k, {
+      odds:this.mass.map(() => -Math.log(this.mass.length)),
+      mean:.5*this.mass.reduce((a,b) => a+b,0)/this.mass.length
+    });
+    return this.banks[i].get(k);
+  }
+  observe(byte) {
+    if (!this.pending) return;
+    const {depth,banks,q} = this.pending;
+    const gain = banks.map(({odds,mean},i) => {
+      const ratio = (q[i].get(byte) || 0)/this.previous[byte];
+      for (let j=0; j<odds.length; j++) odds[j] += Math.log1p(this.mass[j]*(ratio-1));
+      const peak = Math.max(0,...odds);
+      let total = Math.exp(-peak), numerator = 0;
+      for (let j=0; j<odds.length; j++) {
+        const w = Math.exp(odds[j]-peak);
+        numerator += w*this.mass[j]; total += w;
+      }
+      banks[i].mean = numerator/total;
+      return Math.log1p(mean*(ratio-1));
+    });
+    this.gain += gain[0];
+    this.difference[depth] += gain[1]-gain[0];
+    this.pending = null;
+  }
+  adjust(scores, byte) {
+    this.observe(byte);
+    const data = this.bytes, j = data.length;
+    if (j >= 4) {
+      const key = this.bucket(), index = this.head.get(key) || [];
+      index.unshift(j);
+      if (index.length > 24) index.pop();
+      this.head.set(key,index);
+    }
+    this.key = ((this.key << 8) | byte) >>> 0;
+    data.push(byte);
+    this.factors.push(.875/Math.max(1/256,this.previous ? this.previous[byte] : 1/256));
+    const p = this.previous = probabilities(scores,1);
+    const q = [new Map(),new Map()], n = j+1;
+    let longest=0, matches=0;
+    for (const at of n>4 && this.head.get(this.bucket()) || []) {
+      let k=0, product=1, evidence=0;
+      while (k < Math.min(at,64) && data[n-1-k] === data[at-1-k]) {
+        product *= this.factors[n-1-k];
+        if (++k>=4) evidence += product;
+      }
+      if (k < 4) continue;
+      longest = Math.max(longest,k); matches++;
+      const c = data[at];
+      for (const [i,z] of [2**(k+1)-16,evidence].entries())
+        q[i].set(c, (q[i].get(c)||0) + Math.sqrt(z/(n-at)));
+    }
+    this.summary = {longest,matches,mass:0};
+    if (!matches) return scores;
+    const depth = [4,5,6,8,12,16,24].filter(x=>longest>x).length;
+    const banks = q.map((values,i)=>{
+      let sum=0;
+      for (const v of values.values()) sum += v;
+      for (const [b,v] of values) values.set(b,v/sum);
+      return this.bank(i,depth,values,p);
+    });
+    const softplus = x => Math.max(x,0)+Math.log1p(Math.exp(-Math.abs(x)));
+    const d = this.difference;
+    const joint = d.reduce((a,b)=>a+b,0);
+    const tied = softplus(joint)-Math.LN2;
+    const split = d.reduce((a,b)=>a+softplus(b)-Math.LN2,0);
+    const same = sigmoid(tied-split);
+    const info = same*sigmoid(joint)+(1-same)*sigmoid(d[depth]);
+    const use = sigmoid(this.gain+split+softplus(tied-split)-Math.LN2);
+    const a = use*(1-info)*banks[0].mean, b = use*info*banks[1].mean;
+    for (const [c,v] of q[0])
+      scores[c] += Math.log1p((a*v+b*q[1].get(c))/((1-a-b)*p[c]));
+    this.pending = {depth,banks,q};
+    this.summary.mass = a+b;
+    return scores;
+  }
+}
+
+function transferField(weights, schema, line, external) {
+  const words = line.toLowerCase().match(/[a-z]+/g) || [];
+  if (words.some(w => schema.names.includes(w))) return;
+  let best = -Infinity, match;
+  for (const word of words) {
+    if (schema.shared.includes(word)) continue;
+    if (external) {
+      const index = external.index.get(word);
+      if (index !== undefined) {
+        schema.fields.forEach((field, i) => {
+          const score = external.scores[index*schema.fields.length+i];
+          if (score > best) {best = score; match = {word, field};}
+        });
+      }
+      continue;
+    }
+    const net = new ByteModel(weights, false);
+    const sum = new Float64Array(net.width);
+    let first;
+    const bytes = new TextEncoder().encode(" " + word);
+    for (let i = 0; i < bytes.length; i++) {
+      const h = net.feed(bytes[i], false, true);
+      if (i === 1) first = h;
+      for (let j = 0; j < sum.length; j++) sum[j] += h[j];
+    }
+    const unit = a => {
+      const scale = Math.SQRT1_2 / Math.max(1e-12, Math.hypot(...a));
+      return Array.from(a, v => v * scale);
+    };
+    const v = unit(first).concat(unit(sum));
+    schema.directions.forEach((row, i) => {
+      const similarity = row.reduce((s,w,j) => s + w*v[j], 0);
+      if (similarity > best) {
+        best = similarity;
+        match = {word, field:schema.fields[i]};
+      }
+    });
+  }
+  return match;
+}
+
 function run(weights, options, report) {
   const {prompt, memory, count, temp} = options;
   let seed = options.seed >>> 0;
-  const start = performance.now(), model = new ByteModel(weights, memory);
+  const start = performance.now(), model = new ByteModel(weights, memory, options.calibration);
   const bytes = new TextEncoder().encode(prompt), out = new Uint8Array(count);
   let scores;
   for (let i = 0; i < bytes.length; i++) scores = model.feed(bytes[i], i + 1 === bytes.length);
-  const first = probabilities(scores, 1);
+  const first = probabilities(scores, 1), evidence = model.continuations?.summary;
   const top = Array.from(first, (p, b) => ({p, b})).sort((a, b) => b.p - a.p).slice(0, 5);
   for (let i = 0; i < count; i++) {
     let byte = 0;
@@ -125,7 +334,7 @@ function run(weights, options, report) {
     out[i] = byte;
     const done = i + 1 === count;
     if (i === 0 || i % 32 === 31 || done) {
-      report({top, done, bytes: i + 1, ms: performance.now() - start,
+      report({top, evidence, done, bytes: i + 1, ms: performance.now() - start,
               text: new TextDecoder().decode(out.slice(0, i + 1), {stream: !done})});
     }
     if (!done) scores = model.feed(byte);
@@ -140,7 +349,7 @@ function classify(reader, line, query) {
   const text = line.trim().toLowerCase().replace(/[0-9]+/g, "0");
   const bytes = new TextEncoder().encode(text);
   if (bytes.length > 256) throw Error("Use at most 256 bytes per line.");
-  const model = new ByteModel(reader, false);
+  const model = new ByteModel(reader, false), D = model.width;
   const features = new Float32Array(5 * D), counts = [0, 0, 0];
   let segment = 0;
   for (const byte of bytes) {
@@ -160,27 +369,45 @@ function classify(reader, line, query) {
   const which = !query && scores[3] < 0 ? 1 : 0;
   return {id:nums[which], field, code:nums[1 - which]};
 }
-function lookup(reader, statements, question) {
+function lookup(reader, statements, question, schema, encoder, external, method) {
   const lines = statements.split(/\r?\n/).filter(s => s.trim());
   if (!lines.length || lines.length > 24) throw Error("Use between 1 and 24 records.");
   const entries = lines.map(s => classify(reader, s, false));
-  const query = classify(reader, question, true);
-  let found = -1;
-  entries.forEach(({id, field}, i) => {
-    if (id === query.id && field === query.field) found = i;
-  });
-  return {query, entries, found};
+  const original = classify(reader, question, true);
+  const results = {reader:original};
+  if (schema) {
+    results.byte = transferField(encoder, schema, question) || original;
+    if (external) results.glove = transferField(encoder, schema, question, external) || original;
+  }
+  const choices = {};
+  for (const [key, result] of Object.entries(results)) {
+    let found = -1;
+    entries.forEach(({id, field}, i) => {
+      if (id === original.id && field === result.field) found = i;
+    });
+    choices[key] = {id:original.id, field:result.field, found, word:result.word};
+  }
+  const query = choices[method] || choices.reader;
+  return {query, entries, choices, found:query.found};
 }
-let weights, reader;
+let weights, reader, schema, external;
 self.onmessage = event => {
   try {
     if (event.data.weights) {
       weights = unpack(event.data.weights);
+      weights.readout = event.data.readout;
       if (event.data.reader) reader = unpack(event.data.reader);
+      schema = event.data.schema;
+      if (event.data.vectors) {
+        const data = JSON.parse(event.data.vectors);
+        const index = new Map();
+        data.words.split(" ").forEach((w,i) => index.set(w,i));
+        external = {index, scores:new Float32Array(binary(data.scores).buffer)};
+      }
       self.postMessage({ready: true});
     } else if (event.data.question !== undefined) {
       try {
-        self.postMessage({lookup:lookup(reader, event.data.records, event.data.question)});
+        self.postMessage({lookup:lookup(reader, event.data.records, event.data.question, schema, weights, external, event.data.method)});
       } catch (error) {
         self.postMessage({invalid:error.message});
       }
