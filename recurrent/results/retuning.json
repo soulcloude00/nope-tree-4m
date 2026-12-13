@@ -1,0 +1,252 @@
+{
+  "env": {
+    "task": "retuning",
+    "seeds": [
+      37
+    ],
+    "training": {
+      "model": "recurrent_tree",
+      "width": 96,
+      "layers": 3,
+      "lr": 0.003,
+      "seed": 37,
+      "steps": 3200,
+      "batch": 32,
+      "length": 256,
+      "torch": "2.15.0",
+      "readout": "retuned",
+      "fit": {
+        "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+        "trace": [
+          {
+            "step": 200,
+            "mean_nats": 2.727702,
+            "seconds": 558.446
+          },
+          {
+            "step": 400,
+            "mean_nats": 2.216918,
+            "seconds": 995.4
+          },
+          {
+            "step": 600,
+            "mean_nats": 1.996346,
+            "seconds": 1327.288
+          },
+          {
+            "step": 800,
+            "mean_nats": 1.869042,
+            "seconds": 1629.876
+          },
+          {
+            "step": 1000,
+            "mean_nats": 1.784504,
+            "seconds": 1791.224
+          },
+          {
+            "step": 1200,
+            "mean_nats": 1.72328,
+            "seconds": 1887.628
+          },
+          {
+            "step": 1400,
+            "mean_nats": 1.676446,
+            "seconds": 1965.638
+          },
+          {
+            "step": 1600,
+            "mean_nats": 1.638887,
+            "seconds": 2042.532
+          },
+          {
+            "step": 1800,
+            "mean_nats": 1.607689,
+            "seconds": 2120.794
+          },
+          {
+            "step": 2000,
+            "mean_nats": 1.58104,
+            "seconds": 2199.803
+          },
+          {
+            "step": 2200,
+            "mean_nats": 1.558577,
+            "seconds": 2276.969
+          },
+          {
+            "step": 2400,
+            "mean_nats": 1.538761,
+            "seconds": 2351.675
+          },
+          {
+            "step": 2600,
+            "mean_nats": 1.520796,
+            "seconds": 2426.534
+          },
+          {
+            "step": 2800,
+            "mean_nats": 1.504931,
+            "seconds": 2501.205
+          },
+          {
+            "step": 3000,
+            "mean_nats": 1.490768,
+            "seconds": 2574.593
+          },
+          {
+            "step": 3200,
+            "mean_nats": 1.478154,
+            "seconds": 2651.308
+          }
+        ]
+      },
+      "sha256": "c3e0037d49af2aa6251b0a5db6e2173e01d40755c9fe8fef7bd242f36e4698c2"
+    },
+    "corpus": {
+      "train": {
+        "bytes": 10914845,
+        "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+      },
+      "validation": {
+        "bytes": 1144248,
+        "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+      },
+      "test": {
+        "bytes": 1287656,
+        "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+      }
+    },
+    "library": "7a24c16459c521ccbcf3e67d5fde7833b347918ba4e8850e6630413193e5c1a4",
+    "torch": "2.15.0",
+    "threads": 1,
+    "radius": 0.5,
+    "horizon": 4000000,
+    "chunk": 2048
+  },
+  "rows": [
+    {
+      "split": "validation",
+      "targets": 1144247,
+      "scores": {
+        "trained": {
+          "correct": 750994,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "bpb": 1.73550815,
+          "state_bytes": 2304
+        },
+        "zero": {
+          "correct": 534936,
+          "gained": 37569,
+          "lost": 253627,
+          "changed": 467933,
+          "bpb": 2.90599077,
+          "state_bytes": 2304
+        },
+        "reverse": {
+          "correct": 316193,
+          "gained": 33278,
+          "lost": 468079,
+          "changed": 769599,
+          "bpb": 4.57374672,
+          "state_bytes": 2304
+        },
+        "one": {
+          "correct": 568317,
+          "gained": 37275,
+          "lost": 219952,
+          "changed": 415705,
+          "bpb": 2.68063348,
+          "state_bytes": 1152
+        },
+        "tangent": {
+          "correct": 740817,
+          "gained": 17055,
+          "lost": 27232,
+          "changed": 87815,
+          "bpb": 1.7841044,
+          "state_bytes": 2304
+        },
+        "four": {
+          "correct": 745981,
+          "gained": 15976,
+          "lost": 20989,
+          "changed": 73802,
+          "bpb": 1.75742956,
+          "state_bytes": 4608
+        },
+        "eight": {
+          "correct": 745721,
+          "gained": 16064,
+          "lost": 21337,
+          "changed": 74565,
+          "bpb": 1.75833272,
+          "state_bytes": 9216
+        }
+      }
+    },
+    {
+      "split": "test",
+      "targets": 1287655,
+      "scores": {
+        "trained": {
+          "correct": 843981,
+          "gained": 0,
+          "lost": 0,
+          "changed": 0,
+          "bpb": 1.74169661,
+          "state_bytes": 2304
+        },
+        "zero": {
+          "correct": 602560,
+          "gained": 42154,
+          "lost": 283575,
+          "changed": 525948,
+          "bpb": 2.90399813,
+          "state_bytes": 2304
+        },
+        "reverse": {
+          "correct": 357859,
+          "gained": 38139,
+          "lost": 524261,
+          "changed": 865609,
+          "bpb": 4.56760464,
+          "state_bytes": 2304
+        },
+        "one": {
+          "correct": 640964,
+          "gained": 42228,
+          "lost": 245245,
+          "changed": 467085,
+          "bpb": 2.675055,
+          "state_bytes": 1152
+        },
+        "tangent": {
+          "correct": 832145,
+          "gained": 19084,
+          "lost": 30920,
+          "changed": 99488,
+          "bpb": 1.79059864,
+          "state_bytes": 2304
+        },
+        "four": {
+          "correct": 838566,
+          "gained": 18285,
+          "lost": 23700,
+          "changed": 84265,
+          "bpb": 1.76160406,
+          "state_bytes": 4608
+        },
+        "eight": {
+          "correct": 838338,
+          "gained": 18378,
+          "lost": 24021,
+          "changed": 85043,
+          "bpb": 1.76247519,
+          "state_bytes": 9216
+        }
+      }
+    }
+  ]
+}

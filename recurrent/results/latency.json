@@ -1,0 +1,1118 @@
+{
+  "env": {
+    "task": "latency",
+    "seeds": [
+      37
+    ],
+    "torch": "2.15.0",
+    "device": "cpu",
+    "architecture": "arm64",
+    "system": "Darwin",
+    "threads": {
+      "torch": 1,
+      "accelerate": 1,
+      "env": {
+        "OMP_NUM_THREADS": "1",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1"
+      }
+    },
+    "corpus": {
+      "bytes": 1287656,
+      "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+    },
+    "library": "3dffc816e1822b432041263f602b902c1ab6da4b2ce3260eb7e07b19d84cfc73",
+    "prefix": 8192,
+    "steps": 128,
+    "repeats": 8,
+    "chunk": 2048,
+    "horizon": 4000000
+  },
+  "rows": [
+    {
+      "checkpoint": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414",
+      "parameters": 360960,
+      "readout": "silu",
+      "trials": [
+        {
+          "start": 143072,
+          "sha256": "2df91f8aeaa69228cad50d4d2e1bc01f4760d80433273d1def99a169474ec595",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 65704667,
+            "tail_ns": 6612708,
+            "prefix_cpu_ns": 65653959,
+            "tail_cpu_ns": 6612416
+          },
+          "reference": {
+            "prefix_ns": 166149625,
+            "tail_ns": 57750416,
+            "prefix_cpu_ns": 163879250,
+            "tail_cpu_ns": 57415000
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 1.990795135498047e-05,
+            "bpb": [
+              1.6211852742399473,
+              1.6211852638426685
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 9.059906005859375e-06,
+            "bpb": [
+              1.8210001940212235,
+              1.8210002534397371
+            ]
+          }
+        },
+        {
+          "start": 286145,
+          "sha256": "b5880c915b453cced43b3c180b8a5fe2b914d88b7c255f6bfa2bb2699ba1c385",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 97321583,
+            "tail_ns": 53368709,
+            "prefix_cpu_ns": 94500417,
+            "tail_cpu_ns": 51616875
+          },
+          "native": {
+            "prefix_ns": 69437167,
+            "tail_ns": 6745250,
+            "prefix_cpu_ns": 69309084,
+            "tail_cpu_ns": 6745291
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.6702880859375e-05,
+            "bpb": [
+              1.8333089855330056,
+              1.83330896326363
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.504118740723057,
+              1.5041187477237372
+            ]
+          }
+        },
+        {
+          "start": 429218,
+          "sha256": "fcb28baf833c3eb58809c489574e733be4cab54e8b6c42e0a4aa044b3342dd7d",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 77450459,
+            "tail_ns": 6943500,
+            "prefix_cpu_ns": 76466583,
+            "tail_cpu_ns": 6944417
+          },
+          "reference": {
+            "prefix_ns": 83035583,
+            "tail_ns": 54559500,
+            "prefix_cpu_ns": 81905042,
+            "tail_cpu_ns": 54498083
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.3365020751953125e-05,
+            "bpb": [
+              1.5842736142312777,
+              1.5842736015588292
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.8103335311226643,
+              1.810333535904126
+            ]
+          }
+        },
+        {
+          "start": 572291,
+          "sha256": "18cdde4f775dfebb3a51256fd994fc9ebfcf36770748122a760ff96d0c7f9025",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 94549583,
+            "tail_ns": 55548583,
+            "prefix_cpu_ns": 94342167,
+            "tail_cpu_ns": 55410958
+          },
+          "native": {
+            "prefix_ns": 70583167,
+            "tail_ns": 17563792,
+            "prefix_cpu_ns": 70083500,
+            "tail_cpu_ns": 17239166
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.7060508728027344e-05,
+            "bpb": [
+              1.9042455606451953,
+              1.9042455833734333
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 5.9604644775390625e-06,
+            "bpb": [
+              1.7959456524373067,
+              1.7959456510516092
+            ]
+          }
+        },
+        {
+          "start": 715364,
+          "sha256": "042bdf1562ea13b5253a70ba15c0c51e9332d0d27be5c0d880a17a576f341fc9",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 66932083,
+            "tail_ns": 5977750,
+            "prefix_cpu_ns": 66861375,
+            "tail_cpu_ns": 5979458
+          },
+          "reference": {
+            "prefix_ns": 112271875,
+            "tail_ns": 53849875,
+            "prefix_cpu_ns": 109317875,
+            "tail_cpu_ns": 53849583
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 1.811981201171875e-05,
+            "bpb": [
+              1.6306726983601867,
+              1.6306726895542158
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 5.543231964111328e-06,
+            "bpb": [
+              1.7044551684457248,
+              1.7044550059164505
+            ]
+          }
+        },
+        {
+          "start": 858437,
+          "sha256": "5dade071d2cd8d46e2c6c7ef8d1d5de8f5153d75d07648da06124173b095db28",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 108520583,
+            "tail_ns": 60392208,
+            "prefix_cpu_ns": 107722917,
+            "tail_cpu_ns": 59312375
+          },
+          "native": {
+            "prefix_ns": 73721750,
+            "tail_ns": 7932833,
+            "prefix_cpu_ns": 73362584,
+            "tail_cpu_ns": 7871541
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.4437904357910156e-05,
+            "bpb": [
+              1.711898136729467,
+              1.711898120732395
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.198883056640625e-06,
+            "bpb": [
+              1.9984568199667467,
+              1.9984568177399618
+            ]
+          }
+        },
+        {
+          "start": 1001510,
+          "sha256": "5c3ab2b28cbb60e02b2cd11bf9c5d4a62f8c79f1e86e186167b98d5e0ecc8cde",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 88629167,
+            "tail_ns": 6161375,
+            "prefix_cpu_ns": 84612583,
+            "tail_cpu_ns": 6161834
+          },
+          "reference": {
+            "prefix_ns": 87639000,
+            "tail_ns": 56313250,
+            "prefix_cpu_ns": 84162291,
+            "tail_cpu_ns": 56250292
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.1696090698242188e-05,
+            "bpb": [
+              1.8688177407899764,
+              1.868817726000333
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              2.4208426747814955,
+              2.420842684448222
+            ]
+          }
+        },
+        {
+          "start": 1144583,
+          "sha256": "00109806b202225021dfce375c7210a967634df54bca9c2ee1676198c2a05251",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 92061541,
+            "tail_ns": 58129667,
+            "prefix_cpu_ns": 87619792,
+            "tail_cpu_ns": 57910666
+          },
+          "native": {
+            "prefix_ns": 91134000,
+            "tail_ns": 8216250,
+            "prefix_cpu_ns": 89020209,
+            "tail_cpu_ns": 7954041
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.1219253540039062e-05,
+            "bpb": [
+              1.7661214557150988,
+              1.7661214823854634
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.4785849080841635,
+              1.4785849540100646
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint": "c987c6f027c523d28c393afc5e61d2223cb9036157b0b6f9b0d498aed674957c",
+      "parameters": 11150848,
+      "readout": "boundary",
+      "trials": [
+        {
+          "start": 143072,
+          "sha256": "2df91f8aeaa69228cad50d4d2e1bc01f4760d80433273d1def99a169474ec595",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 882454792,
+            "tail_ns": 380078000,
+            "prefix_cpu_ns": 860955042,
+            "tail_cpu_ns": 369353125
+          },
+          "reference": {
+            "prefix_ns": 1128288584,
+            "tail_ns": 284199625,
+            "prefix_cpu_ns": 1098612458,
+            "tail_cpu_ns": 265710875
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.4080276489257812e-05,
+            "bpb": [
+              1.4446379452861426,
+              1.444637961208868
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.927417755126953e-06,
+            "bpb": [
+              1.7139657608035443,
+              1.7139657173111607
+            ]
+          }
+        },
+        {
+          "start": 286145,
+          "sha256": "b5880c915b453cced43b3c180b8a5fe2b914d88b7c255f6bfa2bb2699ba1c385",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1159689584,
+            "tail_ns": 289314708,
+            "prefix_cpu_ns": 1136647625,
+            "tail_cpu_ns": 288436041
+          },
+          "native": {
+            "prefix_ns": 961704042,
+            "tail_ns": 252892916,
+            "prefix_cpu_ns": 936661958,
+            "tail_cpu_ns": 245469125
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.288818359375e-05,
+            "bpb": [
+              1.61668625713253,
+              1.6166862437111207
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.62939453125e-06,
+            "bpb": [
+              1.4526736071007182,
+              1.452673615031863
+            ]
+          }
+        },
+        {
+          "start": 429218,
+          "sha256": "fcb28baf833c3eb58809c489574e733be4cab54e8b6c42e0a4aa044b3342dd7d",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 966012917,
+            "tail_ns": 175146833,
+            "prefix_cpu_ns": 947089209,
+            "tail_cpu_ns": 171662875
+          },
+          "reference": {
+            "prefix_ns": 1174044166,
+            "tail_ns": 313592167,
+            "prefix_cpu_ns": 1157226583,
+            "tail_cpu_ns": 301049750
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.288818359375e-05,
+            "bpb": [
+              1.3949245631580567,
+              1.3949245863640134
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 8.58306884765625e-06,
+            "bpb": [
+              1.5365286524280817,
+              1.536528657046106
+            ]
+          }
+        },
+        {
+          "start": 572291,
+          "sha256": "18cdde4f775dfebb3a51256fd994fc9ebfcf36770748122a760ff96d0c7f9025",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1439257125,
+            "tail_ns": 298240334,
+            "prefix_cpu_ns": 1367710042,
+            "tail_cpu_ns": 296659583
+          },
+          "native": {
+            "prefix_ns": 1031134458,
+            "tail_ns": 157627625,
+            "prefix_cpu_ns": 999551500,
+            "tail_cpu_ns": 156808375
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.3126602172851562e-05,
+            "bpb": [
+              1.6085850342395625,
+              1.6085850511394055
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 9.059906005859375e-06,
+            "bpb": [
+              1.6974910076630612,
+              1.697491034419979
+            ]
+          }
+        },
+        {
+          "start": 715364,
+          "sha256": "042bdf1562ea13b5253a70ba15c0c51e9332d0d27be5c0d880a17a576f341fc9",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 986977000,
+            "tail_ns": 234348791,
+            "prefix_cpu_ns": 962962084,
+            "tail_cpu_ns": 230816500
+          },
+          "reference": {
+            "prefix_ns": 1273917125,
+            "tail_ns": 314767875,
+            "prefix_cpu_ns": 1237503083,
+            "tail_cpu_ns": 307404917
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.47955322265625e-05,
+            "bpb": [
+              1.4209506417527622,
+              1.4209506033402552
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.6099478175207873,
+              1.6099477838242957
+            ]
+          }
+        },
+        {
+          "start": 858437,
+          "sha256": "5dade071d2cd8d46e2c6c7ef8d1d5de8f5153d75d07648da06124173b095db28",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1726988708,
+            "tail_ns": 285621417,
+            "prefix_cpu_ns": 1685086834,
+            "tail_cpu_ns": 277611833
+          },
+          "native": {
+            "prefix_ns": 906155750,
+            "tail_ns": 173516583,
+            "prefix_cpu_ns": 896632500,
+            "tail_cpu_ns": 173516541
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.4557113647460938e-05,
+            "bpb": [
+              1.4890660188721954,
+              1.489066036483792
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.62939453125e-06,
+            "bpb": [
+              1.7452593883955705,
+              1.7452593193704777
+            ]
+          }
+        },
+        {
+          "start": 1001510,
+          "sha256": "5c3ab2b28cbb60e02b2cd11bf9c5d4a62f8c79f1e86e186167b98d5e0ecc8cde",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 940171875,
+            "tail_ns": 213154958,
+            "prefix_cpu_ns": 916447041,
+            "tail_cpu_ns": 208152959
+          },
+          "reference": {
+            "prefix_ns": 1173124250,
+            "tail_ns": 436813167,
+            "prefix_cpu_ns": 1149410541,
+            "tail_cpu_ns": 425497292
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.7358531951904297e-05,
+            "bpb": [
+              1.6847869159573483,
+              1.6847868975599856
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              2.2912997526477543,
+              2.291299451156912
+            ]
+          }
+        },
+        {
+          "start": 1144583,
+          "sha256": "00109806b202225021dfce375c7210a967634df54bca9c2ee1676198c2a05251",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1335693458,
+            "tail_ns": 317207583,
+            "prefix_cpu_ns": 1294726875,
+            "tail_cpu_ns": 315509333
+          },
+          "native": {
+            "prefix_ns": 1102836750,
+            "tail_ns": 183280417,
+            "prefix_cpu_ns": 1086723083,
+            "tail_cpu_ns": 181453042
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.09808349609375e-05,
+            "bpb": [
+              1.4974200060530785,
+              1.4974199818625833
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.3055870996158552,
+              1.3055871064644922
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint": "0551ca8270b2d0f4ae6bdd2776ab175d9e24607e4b05d0735a0e7efd9f46168a",
+      "parameters": 11150848,
+      "readout": "silu",
+      "trials": [
+        {
+          "start": 143072,
+          "sha256": "2df91f8aeaa69228cad50d4d2e1bc01f4760d80433273d1def99a169474ec595",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 932853291,
+            "tail_ns": 174107125,
+            "prefix_cpu_ns": 914025208,
+            "tail_cpu_ns": 171100292
+          },
+          "reference": {
+            "prefix_ns": 1034145750,
+            "tail_ns": 285309708,
+            "prefix_cpu_ns": 1009126000,
+            "tail_cpu_ns": 283227083
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.4318695068359375e-05,
+            "bpb": [
+              1.4329832233633186,
+              1.432983243637408
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.62939453125e-06,
+            "bpb": [
+              1.6916943957938526,
+              1.691694059561413
+            ]
+          }
+        },
+        {
+          "start": 286145,
+          "sha256": "b5880c915b453cced43b3c180b8a5fe2b914d88b7c255f6bfa2bb2699ba1c385",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1131916625,
+            "tail_ns": 280386375,
+            "prefix_cpu_ns": 1105795334,
+            "tail_cpu_ns": 272059375
+          },
+          "native": {
+            "prefix_ns": 1123045125,
+            "tail_ns": 174911041,
+            "prefix_cpu_ns": 1110321042,
+            "tail_cpu_ns": 165609666
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 3.1948089599609375e-05,
+            "bpb": [
+              1.6247429880529713,
+              1.6247429590910654
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.448736034096156,
+              1.4487359907943531
+            ]
+          }
+        },
+        {
+          "start": 429218,
+          "sha256": "fcb28baf833c3eb58809c489574e733be4cab54e8b6c42e0a4aa044b3342dd7d",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 1466832500,
+            "tail_ns": 188180083,
+            "prefix_cpu_ns": 1436123292,
+            "tail_cpu_ns": 184822958
+          },
+          "reference": {
+            "prefix_ns": 1252594417,
+            "tail_ns": 284678916,
+            "prefix_cpu_ns": 1225459875,
+            "tail_cpu_ns": 281062500
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.2411346435546875e-05,
+            "bpb": [
+              1.3973604315334827,
+              1.3973603897241893
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 1.0013580322265625e-05,
+            "bpb": [
+              1.5533992809958679,
+              1.5533991331591142
+            ]
+          }
+        },
+        {
+          "start": 572291,
+          "sha256": "18cdde4f775dfebb3a51256fd994fc9ebfcf36770748122a760ff96d0c7f9025",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1259043583,
+            "tail_ns": 313712083,
+            "prefix_cpu_ns": 1211420125,
+            "tail_cpu_ns": 309322500
+          },
+          "native": {
+            "prefix_ns": 945578167,
+            "tail_ns": 226108458,
+            "prefix_cpu_ns": 933869375,
+            "tail_cpu_ns": 218902459
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.3365020751953125e-05,
+            "bpb": [
+              1.6359950155854863,
+              1.635995062743497
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.62939453125e-06,
+            "bpb": [
+              1.6914060931543393,
+              1.6914061468500925
+            ]
+          }
+        },
+        {
+          "start": 715364,
+          "sha256": "042bdf1562ea13b5253a70ba15c0c51e9332d0d27be5c0d880a17a576f341fc9",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 1077194292,
+            "tail_ns": 194714667,
+            "prefix_cpu_ns": 1058160666,
+            "tail_cpu_ns": 180979750
+          },
+          "reference": {
+            "prefix_ns": 1271542000,
+            "tail_ns": 287355542,
+            "prefix_cpu_ns": 1228476459,
+            "tail_cpu_ns": 277625250
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.193450927734375e-05,
+            "bpb": [
+              1.4247413184190258,
+              1.424741313632055
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 1.049041748046875e-05,
+            "bpb": [
+              1.5185403333480676,
+              1.5185402589572239
+            ]
+          }
+        },
+        {
+          "start": 858437,
+          "sha256": "5dade071d2cd8d46e2c6c7ef8d1d5de8f5153d75d07648da06124173b095db28",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1167726625,
+            "tail_ns": 286913542,
+            "prefix_cpu_ns": 1147324834,
+            "tail_cpu_ns": 278004625
+          },
+          "native": {
+            "prefix_ns": 1154790250,
+            "tail_ns": 162889083,
+            "prefix_cpu_ns": 1133490666,
+            "tail_cpu_ns": 162890292
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 3.0040740966796875e-05,
+            "bpb": [
+              1.481746882204502,
+              1.4817469012578177
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 9.5367431640625e-06,
+            "bpb": [
+              1.6449424485642528,
+              1.6449423240950478
+            ]
+          }
+        },
+        {
+          "start": 1001510,
+          "sha256": "5c3ab2b28cbb60e02b2cd11bf9c5d4a62f8c79f1e86e186167b98d5e0ecc8cde",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 951945500,
+            "tail_ns": 191727709,
+            "prefix_cpu_ns": 935235542,
+            "tail_cpu_ns": 177040542
+          },
+          "reference": {
+            "prefix_ns": 1315993375,
+            "tail_ns": 356661041,
+            "prefix_cpu_ns": 1280808541,
+            "tail_cpu_ns": 350161417
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.4437904357910156e-05,
+            "bpb": [
+              1.6706458713780528,
+              1.6706458928995853
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.62939453125e-06,
+            "bpb": [
+              2.2108660802601094,
+              2.2108660950574546
+            ]
+          }
+        },
+        {
+          "start": 1144583,
+          "sha256": "00109806b202225021dfce375c7210a967634df54bca9c2ee1676198c2a05251",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 1186145625,
+            "tail_ns": 286762209,
+            "prefix_cpu_ns": 1170270584,
+            "tail_cpu_ns": 277862666
+          },
+          "native": {
+            "prefix_ns": 1140427125,
+            "tail_ns": 168721458,
+            "prefix_cpu_ns": 1118053208,
+            "tail_cpu_ns": 164777792
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.9087066650390625e-05,
+            "bpb": [
+              1.5011651298652857,
+              1.5011651247682634
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.2737209468073745,
+              1.2737210006744417
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint": "c3e0037d49af2aa6251b0a5db6e2173e01d40755c9fe8fef7bd242f36e4698c2",
+      "parameters": 360960,
+      "readout": "retuned",
+      "trials": [
+        {
+          "start": 143072,
+          "sha256": "2df91f8aeaa69228cad50d4d2e1bc01f4760d80433273d1def99a169474ec595",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 118726041,
+            "tail_ns": 7155250,
+            "prefix_cpu_ns": 117205083,
+            "tail_cpu_ns": 7155792
+          },
+          "reference": {
+            "prefix_ns": 180795125,
+            "tail_ns": 116334792,
+            "prefix_cpu_ns": 177204667,
+            "tail_cpu_ns": 115215625
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 1.9073486328125e-05,
+            "bpb": [
+              1.6073540753105549,
+              1.6073540645595654
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 8.58306884765625e-06,
+            "bpb": [
+              1.8388000284639487,
+              1.8388001307178108
+            ]
+          }
+        },
+        {
+          "start": 286145,
+          "sha256": "b5880c915b453cced43b3c180b8a5fe2b914d88b7c255f6bfa2bb2699ba1c385",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 180618458,
+            "tail_ns": 122397459,
+            "prefix_cpu_ns": 177969458,
+            "tail_cpu_ns": 119765250
+          },
+          "native": {
+            "prefix_ns": 114173541,
+            "tail_ns": 6828542,
+            "prefix_cpu_ns": 111984708,
+            "tail_cpu_ns": 6829417
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 1.8358230590820312e-05,
+            "bpb": [
+              1.8266025911217048,
+              1.8266025902483292
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 5.245208740234375e-06,
+            "bpb": [
+              1.4875743742462495,
+              1.4875743434780808
+            ]
+          }
+        },
+        {
+          "start": 429218,
+          "sha256": "fcb28baf833c3eb58809c489574e733be4cab54e8b6c42e0a4aa044b3342dd7d",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 97155209,
+            "tail_ns": 7532458,
+            "prefix_cpu_ns": 96144083,
+            "tail_cpu_ns": 7532542
+          },
+          "reference": {
+            "prefix_ns": 161379708,
+            "tail_ns": 89070083,
+            "prefix_cpu_ns": 159742708,
+            "tail_cpu_ns": 87683667
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.193450927734375e-05,
+            "bpb": [
+              1.5845346393126818,
+              1.584534633384534
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 1.0251998901367188e-05,
+            "bpb": [
+              1.8538403728771933,
+              1.8538405052316693
+            ]
+          }
+        },
+        {
+          "start": 572291,
+          "sha256": "18cdde4f775dfebb3a51256fd994fc9ebfcf36770748122a760ff96d0c7f9025",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 181350458,
+            "tail_ns": 99433750,
+            "prefix_cpu_ns": 180136417,
+            "tail_cpu_ns": 96705791
+          },
+          "native": {
+            "prefix_ns": 111638791,
+            "tail_ns": 7755584,
+            "prefix_cpu_ns": 108715083,
+            "tail_cpu_ns": 7755625
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 1.9550323486328125e-05,
+            "bpb": [
+              1.8675890914922861,
+              1.8675890205026833
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.4373016357421875e-06,
+            "bpb": [
+              1.762129320171053,
+              1.7621293148938557
+            ]
+          }
+        },
+        {
+          "start": 715364,
+          "sha256": "042bdf1562ea13b5253a70ba15c0c51e9332d0d27be5c0d880a17a576f341fc9",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 97425375,
+            "tail_ns": 8102042,
+            "prefix_cpu_ns": 97274750,
+            "tail_cpu_ns": 8101584
+          },
+          "reference": {
+            "prefix_ns": 165185500,
+            "tail_ns": 108061250,
+            "prefix_cpu_ns": 163821625,
+            "tail_cpu_ns": 103525959
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.1576881408691406e-05,
+            "bpb": [
+              1.6118416281613765,
+              1.6118416296018925
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 6.67572021484375e-06,
+            "bpb": [
+              1.672863513184225,
+              1.6728635007853048
+            ]
+          }
+        },
+        {
+          "start": 858437,
+          "sha256": "5dade071d2cd8d46e2c6c7ef8d1d5de8f5153d75d07648da06124173b095db28",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 206236875,
+            "tail_ns": 105216166,
+            "prefix_cpu_ns": 196017334,
+            "tail_cpu_ns": 104382541
+          },
+          "native": {
+            "prefix_ns": 119339708,
+            "tail_ns": 20436583,
+            "prefix_cpu_ns": 118025333,
+            "tail_cpu_ns": 20373958
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.1696090698242188e-05,
+            "bpb": [
+              1.6973089370941534,
+              1.6973089272336226
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 5.7220458984375e-06,
+            "bpb": [
+              1.995882525557392,
+              1.9958825749779083
+            ]
+          }
+        },
+        {
+          "start": 1001510,
+          "sha256": "5c3ab2b28cbb60e02b2cd11bf9c5d4a62f8c79f1e86e186167b98d5e0ecc8cde",
+          "native_first": true,
+          "native": {
+            "prefix_ns": 106757292,
+            "tail_ns": 6986875,
+            "prefix_cpu_ns": 105770875,
+            "tail_cpu_ns": 6915333
+          },
+          "reference": {
+            "prefix_ns": 147043875,
+            "tail_ns": 101674625,
+            "prefix_cpu_ns": 146355083,
+            "tail_cpu_ns": 101151584
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.86102294921875e-05,
+            "bpb": [
+              1.8426633070786658,
+              1.842663274279246
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 5.7220458984375e-06,
+            "bpb": [
+              2.558220886293657,
+              2.5582207993415444
+            ]
+          }
+        },
+        {
+          "start": 1144583,
+          "sha256": "00109806b202225021dfce375c7210a967634df54bca9c2ee1676198c2a05251",
+          "native_first": false,
+          "reference": {
+            "prefix_ns": 165550542,
+            "tail_ns": 85366125,
+            "prefix_cpu_ns": 164789042,
+            "tail_cpu_ns": 85323416
+          },
+          "native": {
+            "prefix_ns": 103842792,
+            "tail_ns": 7473791,
+            "prefix_cpu_ns": 102672625,
+            "tail_cpu_ns": 7473250
+          },
+          "prefix": {
+            "disagree": 0,
+            "max_logit_error": 2.2172927856445312e-05,
+            "bpb": [
+              1.776922868207063,
+              1.7769228500660958
+            ]
+          },
+          "tail": {
+            "disagree": 0,
+            "max_logit_error": 7.152557373046875e-06,
+            "bpb": [
+              1.4779838889822994,
+              1.4779839545892308
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

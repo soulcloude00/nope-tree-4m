@@ -228,6 +228,70 @@ saturated gates, causality and chunked evaluation.
 [Native CPU](test_inference.py) and [browser](test_generate.py) checks
 compare separate implementations to the tensor model.
 
+## What changes on held-out text?
+
+All recurrent variants below have 360,960 learned parameters. They use
+the same seed-37 recipe, 3,200 updates of 32 windows of 256 bytes and
+the same first input batch. A 360,672-parameter Transformer uses a
+256-byte causal window. Every model gets the same indexed phrase reader.
+We score continuous WikiText-2 streams, resetting state at the start of
+each split. The raw scores include the hidden-state phrase update.
+The last column adds the [online output mixture](scaling.md#combining-the-two-ways-to-weigh-a-match)
+to those same logits. Lower bits per byte is better.
+
+| Model | Raw validation | Raw test | Raw correct out of 1,287,655 | Test with mixture |
+|---|---:|---:|---:|---:|
+| Cached Transformer | 1.80779 | 1.81090 | 826,588 | 1.68848 |
+| Ordinary recurrence | 1.75183 | 1.75673 | 841,151 | 1.64589 |
+| Normalized input gain | 1.75157 | 1.75202 | 842,888 | 1.64355 |
+| Rotation with immediate residual | 1.75941 | 1.76330 | 839,402 | 1.64911 |
+| State and sensitivity | 1.75260 | 1.75852 | 840,931 | 1.64712 |
+| Two anchors with a new query per byte | **1.73551** | **1.74170** | **843,981** | **1.63484** |
+
+In this [matched set](results/cells.json) retuning saved 0.01503 bits
+per byte and added 2,830 correct predictions relative to ordinary
+recurrence. With the output mixture it added 2,401 correct predictions.
+The extra state and [measured latency](scaling.md#optional-cpu-evaluator)
+are real costs. Several other changes failed to improve both metrics.
+
+### What does the trained network depend on?
+
+Keep all weights fixed. Replace only the recurrent calculation in each
+layer and feed the same byte inputs and phrase reads. A zero query fixes
+the middle retention. The reverse control negates every query. The
+one-node control uses the zero anchor and the corresponding interpolation
+coefficient. The tangent uses the state and its first derivative at zero.
+The four- and eight-anchor controls refine the approximation to the
+same retrospective query. None of these controls was retrained here.
+
+| Read at inference | State bytes | Validation | Test | Changed top choices on test |
+|---|---:|---:|---:|---:|
+| Trained two anchors | 2,304 | 1.73551 | 1.74170 | 0 |
+| Force the query to zero | 2,304 | 2.90599 | 2.90400 | 525,948 |
+| Reverse the query | 2,304 | 4.57375 | 4.56760 | 865,609 |
+| One anchor | 1,152 | 2.68063 | 2.67506 | 467,085 |
+| Value and tangent | 2,304 | 1.78410 | 1.79060 | 99,488 |
+| Four anchors | 4,608 | 1.75743 | 1.76160 | 84,265 |
+| Eight anchors | 9,216 | 1.75833 | 1.76248 | 85,043 |
+
+The [frozen-network experiment](results/retuning.json) shows that the
+trained network uses the query and depends on the particular approximation
+it learned. Better scalar approximation bounds did **not** yield better
+network losses after changing the inference rule. The results leave open
+how these alternatives perform if trained from scratch.
+
+After training the [CPU checkpoints](scaling.md#reproduction), reproduce
+the comparisons with the same single-threaded FP32 evaluator.
+
+```sh
+python -m recurrent.scale recurrent/local/wiki37.safetensors recurrent/local/control37.safetensors \
+  recurrent/local/normalized.safetensors recurrent/local/lattice.safetensors \
+  recurrent/local/sensitivity.safetensors recurrent/local/retuned.safetensors \
+  --continuations --library recurrent/local/memory.so --write recurrent/local/cells.json
+python -m recurrent.retuning recurrent/local/retuned.safetensors \
+  --library recurrent/local/memory.so --write recurrent/local/retuning.json
+```
+
 ## Relation to earlier work
 
 [Orthogonal Laguerre networks](https://research.ibm.com/publications/orthogonal-laguerre-recurrent-neural-networks)

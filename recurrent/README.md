@@ -25,6 +25,11 @@ answers, reaches 94.4% on three alternate names and shows where spelling
 alone can do as well or better. Open the exported page at `#alignment`
 to try changing the earlier questions.
 
+[Opening a long history](opening.md) compares a first full pass, exact
+reopening from saved state and approximate alternatives. With the 11M
+model loaded, rebuilding the indexes and restoring state from the
+original four million bytes took a median 104 ms on one CPU thread.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.
@@ -563,3 +568,39 @@ python -m recurrent.run --task recall --seeds 73 --steps 100 --width 64 --layers
 For a CPU check of successor matches by age, run `python -m recurrent.extrapolation`. This reads the public WikiText-2 dataset and downloads it if needed.
 
 The [tests](test_recurrent.py) check the batched trie against sequential updates, recurrence values and gradients against a serial loop, prefix invariance under future mutations, agreement between streaming and batched inference, training gradients, label placement, parameter budgets and malformed result rejection.
+
+### Does a larger encoder understand more alternate names?
+
+[Ten frozen encoders](results/transfer_scale.json) used the same training
+windows, fixed supervised readers, original writes and isolated-word rule.
+All familiar answers matched the originals. The table compares correct
+codes with the stricter requirement that the selected word and field also
+be right. These encoders receive no earlier questions or external vectors.
+
+| Encoder | Alternate names, code / strict | New phrasings, code / strict | Different initials, code / strict |
+|---|---:|---:|---:|
+| 361K ordinary | 89.2 / 64.7% | 79.9 / 63.3% | 27.9 / 2.7% |
+| 361K normalized | 71.6 / 64.7% | 79.9 / 63.3% | 27.8 / 2.7% |
+| 361K rotation | 89.2 / 64.7% | 88.3 / 63.3% | 36.1 / 8.2% |
+| 361K sensitivity | 71.6 / 64.7% | 79.9 / 63.3% | 27.9 / 2.7% |
+| 361K retuned | 81.8 / 64.7% | 88.3 / 63.3% | 35.4 / 5.4% |
+| 11M ordinary | 71.6 / 64.7% | 79.9 / 63.3% | 32.5 / 5.3% |
+| 11M two lengths | 71.6 / 64.7% | 79.9 / 63.3% | 30.3 / 5.3% |
+| 11M signed | 81.8 / 64.7% | 79.9 / 63.3% | 30.5 / 2.7% |
+| 11M two-rate | 71.6 / 64.7% | 79.9 / 63.3% | 27.9 / 2.7% |
+| 100M two-rate | 81.8 / 64.7% | 88.3 / 63.3% | 30.0 / 0.0% |
+
+All ten got 419/648 strictly correct on the three alternate names and
+1,640/2,592 on new phrasings. A correct code can result from a different
+word selecting the right field. Scaling the encoder on this much text
+did not solve that attribution problem. The [online comparison](frames.md)
+adds preceding question text and a separate agreement rule.
+
+```sh
+python -m recurrent.transfer --encoders recurrent/local/wiki11m.safetensors \
+  recurrent/local/readout-boundary.safetensors recurrent/local/readout-signed.safetensors \
+  recurrent/local/rate11m.safetensors recurrent/local/rate100m.safetensors \
+  recurrent/local/lattice.safetensors recurrent/local/normalized.safetensors \
+  recurrent/local/sensitivity.safetensors recurrent/local/retuned.safetensors \
+  --write recurrent/local/transfer_scale.json
+```

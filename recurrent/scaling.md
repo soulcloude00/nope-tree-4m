@@ -416,6 +416,8 @@ if all past retention gates had been shifted by a common amount.
 Two independent parallel recurrences approximate that read. The proof
 gives an exact residual and a worst-case bound with no assumption of
 stationary gates. It concerns a single channel and fixed layer inputs.
+[Six trained networks and seven frozen readouts](retuning.md#what-changes-on-held-out-text)
+test whether improving the approximation also improves language modeling.
 
 ## What changed at larger sizes
 
@@ -448,6 +450,28 @@ learning rate, training device and precision can differ across sizes.
 This is a small-data feasibility test with one seed. It does not establish
 a scaling law. The CPU wall times include variable background load and
 are retained for auditing only.
+
+### Matched 11M runs on CPU
+
+Three [CPU-trained networks](results/local11m.json) share the same
+26,214,400 sampled WikiText-2 targets, seed 37, four width-512 blocks,
+learning rate 0.001, phrase memory and evaluation code. The Transformer
+uses cached keys and values with a 256-byte causal window. The grouped
+model has a 128-wide fast path and adaptive boundaries. We use the final
+step and score every byte after the first on each split.
+
+| Model | Parameters | Raw validation | Raw test | Mixture validation | Mixture test | Correct with mixture |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary recurrence | 11,150,848 | 1.54597 | 1.54837 | 1.48261 | 1.47671 | 905,352 |
+| Cached Transformer | 11,148,800 | 1.58581 | 1.58952 | 1.52349 | 1.51727 | 894,976 |
+| Two-rate recurrence | 11,165,952 | 1.67237 | 1.67582 | 1.59144 | 1.58258 | 881,753 |
+
+Ordinary recurrence led by 0.04056 bits per byte and 10,376 correct
+test predictions over the attention control with the same output rule.
+The grouped model was worse on both counts. Different CPU thread counts
+during training and concurrent jobs preclude a fair timing comparison
+across these runs. See the [paired CPU benchmark](#optional-cpu-evaluator)
+for measurements on frozen recurrent weights.
 
 ## Multiple matches on matched checkpoints
 
@@ -584,6 +608,28 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREAD
   --library recurrent/local/native.so --write recurrent/local/latency.json
 ```
 
+On a shared arm64 Mac, the [paired trials](results/latency.json)
+gave the following wall times per byte. The two times in each column
+are medians in microseconds. Each ratio is a median of within-pair ratios.
+
+| Checkpoint | Prefix tensor / native | Prefix ratio | Single step tensor / native | Single step ratio |
+|---|---:|---:|---:|---:|
+| 361K ordinary | 11.71 / 8.81 | 1.37× | 436.96 / 53.47 | 7.89× |
+| 361K retuned | 21.13 / 13.33 | 1.61× | 808.17 / 58.62 | 13.08× |
+| 11M ordinary | 148.85 / 134.29 | 1.07× | 2,240.92 / 1,418.33 | 1.62× |
+| 11M two memory lengths | 149.41 / 117.66 | 1.26× | 2,389.97 / 1,548.58 | 1.69× |
+
+All 266,240 top-byte choices agreed. Maximum absolute logit difference
+was below 0.000032 and maximum absolute loss difference was below
+0.00000034 bits per byte over the recorded segments. The retuned model
+still costs more than the ordinary small model under the same native
+implementation. These ratios compare two implementations of identical
+checkpoints. They cannot predict speed against cached attention, other
+devices or a complete voice application.
+
+For a previously processed history, [rebuilding only the live indexes](opening.md)
+can avoid passing the history through the network again.
+
 ## What this adds and what remains open
 
 Recurrent language models, compact linear recurrences and input normalization
@@ -639,6 +685,7 @@ an interruption. Recovery requires an identical training recipe.
 
 ```sh
 python -m recurrent.generate --train --width 512 --layers 4 --lr .001 --recover --checkpoint recurrent/local/wiki11m.safetensors
+OMP_NUM_THREADS=3 python -c 'from pathlib import Path; from recurrent.generate import train; train(Path("recurrent/local/control11m.safetensors"),kind="transformer_tree",width=512,layers=4,lr=.001,recover=True)'
 python -m recurrent.generate --train --width 512 --layers 4 --lr .001 --fast-width 128 --threads 2 --recover --checkpoint recurrent/local/rate11m.safetensors
 python -m recurrent.generate --train --threads 1 --readout lattice --recover --checkpoint recurrent/local/lattice.safetensors
 python -m recurrent.generate --train --threads 1 --readout normalized --recover --checkpoint recurrent/local/normalized.safetensors

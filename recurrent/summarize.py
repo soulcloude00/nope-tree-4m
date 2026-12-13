@@ -24,6 +24,10 @@ def summarize(data):
         return summarize_scaling(env, rows)
     if env.get("task") in ("rate_ablation","readout_ablation"):
         return summarize_rate(env, rows)
+    if env.get("task") == "opening":
+        return summarize_opening(env,rows)
+    if env.get("task") == "reopen":
+        return summarize_reopen(env,rows)
     if env.get("task") == "quotes":
         return summarize_quotes(env,rows)
     if env.get("task") == "frames":
@@ -617,6 +621,74 @@ def summarize_stream(env, rows, probes):
                     counts["correct"] += 1
                     counts["updated_correct"] += int(len(r["records"]) > 1)
     return result
+
+
+def summarize_opening(env,rows):
+    budget = {"full","saved","recent",0,2048,16384,65536}
+    _check(env["seeds"]==[88471] and env["threads"]["torch"]==1 and env["bytes"]==4_000_000
+           and all(len(env[k])==64 for k in ("history","fresh","library","checkpoint","news"))
+           and env["news_offset"]==188469 and len(rows)==len(budget)
+           and {r["method"] for r in rows}==budget and rows[0]["method"]=="full",
+           "Incomplete first-open experiment")
+    result = {}
+    ref = rows[0]
+    for r in rows:
+        name,quotes = r["method"],r["quotes"]
+        _check(len(r["time"])==(1 if name=="full" else 5) and
+               all(0<x[k]<math.inf for x in r["time"] for k in ("wall_ns","cpu_ns"))
+               and len(quotes["answers"])==72 and all(len(x)==64 for x in quotes["answers"]),
+               "Invalid initialization times or answer hashes")
+        changed = sum(x!=y for x,y in zip(quotes["answers"],ref["quotes"]["answers"],strict=True))
+        c,g,l = (quotes[k] for k in ("correct","gained","lost"))
+        _check(0<=g<=c<=72 and 0<=l<=72-c and g+l<=changed
+               and c==ref["quotes"]["correct"]+g-l,"Invalid paired quotes")
+        row = result[str(name)] = dict(correct=c,changed=changed)
+        for key in ("wall","cpu"):
+            row[key+"_ms"] = median(x[key+"_ns"] for x in r["time"])/1e6
+        for group,n in (("first",256),("all",65536)):
+            x = r["text"][group]
+            c,g,l,d = (x[k] for k in ("correct","gained","lost","changed"))
+            _check(x["targets"]==n and 0<x["bpb"]<100 and -1e-6<=x["kl_bits"]<math.inf
+                   and 0<=g<=c<=n and 0<=l<=n-c and g+l<=d<=n-c+g
+                   and c==ref["text"][group]["correct"]+g-l
+                   and (name not in ("full","saved") or d==x["kl_bits"]==0),
+                   "Invalid fresh-text controls")
+            row[group] = dict(bpb=x["bpb"],correct=c,changed=d)
+        _check(name!="saved" or (quotes==ref["quotes"] and r["text"]==ref["text"]),
+               "Saved prefix is not identical")
+    return result
+
+
+def summarize_reopen(env,rows):
+    def timing(x):
+        return all(0<x[k]<math.inf for k in ("wall_ns","cpu_ns"))
+    _check(env["seeds"]==[88471] and env["threads"]["torch"]==1 and env["bytes"]==4_000_000
+           and all(len(env[k])==64 for k in ("library","checkpoint","history","saved_sha256"))
+           and 0<env["state_bytes"]<env["saved_bytes"]<env["index_bytes"]
+           and env["bank_bytes"]==1920
+           and 32<env["saved_bytes"]-env["state_bytes"]-env["bank_bytes"]<=4096
+           and timing(env["initial"]) and timing(env["write"])
+           and [row["repeat"] for row in rows]==list(range(6))
+           and all(timing(r["load"]) and len(r["cases"])==12 for r in rows),
+           "Incomplete saved history or timings")
+    cases = [c for row in rows for c in row["cases"]]
+    _check(len({c["start"] for c in cases})==72 and all(
+        sum((c["width"],c["count"])==(w,n) for c in cases)==8
+        for w in (16,64,256) for n in (8,64,256)),"Mismatched question schedules")
+    for c in cases:
+        _check(0<=c["start"]<=env["bytes"]-c["width"]-c["count"] and
+               c["ordinary"]==c["restored"] and c["ordinary"]["sha256"]==c["shortcut"] and
+               len(c["shortcut"])==len(c["ordinary"]["scores"])==64,
+               "Changed output or logits after reopening")
+    report = dict(answers=len(cases),positions=sum(c["width"]+c["count"]-1 for c in cases),
+                  saved_bytes=env["saved_bytes"],index_bytes=env["index_bytes"])
+    for name in ("wall","cpu"):
+        k = name+"_ns"
+        total = env["initial"][k]
+        load = median(r["load"][k] for r in rows)
+        report[name] = dict(initial_seconds=total/1e9,write_ms=env["write"][k]/1e6,
+                            reload_ms=load/1e6,ratio=total/load)
+    return report
 
 
 def summarize_quotes(env,rows):

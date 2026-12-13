@@ -12,6 +12,7 @@ from .data import wikitext
 from .generate import load
 from .latency import single_thread
 from .stream import Stream
+from .prefix import answer as decode
 
 
 def windows(n,seed):
@@ -30,22 +31,7 @@ def windows(n,seed):
 def answer(stream, question, count, certify):
     start = time.perf_counter_ns()
     cpu = time.thread_time_ns()
-    result = bytearray()
-    skipped = 0
-    with stream.trial(len(question)+count-1):
-        stream.continuation.start_prompt()
-        scores = stream.feed(question)
-        for i in range(count):
-            x = int(scores.argmax())
-            if certify and count-i>1:
-                tail = stream.continuation.certified_tail(count-i)
-                if tail and x==tail[0]:
-                    result.extend(tail)
-                    skipped = len(tail)-1
-                    break
-            result.append(x)
-            if i+1<count:
-                scores = stream.feed(bytes([x]))
+    result,skipped = decode(stream,question,count,certify)
     spent = time.thread_time_ns()-cpu
     elapsed = time.perf_counter_ns()-start
     return bytes(result),dict(cpu_ns=spent,wall_ns=elapsed,skipped=skipped)
@@ -88,17 +74,22 @@ def measure(model, library, data, seed):
     return prefix,rows
 
 
+def history(calgary,recipe):
+    corpus,metadata = wikitext(torch.device("cpu"))
+    if metadata!=recipe["corpus"]:
+        raise ValueError("Expected matching training metadata")
+    parts = {part:corpus[part].numpy().tobytes() for part in ("validation","test")}
+    for name in ("book1","book2","news"):
+        parts[name] = (calgary/name).read_bytes()
+    data = b"".join(parts.values())[:4_000_000]
+    return data,parts
+
+
 def evaluate(checkpoint,library,calgary):
     with single_thread(library) as threads:
         model = load(checkpoint)
-        corpus,metadata = wikitext(torch.device("cpu"))
         recipe = json.loads(checkpoint.with_suffix(".json").read_text())
-        if metadata!=recipe["corpus"]:
-            raise ValueError("Expected matching training metadata")
-        parts = {part:corpus[part].numpy().tobytes() for part in ("validation","test")}
-        for name in ("book1","book2","news"):
-            parts[name] = (calgary/name).read_bytes()
-        data = b"".join(parts.values())[:4_000_000]
+        data,parts = history(calgary,recipe)
         seed = 88471
         elapsed,rows = measure(model,library,data,seed)
         env = dict(task="quotes",seeds=[seed],torch=str(torch.__version__),threads=threads,

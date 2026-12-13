@@ -1,0 +1,1833 @@
+{
+  "env": {
+    "task": "transfer_scale",
+    "seeds": [
+      37,
+      101,
+      149
+    ],
+    "torch": "2.15.0",
+    "panels": {
+      "known": {
+        "questions": 216,
+        "sha256": "cb728744fa4a14d76c1467cef9a3a95d3bc5ee10a22a0d0ea9f80ee2e315fefc",
+        "forms": 12
+      },
+      "renamed": {
+        "questions": 216,
+        "sha256": "c988def2cf4ba201d711245ba090b1532504a4ac06aa1ef0987b3ae619fac10e",
+        "forms": 12
+      },
+      "new_phrasing": {
+        "questions": 864,
+        "sha256": "b46a1aec616255f9cf1b832b3d9d19c9508145236e8025975930a8d126dae6f3",
+        "forms": 12
+      },
+      "different_initials": {
+        "questions": 2592,
+        "sha256": "f9713ee51b07e42eef308de52febe139400d0fd1db4834429b3c13cdc3425233",
+        "forms": 36
+      }
+    },
+    "lr": 0.0015,
+    "encoders": {
+      "recurrent_tree/360960/silu": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414",
+      "recurrent_tree/11150848/silu": "0551ca8270b2d0f4ae6bdd2776ab175d9e24607e4b05d0735a0e7efd9f46168a",
+      "recurrent_tree/11150848/boundary": "c987c6f027c523d28c393afc5e61d2223cb9036157b0b6f9b0d498aed674957c",
+      "recurrent_tree/11150848/signed": "09658d57f5d5b050f71b7bf0c7f6bc32ee203afdf1f1414a602a98bed554887b",
+      "two_rate/11165952/silu": "9ec1823e7391795bb9928f735a6fa7a468cae7c24f2e27aded1900bebee7ad9d",
+      "two_rate/100039040/silu": "4e4364ec0508069e8e5bf84f20254d6144636c77df65588e880f3f862ef30d13",
+      "recurrent_tree/360960/lattice": "ef8f80f9d483055a0525790b9430440d653370500d609254b8cad5da94ba29d6",
+      "recurrent_tree/360960/normalized": "e255cf067f046500e71a0581310b19a1b9c0869449c3eeb1f48847daccaa448a",
+      "recurrent_tree/360960/sensitivity": "f475da2e1372aba2ad744343290ef2fb858a29fb8b125bcf5163ef3cb7ce0ead",
+      "recurrent_tree/360960/retuned": "c3e0037d49af2aa6251b0a5db6e2173e01d40755c9fe8fef7bd242f36e4698c2"
+    },
+    "readers": {
+      "37": {
+        "seed": 37,
+        "parameters": 303936,
+        "draws": "4d4d5f457d7b1e844a601518c7d8f3ada4b9c1fccbe2fdda104d875cf20b322d",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 160,
+        "correct": 36,
+        "loss": 0.0054514
+      },
+      "101": {
+        "seed": 101,
+        "parameters": 303936,
+        "draws": "959f912d4a82bedfff20218ea62ceb8bb6d8915eab702c9c923ee9dfa3ebffeb",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 130,
+        "correct": 36,
+        "loss": 0.0101455
+      },
+      "149": {
+        "seed": 149,
+        "parameters": 303936,
+        "draws": "f882ab7cf1558ed20dd1065803e60230e91181470d14b1a81fe40ea38e977938",
+        "steps": 160,
+        "batch": 24,
+        "training": 180,
+        "validation": 36,
+        "unique": 180,
+        "selected": 150,
+        "correct": 36,
+        "loss": 0.0092994
+      }
+    },
+    "references": {
+      "known": [
+        {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        }
+      ],
+      "renamed": [
+        {
+          "correct": 103,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f0edb35735b194bbbb2aa50cb26880826908aed441deb4a843366e77c2c61ed3"
+        },
+        {
+          "correct": 111,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "2951c5865906ac56ebb904e34d65b681fcece13836481aae28c2f9d513a7d279"
+        },
+        {
+          "correct": 82,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "60be3c563e0ee1d1bbeedcbb412963c96b32bc8f9daa36cfd13f22af0ec6ba38"
+        }
+      ],
+      "new_phrasing": [
+        {
+          "correct": 432,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "9cb30911432d1f3a736b55325f98500aee2cda6a1b2bc58db59718bc9aa1114d"
+        },
+        {
+          "correct": 576,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "325c32ecef4ec225642bef991133081d539d32829398ee746b3a1168206b370d"
+        },
+        {
+          "correct": 338,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f8f659c027bb57c025e53f86de143c6682c3a5fe7203412b69b1f41756d7a202"
+        }
+      ],
+      "different_initials": [
+        {
+          "correct": 936,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "25e2b3db784078bea021a77577782544b26a198007671c0c4e106fb9e72d25a0"
+        },
+        {
+          "correct": 936,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "feb792e906bdc257050ebaf35c879b390fe6baecdbf7ed4b6ed5c90a3317bd56"
+        },
+        {
+          "correct": 857,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f70bbdf5a794beab7a97b6fd3b950b629a5706cca0aae4c2e7189714070fa04c"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "encoder": "recurrent_tree/360960/silu",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 197,
+          "gained": 94,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 0,
+          "lost": 216,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/silu",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 197,
+          "gained": 86,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 216,
+          "lost": 432,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/silu",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 184,
+          "gained": 103,
+          "lost": 1,
+          "missing": 4,
+          "digest": "5dc580da9f627c3874ba97c0bb891f2f9b0ac518bfa6d09e4bf8c088fe42c123",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 728,
+          "gained": 228,
+          "lost": 357,
+          "missing": 0,
+          "digest": "04454af6f9e9defac6fd759384d43e19d00146a9d9810366c0116f83d981c56e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 65
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/silu",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 72,
+          "lost": 16,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f341460f4265345cc22bf560fe0b96c09db4a575b15fac11efef7d29412e7f80",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 864,
+          "gained": 288,
+          "lost": 360,
+          "missing": 0,
+          "digest": "c3245d6a80db1a2ea4fad00be246c82231c3bdd1a4eea61bb724fca26960ad48",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 12,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/silu",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 86,
+          "lost": 38,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "f341460f4265345cc22bf560fe0b96c09db4a575b15fac11efef7d29412e7f80",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 864,
+          "gained": 360,
+          "lost": 432,
+          "missing": 0,
+          "digest": "c3245d6a80db1a2ea4fad00be246c82231c3bdd1a4eea61bb724fca26960ad48",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 12,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/silu",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 146,
+          "gained": 65,
+          "lost": 1,
+          "missing": 4,
+          "digest": "cc1c1e83dc82132b3f95be6779ec58a0062a0f5209a0a2c0668fc510f4fb7ef6",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 65,
+          "digest": "4cf8845c05484f89803525f3652572d44e1a6f1b7e8529129eb54e002a2e5b9b",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 797,
+          "gained": 516,
+          "lost": 576,
+          "missing": 130,
+          "digest": "cb331346afa43fab7a2ec412bde7adbb910a6019022543cd9d7d21257e5b2752",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 12,
+            "both": 2,
+            "strict_correct": 122
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/boundary",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 72,
+          "lost": 16,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 144,
+          "lost": 288,
+          "missing": 0,
+          "digest": "a6639da428732d7f20197ecb1c256650063d38933f2e0d0308349eac5e266e09",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 11,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/boundary",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 86,
+          "lost": 38,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 216,
+          "lost": 360,
+          "missing": 0,
+          "digest": "a6639da428732d7f20197ecb1c256650063d38933f2e0d0308349eac5e266e09",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 11,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/boundary",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 146,
+          "gained": 65,
+          "lost": 1,
+          "missing": 4,
+          "digest": "cc1c1e83dc82132b3f95be6779ec58a0062a0f5209a0a2c0668fc510f4fb7ef6",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 774,
+          "gained": 345,
+          "lost": 428,
+          "missing": 26,
+          "digest": "40f071138d58e7a63eeb26bf0c0f5a938b2d09039088ed058382ed4ceed5b407",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 11,
+            "both": 2,
+            "strict_correct": 122
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/signed",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 94,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 144,
+          "lost": 288,
+          "missing": 0,
+          "digest": "6362775e885558d60de8fcd6bda3697b0b47aaa9fe28e4367f49144cd46c023f",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/signed",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 86,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 144,
+          "lost": 288,
+          "missing": 0,
+          "digest": "6362775e885558d60de8fcd6bda3697b0b47aaa9fe28e4367f49144cd46c023f",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/11150848/signed",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 168,
+          "gained": 87,
+          "lost": 1,
+          "missing": 4,
+          "digest": "fab52326b5918a0545467232cd20293eaf983d80526f56a7b9bb7b1de7b02723",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 789,
+          "gained": 288,
+          "lost": 356,
+          "missing": 13,
+          "digest": "57064dd39a2e8d3a58db407a474ba9f3ad5380365796ff67b85f9d0c33706aa3",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 1,
+            "strict_correct": 65
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/11165952/silu",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 72,
+          "lost": 16,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 0,
+          "lost": 216,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/11165952/silu",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 86,
+          "lost": 38,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 216,
+          "lost": 432,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/11165952/silu",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 146,
+          "gained": 65,
+          "lost": 1,
+          "missing": 4,
+          "digest": "cc1c1e83dc82132b3f95be6779ec58a0062a0f5209a0a2c0668fc510f4fb7ef6",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 728,
+          "gained": 228,
+          "lost": 357,
+          "missing": 0,
+          "digest": "04454af6f9e9defac6fd759384d43e19d00146a9d9810366c0116f83d981c56e",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 65
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/100039040/silu",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 94,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 360,
+          "lost": 0,
+          "missing": 0,
+          "digest": "d6655dd061dcaa8e522577e322a17ef8e203d5af48ef5c100ce8e8d779eb0af4",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 288,
+          "lost": 432,
+          "missing": 0,
+          "digest": "7fe6977e1faf83c6b7e6091dee00fc2c449f36cdeb8a369b3d65b3b935c38850",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 0,
+            "strict_correct": 0
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/100039040/silu",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 86,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 288,
+          "lost": 72,
+          "missing": 0,
+          "digest": "d6655dd061dcaa8e522577e322a17ef8e203d5af48ef5c100ce8e8d779eb0af4",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 792,
+          "gained": 216,
+          "lost": 360,
+          "missing": 0,
+          "digest": "7fe6977e1faf83c6b7e6091dee00fc2c449f36cdeb8a369b3d65b3b935c38850",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 0,
+            "strict_correct": 0
+          }
+        }
+      }
+    },
+    {
+      "encoder": "two_rate/100039040/silu",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 168,
+          "gained": 87,
+          "lost": 1,
+          "missing": 4,
+          "digest": "fab52326b5918a0545467232cd20293eaf983d80526f56a7b9bb7b1de7b02723",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 704,
+          "gained": 372,
+          "lost": 6,
+          "missing": 65,
+          "digest": "52c20776a3fbefef65660c1b5840c41f84da4a0ce95518cd8ebd58b916cc54bd",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 747,
+          "gained": 459,
+          "lost": 569,
+          "missing": 104,
+          "digest": "9dd18ab14ba0f62c66b1c2c98a3413623e756d2f29698918a32a2f6a72a52344",
+          "attribution": {
+            "forms": 36,
+            "word": 7,
+            "field": 11,
+            "both": 0,
+            "strict_correct": 0
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/lattice",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 197,
+          "gained": 94,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 360,
+          "lost": 0,
+          "missing": 0,
+          "digest": "5ef29b93241371ba3d94a41db14ee7cb9ca5e1ea4a1a64c6928d912c685c28d1",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 936,
+          "gained": 288,
+          "lost": 288,
+          "missing": 0,
+          "digest": "9e186cad531239e9c65c399950ed3798d6c7ca14c642277816cda91f9161903a",
+          "attribution": {
+            "forms": 36,
+            "word": 5,
+            "field": 13,
+            "both": 3,
+            "strict_correct": 216
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/lattice",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 197,
+          "gained": 86,
+          "lost": 0,
+          "missing": 0,
+          "digest": "f4010330a6464457771fa0a6d38c5cd46769a7bd5aabcb0d521cfdd5f5758eae",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 288,
+          "lost": 72,
+          "missing": 0,
+          "digest": "5ef29b93241371ba3d94a41db14ee7cb9ca5e1ea4a1a64c6928d912c685c28d1",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 936,
+          "gained": 144,
+          "lost": 144,
+          "missing": 0,
+          "digest": "9e186cad531239e9c65c399950ed3798d6c7ca14c642277816cda91f9161903a",
+          "attribution": {
+            "forms": 36,
+            "word": 5,
+            "field": 13,
+            "both": 3,
+            "strict_correct": 216
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/lattice",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 184,
+          "gained": 103,
+          "lost": 1,
+          "missing": 4,
+          "digest": "5dc580da9f627c3874ba97c0bb891f2f9b0ac518bfa6d09e4bf8c088fe42c123",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 704,
+          "gained": 372,
+          "lost": 6,
+          "missing": 52,
+          "digest": "d24caa1e79d8bed04190282d78679973e22d38d0be42c1237b3072e390c483ac",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 933,
+          "gained": 360,
+          "lost": 284,
+          "missing": 0,
+          "digest": "6a09ea478fdd7f5298f8e6477eda08c279f59357715cc980f8961c961f1fc55c",
+          "attribution": {
+            "forms": 36,
+            "word": 5,
+            "field": 13,
+            "both": 3,
+            "strict_correct": 209
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/normalized",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 72,
+          "lost": 16,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 72,
+          "lost": 288,
+          "missing": 0,
+          "digest": "c15416b9253bd9ade74f373012b8f4e1ad38fff79a5f5491556b4ce44be7e855",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/normalized",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 86,
+          "lost": 38,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 144,
+          "lost": 360,
+          "missing": 0,
+          "digest": "c15416b9253bd9ade74f373012b8f4e1ad38fff79a5f5491556b4ce44be7e855",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/normalized",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 146,
+          "gained": 65,
+          "lost": 1,
+          "missing": 4,
+          "digest": "cc1c1e83dc82132b3f95be6779ec58a0062a0f5209a0a2c0668fc510f4fb7ef6",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 723,
+          "gained": 294,
+          "lost": 428,
+          "missing": 0,
+          "digest": "dcd2cd954075adf13e98fa0d683a74933abc5020884c7d21d63f82ddf6840011",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 65
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/sensitivity",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 72,
+          "lost": 16,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 0,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 0,
+          "lost": 216,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/sensitivity",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 159,
+          "gained": 86,
+          "lost": 38,
+          "missing": 0,
+          "digest": "fbba595069f60e148b7dcddff85b3a5ecb16789709b34d24691b52197c20e19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 720,
+          "gained": 288,
+          "lost": 144,
+          "missing": 0,
+          "digest": "4c53239312178e1e937028b255486895d7e50726160c4feac16151f5c746dd19",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 720,
+          "gained": 216,
+          "lost": 432,
+          "missing": 0,
+          "digest": "085ec8f920469cc14be1b78efabf51d045a2bc2b6277b14dc56f366225bdf72e",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 72
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/sensitivity",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 146,
+          "gained": 65,
+          "lost": 1,
+          "missing": 4,
+          "digest": "cc1c1e83dc82132b3f95be6779ec58a0062a0f5209a0a2c0668fc510f4fb7ef6",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 9,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 632,
+          "gained": 300,
+          "lost": 6,
+          "missing": 52,
+          "digest": "68cd52795d6a52b65187b60ebc6ff3d05a036a8727cd56089952f9fbfcbca5fa",
+          "attribution": {
+            "forms": 12,
+            "word": 9,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 728,
+          "gained": 228,
+          "lost": 357,
+          "missing": 0,
+          "digest": "04454af6f9e9defac6fd759384d43e19d00146a9d9810366c0116f83d981c56e",
+          "attribution": {
+            "forms": 36,
+            "word": 9,
+            "field": 10,
+            "both": 1,
+            "strict_correct": 65
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/retuned",
+      "seed": 37,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 94,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 360,
+          "lost": 0,
+          "missing": 0,
+          "digest": "d6655dd061dcaa8e522577e322a17ef8e203d5af48ef5c100ce8e8d779eb0af4",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 936,
+          "gained": 288,
+          "lost": 288,
+          "missing": 0,
+          "digest": "2e72dec04b485f2b39125accb05a830e30e20682c1cf2dbc21d21d17dfb088c9",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 13,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/retuned",
+      "seed": 101,
+      "scores": {
+        "known": {
+          "correct": 216,
+          "gained": 0,
+          "lost": 0,
+          "missing": 0,
+          "digest": "a01d4c3eaefb30d4ab88d24b3d49e7abc86098475857d24974bdcc3c2b25ff3e"
+        },
+        "renamed": {
+          "correct": 181,
+          "gained": 86,
+          "lost": 16,
+          "missing": 0,
+          "digest": "828fa8a6b3413a8aef9219cca12fedd26cd0a363c70975e0648bac4d5ff5b19c",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 144
+          }
+        },
+        "new_phrasing": {
+          "correct": 792,
+          "gained": 288,
+          "lost": 72,
+          "missing": 0,
+          "digest": "d6655dd061dcaa8e522577e322a17ef8e203d5af48ef5c100ce8e8d779eb0af4",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 576
+          }
+        },
+        "different_initials": {
+          "correct": 936,
+          "gained": 360,
+          "lost": 360,
+          "missing": 0,
+          "digest": "2e72dec04b485f2b39125accb05a830e30e20682c1cf2dbc21d21d17dfb088c9",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 13,
+            "both": 2,
+            "strict_correct": 144
+          }
+        }
+      }
+    },
+    {
+      "encoder": "recurrent_tree/360960/retuned",
+      "seed": 149,
+      "scores": {
+        "known": {
+          "correct": 203,
+          "gained": 0,
+          "lost": 0,
+          "missing": 4,
+          "digest": "b48e046ceebc5426b4bdc2be11dad0ce7f6aa983dd8184e5f7f472f6b1585760"
+        },
+        "renamed": {
+          "correct": 168,
+          "gained": 87,
+          "lost": 1,
+          "missing": 4,
+          "digest": "fab52326b5918a0545467232cd20293eaf983d80526f56a7b9bb7b1de7b02723",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 10,
+            "both": 8,
+            "strict_correct": 131
+          }
+        },
+        "new_phrasing": {
+          "correct": 704,
+          "gained": 372,
+          "lost": 6,
+          "missing": 65,
+          "digest": "52c20776a3fbefef65660c1b5840c41f84da4a0ce95518cd8ebd58b916cc54bd",
+          "attribution": {
+            "forms": 12,
+            "word": 8,
+            "field": 11,
+            "both": 8,
+            "strict_correct": 488
+          }
+        },
+        "different_initials": {
+          "correct": 877,
+          "gained": 459,
+          "lost": 439,
+          "missing": 104,
+          "digest": "d6a8c310279bc082d5daa29fec7aff56c1a774a4a03cc77f3c81b479d370992e",
+          "attribution": {
+            "forms": 36,
+            "word": 8,
+            "field": 13,
+            "both": 2,
+            "strict_correct": 130
+          }
+        }
+      }
+    }
+  ]
+}

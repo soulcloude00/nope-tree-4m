@@ -28,6 +28,22 @@ struct Table {
         return (low ^ (low >> 32)) % head.size();
     }
 
+    // Position t indexes the preceding width bytes. Any position earlier
+    // than n-span is already unreachable on the first subsequent query.
+    void index(const Byte *data, Pos n) {
+        const Pos span = Pos(previous.size());
+        if (n < width || span <= width) return;
+        const Pos first = std::max(width, n > span ? n - span : 0);
+        Pos slot = first % span;
+        for (Pos t = first; t < n; ++t) {
+            Pos &last = head[bucket(data + t - width)];
+            previous[slot] = last;
+            last = t;
+            if (++slot == span) slot = 0;
+        }
+        pending = bucket(data + n - width);
+    }
+
     Pos step(const Byte *text, Pos horizon, Pos t) {
         if (t + 1 < width || previous.size() <= width) return 0;
         if (t >= width) {
@@ -150,6 +166,17 @@ void reader_restore(Reader *r) {
         r->journal.pop_back();
     }
     r->limit = 0;
+}
+
+// Recreate a fresh index using only the supplied bytes. Successor lookups
+// have no persistent side effects once the pending bucket has been noted.
+int reader_index(Reader *r, const Byte *data, std::size_t n) {
+    if (!r || !data || !n || r->end || r->limit || n > r->horizon) return 0;
+    std::memcpy(r->text.data(),data,n);
+    std::memcpy(r->text.data()+r->horizon,data,std::min(n,std::size_t(16)));
+    for (Table &t : r->tables) t.index(data, Pos(n));
+    r->end = Pos(n);
+    return 1;
 }
 
 int reader_feed(Reader *r, const Byte *data, std::size_t n, Byte *output) {

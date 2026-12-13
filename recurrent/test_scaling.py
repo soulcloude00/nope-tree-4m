@@ -234,3 +234,90 @@ def test_certified_quotes_reproduce_the_same_history_schedule_and_answer_hashes(
     data["rows"][0]["shortcut"]["sha256"] = "e"*64
     with pytest.raises(ValueError,match="greedy"):
         summarize(data)
+
+
+def test_recurrent_cells_use_the_same_reference_text_and_training_budgets():
+    data = archive("cells")
+    prior = archive("continuations")
+    scores = summarize(data)
+    assert len(scores)==6 and data["env"]["corpus"]==prior["env"]["corpus"]
+    for old,new in zip(prior["rows"],data["rows"][:2],strict=True):
+        assert old["training"]==new["training"]
+        for split in ("validation","test"):
+            for mode,original in old[split]["scores"].items():
+                for k in ("bpb","correct"):
+                    assert new[split]["scores"][mode][k]==original[k]
+    new = archive("retuning")
+    assert data["env"]["corpus"]==new["env"]["corpus"]
+    retuned = data["rows"][-1]
+    assert new["env"]["training"]==retuned["training"]
+    ablation = summarize(new)
+    for row in new["rows"]:
+        split = row["split"]
+        for k in ("bpb","correct"):
+            assert row["scores"]["trained"][k]==retuned[split]["scores"]["base"][k]
+        assert ablation[split]["trained"]["bpb"] < min(
+            item["bpb"] for key,item in ablation[split].items() if key!="trained")
+        assert all(r[split]["scores"]["base"]["bpb"]>row["scores"]["trained"]["bpb"]
+                   for r in data["rows"][:-1])
+    new["rows"][0]["scores"]["four"]["changed"] = 0
+    with pytest.raises(ValueError,match="Unpaired"):
+        summarize(new)
+
+
+def targets_by_hash():
+    return {r["training"]["sha256"]:r for name in ("cells","continuations_large","local11m")
+            for r in archive(name)["rows"]}
+
+
+def test_cpu_scaling_and_all_frozen_encoders_reuse_their_references():
+    data = archive("local11m")
+    scores = summarize(data)
+    assert len(scores)==3 and data["env"]["corpus"]==archive("cells")["env"]["corpus"]
+    assert {r["training"]["lr"] for r in data["rows"]}=={.001}
+    assert {r["training"]["width"] for r in data["rows"]}=={512}
+    assert {r["training"]["layers"] for r in data["rows"]}=={4}
+    assert archive("reopen11m")["env"]["checkpoint"]==data["rows"][0]["training"]["sha256"]
+    for split in ("validation","test"):
+        for mode in ("base","mixture"):
+            values = [r[split]["scores"][mode]["bpb"] for r in data["rows"]]
+            assert values[0]<values[1]<values[2]
+    reference = archive("transfer")
+    report = archive("transfer_scale")
+    env = report["env"]
+    targets = targets_by_hash()
+    for name,digest in env["encoders"].items():
+        cell = targets[digest]
+        assert name=="/".join([cell["training"]["model"],str(cell["parameters"]),
+                               cell["training"].get("readout","silu")])
+    assert env["panels"]==reference["env"]["panels"]
+    originals = {row["seed"]:row for row in reference["rows"] if row["family"]=="recurrent"}
+    for i,seed in enumerate(env["seeds"]):
+        row = originals[seed]
+        assert row["reader"]==env["readers"][str(seed)]
+        by_panel = next(r["scores"] for r in report["rows"]
+                        if r["seed"]==seed and r["encoder"]=="recurrent_tree/360960/silu")
+        for k,x in row["scores"].items():
+            assert env["references"][k][i]==x["base"]
+            assert by_panel[k]==x["both"]
+    results = summarize(report)
+    assert len(results)==10 and all(x["renamed"]["strict"]==419 for x in results.values())
+
+
+def test_native_latency_is_paired_and_uses_the_trained_models():
+    report = archive("latency")
+    targets = targets_by_hash()
+    assert report["env"]["corpus"]==archive("cells")["env"]["corpus"]["test"]
+    for row in report["rows"]:
+        run = targets[row["checkpoint"]]
+        assert run["parameters"]==row["parameters"]
+        assert run["training"].get("readout","silu")==row["readout"]
+    results = summarize(report)
+    assert len(results)==4
+    for item in results.values():
+        assert item["tail"]["total"]==1024 and item["prefix"]["total"]==65536
+        for part in item.values():
+            assert part["disagree"]==0 and part["max_logit_error"]<4e-5
+    report["rows"][1]["trials"][1]["sha256"] = "e"*64
+    with pytest.raises(ValueError,match="Unmatched"):
+        summarize(report)

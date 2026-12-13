@@ -39,6 +39,11 @@ struct Bank {
             if (q > 0) score[j] += softplus(std::log(m/(1-m)) + ratio);
             peak = std::max(peak, score[j]);
         }
+        refresh(peak);
+        return gain;
+    }
+
+    void refresh(double peak) {
         double normalizer = std::exp(-peak), numerator = 0;
         for (int j = 0; j < int(score.size()); ++j) {
             const double w = std::exp(score[j] - peak);
@@ -46,7 +51,6 @@ struct Bank {
             normalizer += w;
         }
         mean = numerator / normalizer;
-        return gain;
     }
 };
 
@@ -148,6 +152,17 @@ struct Continuation : Forecast {
         return ((key * 0x9e3779b97f4a7c15ULL) >> 32) % head.size();
     }
 
+    void insert(Byte x) {
+        if (end >= 4) {
+            Pos &start = head[bucket()];
+            previous[end % horizon] = start;
+            start = end;
+        }
+        text[end % horizon] = x;
+        key = (key << 8) | x;
+        ++end;
+    }
+
     void step(Byte x, const float *past, const float *lp, float *by_length, float *by_info,
               float *mixture, float *cursor) {
         if (leader) {
@@ -177,14 +192,7 @@ struct Continuation : Forecast {
             const Pos at = end % horizon, k = bucket();
             journal.push_back({k, head[k], previous[at], text[at]});
         }
-        if (end >= 4) {
-            Pos &start = head[bucket()];
-            previous[end % horizon] = start;
-            start = end;
-        }
-        text[end % horizon] = x;
-        key = (key << 8) | x;
-        ++end;
+        insert(x);
         if (end <= 4) return;
 
         // Hashes only select locations to check. Verify every matched byte.
@@ -305,6 +313,43 @@ std::size_t continuation_certified(const Continuation *s, Byte *out, std::size_t
         for (std::size_t j=0; j<count; ++j) out[j] = s->text[(s->leader+j)%s->horizon];
     }
     return count;
+}
+
+// A marked cursor question never needs the last forecast, any multi-source
+// bank or the old leader. The global cursor banks do survive that boundary.
+// Export their log weights plus the cached means, never raw structs or pointers.
+int continuation_tracking(const Continuation *s, double *out, std::size_t count) {
+    if (!s || !out || s->limit || s->origin || s->prompt_bank ||
+        s->end > s->horizon || count != s->tracking.size()*10) return 0;
+    for (const Bank &bank : s->tracking) {
+        for (double v : bank.score) *out++ = v;
+        *out++ = bank.mean;
+    }
+    return 1;
+}
+
+// Only for cursor histories. A marked question or a deliberately cold
+// restart has no preceding forecast. Multi-source banks are not restored.
+int continuation_index(Continuation *s, const Byte *data, std::size_t n,
+                       const double *stats, std::size_t count) {
+    if (!s || !data || !n || n > s->horizon || !stats || s->end || s->limit ||
+        count != s->tracking.size()*10) return 0;
+    auto banks = s->tracking;
+    for (Bank &bank : banks) {
+        double peak = 0.;
+        for (double &v : bank.score) {
+            v = *stats++;
+            if (!std::isfinite(v)) return 0;
+            peak = std::max(peak,v);
+        }
+        bank.refresh(peak);
+        const double m = *stats++;
+        if (!(m >= 0 && m <= 1 && std::abs(m-bank.mean) < 1e-12)) return 0;
+        bank.mean = m;
+    }
+    s->tracking = banks;
+    for (std::size_t i = 0; i < n; ++i) s->insert(data[i]);
+    return 1;
 }
 
 std::size_t continuation_storage(const Continuation *state) {

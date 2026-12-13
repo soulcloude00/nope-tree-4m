@@ -66,6 +66,12 @@ initials the combined rule fell back to the original 35.1%. On a separate
 steps with a forced winner preserved all 72 generated answers and cut
 median paired response time by a factor of 3.23 on a resident history.
 
+**[Reopening a saved history](recurrent/opening.md).** At 11M parameters,
+the CPU model needed a 10,352-byte state file and the original four million
+bytes. Median reopening took 104 ms with local files cached and weights
+loaded. The first full pass took 410 s. A separate 299 ms approximate
+first pass changed seven of 72 generated answers.
+
 ## Core Idea
 
 For a fixed query in the indexed coordinates, a min/max box gives the bound

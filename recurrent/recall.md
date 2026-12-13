@@ -379,8 +379,12 @@ Use the [Calgary inputs](scaling.md) and the native library for this test.
 
 ```sh
 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 python -m recurrent.quotes \
-  --library recurrent/local/memory.so --write recurrent/local/quotes.json
+  --library recurrent/local/native.so --write recurrent/local/quotes.json
 ```
+
+For a stored history, [saving the minimum state for a new question](opening.md)
+allows the native model to rebuild its indexes from the original bytes.
+A separate approximate mode can open an existing file without a prior save.
 
 ## Reproduction
 
