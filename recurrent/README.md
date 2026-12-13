@@ -47,8 +47,9 @@ raw bytes. The Qwen and Gemma experiments use their own tokenizers.
 
 [Growing Bit to 475M](pretrain/README.md) reduced test loss to 1.5304
 bits per byte on a FineWeb-Edu subset. The 11M parent continued on the
-same text reached 1.5749. This is a short document-training experiment.
-The browser demo still uses smaller dialogue weights.
+same text reached 1.5749. Further [training on TinyStories](pretrain/README.md#what-changed-after-training-on-stories)
+lowered story loss by 23.8% and raised FineWeb loss by 2.4%. The larger
+checkpoint struggled in chat. The browser demo uses smaller dialogue weights.
 
 ## Try a local continuation
 

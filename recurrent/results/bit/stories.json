@@ -1,0 +1,261 @@
+{
+  "run": {
+    "parent": "83639e7ef5828e3479736da0e98022230b6fcf0ca5102b145d06d81e3dbc3b7b",
+    "corpus": {
+      "dataset": "roneneldan/TinyStories",
+      "revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "file": "data/train-00000-of-00004-2d5a1467fff1081b.parquet",
+      "bytes": 248731111,
+      "sha256": "77cf780cebe52b6e83e3a2ac84bc56d8059363113e41d17a023f1d8b2ed0fc0b",
+      "splits": {
+        "train": {
+          "documents": 75083,
+          "bytes": 67108865,
+          "sha256": "ea5f1fff0355e4ccc4137a95475570a993e6fabceda67f5f43b59971a7c36e53"
+        },
+        "validation": {
+          "documents": 282,
+          "bytes": 262145,
+          "sha256": "085ea00adf22554e686cfb2d626a53fbe0b4dc8c87241d30defbead119631d3f"
+        },
+        "test": {
+          "documents": 297,
+          "bytes": 262145,
+          "sha256": "4b4a8c06d290819c0ac8018a5a8ef8e2918b42a56db530ed2139a5c4c4f0a6e9"
+        }
+      }
+    },
+    "depth": 2,
+    "lr": 0.00016,
+    "seed": 1729,
+    "trainable": 47590144,
+    "batch": 32,
+    "length": 512,
+    "replay": 8,
+    "steps": 800,
+    "trace": [
+      {
+        "step": 1,
+        "bpb": 1.6378385953434664,
+        "seconds": 15.63
+      },
+      {
+        "step": 25,
+        "bpb": 1.5530242045194669,
+        "seconds": 17.769
+      },
+      {
+        "step": 100,
+        "bpb": 1.4780532797003338,
+        "seconds": 24.453
+      },
+      {
+        "step": 200,
+        "bpb": 1.419105955531069,
+        "seconds": 33.365
+      },
+      {
+        "step": 300,
+        "bpb": 1.388503390153765,
+        "seconds": 42.28
+      },
+      {
+        "step": 400,
+        "bpb": 1.3557604250141069,
+        "seconds": 51.196
+      },
+      {
+        "step": 500,
+        "bpb": 1.3303018194482732,
+        "seconds": 60.114
+      },
+      {
+        "step": 600,
+        "bpb": 1.3245247433438345,
+        "seconds": 69.032
+      },
+      {
+        "step": 700,
+        "bpb": 1.3142093064967557,
+        "seconds": 77.951
+      },
+      {
+        "step": 800,
+        "bpb": 1.3094935146928735,
+        "seconds": 86.87
+      }
+    ],
+    "storage": "bfloat16",
+    "optimizer_saved": false,
+    "order_sha256": "5a89402664126e53f7132994ea77f01f95d56490d82357da1a7cc33fe0107226",
+    "replay_sha256": "1bca741323e143c90e2bd7f3a7a92bd9f88df8ecb7eb1ae2e53c7efa7ed24715",
+    "before": {
+      "original": {
+        "validation": {
+          "targets": 524288,
+          "bpb": 1.5239785292834107,
+          "correct_bits": 3935445
+        },
+        "test": {
+          "targets": 524288,
+          "bpb": 1.5303724094696023,
+          "correct_bits": 3933534
+        }
+      },
+      "additional": {
+        "validation": {
+          "targets": 262144,
+          "bpb": 1.654814339431284,
+          "correct_bits": 1955153
+        },
+        "test": {
+          "targets": 262144,
+          "bpb": 1.6331853044460847,
+          "correct_bits": 1957508
+        }
+      },
+      "seen": {
+        "targets": 524288,
+        "bpb": 1.5009210626732759
+      }
+    },
+    "after": {
+      "original": {
+        "validation": {
+          "targets": 524288,
+          "bpb": 1.5595378876818482,
+          "correct_bits": 3929732
+        },
+        "test": {
+          "targets": 524288,
+          "bpb": 1.5672848202281955,
+          "correct_bits": 3928003
+        }
+      },
+      "additional": {
+        "validation": {
+          "targets": 262144,
+          "bpb": 1.2553559933754257,
+          "correct_bits": 1991819
+        },
+        "test": {
+          "targets": 262144,
+          "bpb": 1.2443156930143846,
+          "correct_bits": 1993141
+        }
+      }
+    },
+    "targets": {
+      "additional": 9830400,
+      "replayed": 3276800
+    },
+    "sha256": "51152e479f3d200d0153d8475b2e54c7bdc846ae82d3396a3d7e3f92f2f4979c",
+    "seconds": 94.077
+  },
+  "external_token_counts": [
+    {
+      "version": "0.23.3",
+      "tokenizer": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "stream": "ea5f1fff0355e4ccc4137a95475570a993e6fabceda67f5f43b59971a7c36e53",
+      "order_sha256": "5a89402664126e53f7132994ea77f01f95d56490d82357da1a7cc33fe0107226",
+      "windows": 19200,
+      "length": 512,
+      "bytes": 9830400,
+      "windows_with_replacement": 58,
+      "tokens": 2340705,
+      "name": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+    },
+    {
+      "version": "0.23.3",
+      "tokenizer": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "stream": "ea5f1fff0355e4ccc4137a95475570a993e6fabceda67f5f43b59971a7c36e53",
+      "order_sha256": "5a89402664126e53f7132994ea77f01f95d56490d82357da1a7cc33fe0107226",
+      "windows": 19200,
+      "length": 512,
+      "bytes": 9830400,
+      "windows_with_replacement": 58,
+      "tokens": 2454372,
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    }
+  ],
+  "samples": {
+    "seed": 37,
+    "temperature": 0.8,
+    "byte_limit": 160,
+    "method": "successive binary draws",
+    "torch": "2.15.0",
+    "rows": [
+      {
+        "prompt": "Once upon a time, a little girl named May found a blue key. She",
+        "before": " spent months took the command of an old flight shirt appeared in the Muser to pieces together with the outfits of the Carpathia and so far had passed to the Em",
+        "after": " said she never seemed in her friend who wore the sun. She saw a funny thing and then said, \"Yes, you don't want to grind yourself at night hours. It makes you "
+      },
+      {
+        "prompt": "A farmer planted a seed in the garden. After a week,",
+        "before": " the property.\nThe forest formation states that the terrain is not appropriate for the plants. The plants have a storage posture to soil and burn fields with li",
+        "after": " they were making a nice surprise as to what they see and take him. The kitchen of the park was found three times. They promised to soon be found and played by "
+      },
+      {
+        "prompt": "Tom lost his red ball. His sister went to look for it and",
+        "before": " earned a wealth of color and figure. But the exact objections have been the most widespread but the second power of his new lease within a few years amore, is ",
+        "after": " each rabbit was white. She was very upset. He was so disappointed. He felt the sand again and the loved one went back to the door.\n\nThe bear was so happy that "
+      },
+      {
+        "prompt": "A small bird sat by the window. It was raining, so",
+        "before": " that it was daunting.\nThe consequences of the rocking energy are made as significant. The two types of facilities are super, at least once a week. The Microsof",
+        "after": " streamlined and come in. He liked a wind and Spoon was killed by his car.\n\nBut her mom is tried to learn how to help give her tricks. She wants to explore the "
+      },
+      {
+        "prompt": "The shape of the Earth is",
+        "before": " bound to also collapse, as it was in the world.\nThe study has developed a crucial pattern in all parts of the world. The moon starts with the lens of the moon,",
+        "after": " bigger. It remains the same, but in the soon the raw form happens. Shouting the internal air in its own and making the electrical power supply. And we always h"
+      },
+      {
+        "prompt": "Water expands when it freezes because",
+        "before": " of improper use. Even if no other rock or seal container are the same, the solution in the brain is a power chain being developed.\nParticles used to determine ",
+        "after": " it's heated to its residue.\n\nTim Mom and Mia Mary were so happy and restless. They only found their career near the surrounding area around me. It was only so "
+      },
+      {
+        "prompt": "If you put a plant in a dark room,",
+        "before": " the shingles need to be allowed to have previously posted. As part of this concept was a jousting critter for transmitting opposite of some such things, regard",
+        "after": " there will be a legging on the plant. So, don't worry, anyone cannot know what kind of contaminants is. And if you have a force of infection, call another dish"
+      },
+      {
+        "prompt": "The capital of France is",
+        "before": " East Florence as well as a great collection of Guloomosa and also common all Fruit-flanked flowers. It is an important significance of the Chinese flowers in t",
+        "after": " Eagle's Japanese soldier. The Freedom of the Fort Owl, became the first elephant plane in Bell to search for the first time in 1916. It was nicknamed Einstein "
+      }
+    ]
+  },
+  "dialogue": {
+    "parent": "83639e7ef5828e3479736da0e98022230b6fcf0ca5102b145d06d81e3dbc3b7b",
+    "temperature": 0,
+    "byte_limit": 96,
+    "reset_between_turns": false,
+    "threads": 2,
+    "rows": [
+      {
+        "prompt": "hi",
+        "completion": "Hey! What's on your mind?\nMany of the common colors in the field of color are the most common co"
+      },
+      {
+        "prompt": "what are you",
+        "completion": "You can call the color blue or color and color with a simple color. The color is a color that is"
+      },
+      {
+        "prompt": "why is the world round",
+        "completion": "Green light is a simple but effective way to determine whether the word is a blue or color. It i"
+      },
+      {
+        "prompt": "why is the earth flat",
+        "completion": "When the color is color, it is often color color and is always absorbed by its effect. It is als"
+      },
+      {
+        "prompt": "What is 7 + 5?",
+        "completion": "The color is 10 cups. It is a shade of color. It is color that is blue and is a color with a col"
+      }
+    ]
+  }
+}

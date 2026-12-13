@@ -1,4 +1,4 @@
-"""Inspect continuations from the raw bit model without a dialogue wrapper."""
+"""Inspect plain continuations or probe the original dialogue interface."""
 import argparse
 import json
 import math
@@ -89,7 +89,9 @@ if __name__=="__main__":
     cli.add_argument("checkpoint",type=Path)
     cli.add_argument("--delta",type=Path)
     cli.add_argument("--prompt",action="append",required=True)
-    cli.add_argument("--joint",action="store_true",help="Select by probability of the entire eight-bit path")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--joint",action="store_true",help="Select by probability of the entire eight-bit path")
+    mode.add_argument("--chat",action="store_true",help="Treat prompts as successive turns in one dialogue")
     cli.add_argument("--seed",type=int,default=37)
     cli.add_argument("--temperature",type=float,default=0.)
     cli.add_argument("--limit",type=int,default=192)
@@ -100,7 +102,12 @@ if __name__=="__main__":
     if args.delta:
         parent = json.loads(args.checkpoint.with_suffix(".json").read_text())["sha256"]
         reload_delta(net,parent,args.delta)
-    replies = complete(net,[s.encode() for s in args.prompt],temperature=args.temperature,
-                       seed=args.seed,limit=args.limit,joint=args.joint)
+    if args.chat:
+        from ..dialogue.chat import BinaryConversation
+        chat = BinaryConversation(net,args.seed)
+        replies = (chat.reply(q,args.limit,args.temperature) for q in args.prompt)
+    else:
+        replies = complete(net,[s.encode() for s in args.prompt],temperature=args.temperature,
+                           seed=args.seed,limit=args.limit,joint=args.joint)
     for prompt,reply in zip(args.prompt,replies,strict=True):
-        print(json.dumps(dict(prompt=prompt,completion=reply.decode(errors="replace"))))
+        print(json.dumps(dict(prompt=prompt,completion=reply.decode(errors="replace")),ensure_ascii=True),flush=True)

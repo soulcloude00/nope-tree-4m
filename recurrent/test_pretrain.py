@@ -272,3 +272,62 @@ def test_lesson_recall_repeats_the_earlier_passage_and_probes():
             selected.append((b["expected"],b["arms"][1]))
     assert sum(expected==arm["answer"] for expected,arm in selected if expected)==22
     assert sum(bool(arm["reads"]) for expected,arm in selected if not expected)==0
+
+
+def test_paired_record_reproduces_intervals_and_correct_counts():
+    from pathlib import Path
+    import numpy as np
+    from .pretrain.paired import intervals
+    root = Path(__file__).parent/"results"/"bit"
+    original = json.loads((root/"pretrain.json").read_text())
+    audit = json.loads((root/"paired-audit.json").read_text())
+    assert audit["order_sha256"]==original["large"]["order_sha256"]
+    assert set(audit["splits"])=={"validation","test"}
+    for name,data in audit["splits"].items():
+        assert data["stream"]==original["large"]["corpus"]["splits"][name]["sha256"]
+        means = {}
+        for key in ("attn","scan"):
+            row = data[key]
+            assert row["sha256"]==original["controls"]["runs"][key]["sha256"]
+            means[key] = np.array(row["bpb_by_eight_windows"])
+            assert means[key].size==len(row["correct_by_eight_windows"])==128
+            assert means[key].size*8*audit["length"]==data["targets"]
+            assert means[key].mean()==pytest.approx(row["bpb"])
+            assert sum(row["correct_by_eight_windows"])==row["correct"]
+        for saved in data["scan_minus_attention"]:
+            got = intervals(means["scan"]-means["attn"],group=saved["windows_per_group"]//8,
+                            seed=saved["seed"],repetitions=saved["repetitions"])
+            for key in ("groups","negative","difference","interval"):
+                assert got[key]==pytest.approx(saved[key],abs=1.e-12)
+
+
+def test_stories_record_recovers_order_replay_and_evaluation():
+    from pathlib import Path
+    from .pretrain.continue_raw import split_plan
+    root = Path(__file__).parent/"results"/"bit"
+    original = json.loads((root/"pretrain.json").read_text())
+    archive = json.loads((root/"stories.json").read_text())
+    large,run = original["large"],archive["run"]
+    assert run["parent"]==large["sha256"]==archive["dialogue"]["parent"]
+    assert run["before"]["original"]==large["final"]
+    size = lambda r:(r["corpus"]["splits"]["train"]["bytes"]-1)//r["length"]
+    old = torch.randperm(size(large),generator=torch.Generator().manual_seed(large["seed"]))
+    seen = old[:large["steps"]*large["batch"]]
+    new,reused = split_plan(size(run),seen,run["seed"],"cpu",run["batch"],run["steps"],run["replay"])
+    assert sha256(new.numpy()).hexdigest()==run["order_sha256"]
+    assert sha256(reused.numpy()).hexdigest()==run["replay_sha256"]
+    assert run["targets"]==dict(additional=new.numel()*512,replayed=reused.numel()*512)
+    assert run["trace"][-1]["step"]==run["steps"]==800
+    for task,record in (("original",large),("additional",run)):
+        for split in ("validation","test"):
+            n = record["corpus"]["splits"][split]["bytes"]-1
+            assert run["before"][task][split]["targets"]==run["after"][task][split]["targets"]==n
+    for token,more,total in zip(original["external_token_counts"],archive["external_token_counts"],
+                                [15243737,15649398],strict=True):
+        assert token["tokenizer"]==more["tokenizer"]
+        assert more["order_sha256"]==run["order_sha256"]
+        assert more["stream"]==run["corpus"]["splits"]["train"]["sha256"]
+        assert more["bytes"]==new.numel()*512 and token["tokens"]+more["tokens"]==total
+    assert len(archive["samples"]["rows"])==8
+    chat = archive["dialogue"]
+    assert len(chat["rows"])==5 and all(len(row["completion"].encode())==chat["byte_limit"] for row in chat["rows"])
