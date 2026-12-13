@@ -93,6 +93,64 @@ def test_shared_continuation_comparison_and_loss_bounds():
         summarize(data)
 
 
+def test_live_prefix_branches_match_repeated_question_histories_and_old_outputs():
+    data = archive("prefix_trials")
+    reference = archive("stream")
+    assert data["env"]["checkpoint"] == reference["env"]["train"]["sha256"]
+    counts = summarize(data)
+    for old, new in zip(reference["probes"],data["rows"],strict=True):
+        assert old["seed"] == new["seed"] and old["sha256"] == new["sha256"]
+        for ref, row in zip(old["rows"],new["trials"],strict=True):
+            for key in ("station","expected","task","model","mixed"):
+                assert row[key] == ref[key]
+            assert row["updated"] == (len(ref["records"]) == 2)
+    assert counts["literal/mixed"]["correct"] == 46
+    assert counts["literal/mixture"]["correct"] == 33
+    assert counts["literal/mixture"]["updated"] == 21
+    assert counts["literal/cursor"]["correct"] == 57
+    assert counts["literal/cursor"]["updated"] == 9
+    assert counts["paraphrase/cursor"]["correct"] == 0
+    assert counts["literal/prompt"] == dict(correct=72,updated=24,questions=72)
+    assert counts["paraphrase/prompt"]["correct"] == 0
+    for task in ("literal","paraphrase"):
+        assert counts[task+"/local"]==counts[task+"/prompt"]
+    assert data["env"]["reader"] == archive("boilerplate")["env"]["reader"]
+    data["rows"][0]["trials"][0]["copy"]["prediction"] = "00000000"
+    with pytest.raises(ValueError,match="Divergent"):
+        summarize(data)
+
+
+def test_transfer_to_independent_files_without_state_or_duplicate_inputs():
+    pretrained = archive("transfer")["env"]["training"]
+    seen = set()
+    for name, count, targets, wins in (("canterbury",11,2810773,8),("calgary",13,2628393,12)):
+        report = archive(name)
+        summarize(report)
+        sources = report["env"]["external"]
+        assert len(sources) == count
+        assert sum(v["bytes"]-1 for v in sources.values()) == targets
+        digests = {v["sha256"] for v in sources.values()}
+        assert all(len(bytes.fromhex(s)) == 32 for s in digests)
+        assert not seen.intersection(digests)
+        seen.update(digests)
+        a,b = report["rows"]
+        for row, back in ((a,"recurrent"),(b,"transformer")):
+            assert row["training"]["sha256"] == pretrained[back]["sha256"]
+            for k in sources:
+                scores = row[k]["scores"]
+                assert scores["mixture"]["correct"] > scores["base"]["correct"]
+                assert scores["mixture"]["bpb"] < scores["base"]["bpb"]
+                assert scores["length"]["bpb"] < scores["information"]["bpb"]
+        assert sum(a[k]["scores"]["mixture"]["bpb"] < b[k]["scores"]["mixture"]["bpb"]
+                   for k in sources) == wins
+        total = [sum(row[k]["scores"]["mixture"]["bpb"]*row[k]["targets"] for k in sources)
+                 for row in (a,b)]
+        assert (total[0]<total[1]) == (name=="calgary")
+        sources[next(iter(sources))]["bytes"] += 1
+        with pytest.raises(ValueError,match="split"):
+            summarize(report)
+
+
 def test_tiled_attention_control_matches_full_causal_window():
     import torch
     from .model import ByteLM
@@ -111,3 +169,28 @@ def test_tiled_attention_control_matches_full_causal_window():
         prefix,state = cached_control(net,x[:549],tuple(r[:,:549] for r in reads),None)
         tail,_ = cached_control(net,x[549:],tuple(r[:,549:] for r in reads),state)
         torch.testing.assert_close(ref,torch.cat((prefix,tail),dim=1),rtol=1e-5,atol=1e-5)
+
+
+def test_exact_long_questions_reproduce_source_offsets_and_all_controls():
+    from hashlib import sha256
+    from .stream_eval import boilerplate
+
+    data = archive("boilerplate")
+    assert data["env"]["checkpoint"] == archive("stream")["env"]["train"]["sha256"]
+    totals = summarize(data)
+    for panel in data["rows"]:
+        log,questions = boilerplate(panel["seed"])
+        assert len(log)==4_000_000 and sha256(log).hexdigest()==panel["sha256"]
+        for (label,updates,question,tail),row in zip(questions,panel["trials"],strict=True):
+            assert (label,tail)==(row["label"],row["tail"])
+            assert row["updates"]==[list(x) for x in updates]
+            for start,value in updates:
+                assert log.startswith(question+value.encode(),start)
+            for method,context in (("literal",question),("last16",question[-16:])):
+                pos = log.rindex(context)+len(context)
+                assert log[pos:pos+8].hex()==row[method]
+    assert totals["local"]==totals["literal"]==dict(correct=72,updated=24,questions=72,
+                                                    by_tail={9:24,42:24,120:24})
+    assert totals["last16"]["correct"]==30
+    assert totals["mixed"]["correct"]==totals["mixture"]["correct"]==1
+    assert all(totals[k]["correct"]==0 for k in ("model","prompt","extended","cursor"))

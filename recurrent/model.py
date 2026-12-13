@@ -21,23 +21,24 @@ def _carry(a, b):
     return torch.stack((before, after), 2).flatten(1, 2)[:, :n]
 
 
-def scan(decay, value, initial=None, *, gain=None):
+def scan(decay, value, initial=None, *, gain=None, group=32):
     """Evaluate h[t] = decay[t]*h[t-1] + gain[t]*value[t], default gain 1-decay.
 
-    Within each 32-row group a prefix product is at least 2^-32 because
-    decay >= 0.5. Only the group summaries enter the longer binary scan.
+    In a 32-row group ordinary decays >= .5 give products >= 2^-32. Use
+    16 rows for retuned decays > .17 to bound the reciprocal squared in FP32.
+    Only group summaries enter the longer binary scan.
     """
     decay, value = decay.float(), value.float()
     drive = ((1-decay) if gain is None else gain.float()) * value
     n = decay.size(1)
     if n == 1:
         return drive if initial is None else drive+decay*initial[:, None]
-    pad = (-n) % 32
+    pad = (-n) % group
     if pad:
         decay = F.pad(decay, (0, 0, 0, pad), value=1.)
         drive = F.pad(drive, (0, 0, 0, pad))
-    a = decay.unflatten(1, (-1, 32))
-    b = drive.unflatten(1, (-1, 32))
+    a = decay.unflatten(1, (-1, group))
+    b = drive.unflatten(1, (-1, group))
     p = a.cumprod(2)
     within = p * (b/p).cumsum(2)
     if p.size(1) == 1 and initial is None:
@@ -51,13 +52,47 @@ def scan(decay, value, initial=None, *, gain=None):
     return (within + p * offset[:, :, None]).flatten(1, 2)[:, :n]
 
 
-READOUTS = ("silu", "signed", "boundary", "normalized", "lattice")
+READOUTS = ("silu", "signed", "boundary", "normalized", "lattice", "sensitivity", "retuned")
 
 
 def lattice_gain(decay):
     """Orthogonal two-port update. Saturated retention uses an exact identity."""
     power = (1-decay)*(1+decay)
     return power.clamp_min(1.e-12).sqrt().masked_fill(power == 0, 0.)
+
+
+def sensitivity_scan(decay, value, initial=None):
+    """State and negative derivative under a shared shift in atanh(retention).
+
+    The two states use the same prefix products. The second receives the
+    orthogonal complement of the first, never its raw input alone.
+    """
+    first, second = (None,None) if initial is None else initial.chunk(2,dim=-1)
+    gain = lattice_gain(decay)
+    h = scan(decay,value,first,gain=gain)
+    residual = (value.float()-gain*h)/decay
+    sensitivity = scan(decay,residual,second,gain=gain)
+    return h, sensitivity
+
+
+# For queries |z| <= 1/2 these two anchors minimize the maximum two-factor
+# residual. See retuning.md for the time-varying recurrence and proof.
+RADIUS = .5
+ANCHOR = RADIUS/math.sqrt(1+math.sqrt(1-RADIUS**4))
+
+
+def retune_scan(decay, value, query, initial=None):
+    """Read a counterfactual retention shift chosen *after* processing the history."""
+    f, z, a = decay.float(), query.float(), ANCHOR
+    # Both independent recurrences share the value, its gain and one parallel scan.
+    source = lattice_gain(f)*math.sqrt(1-a*a)*value.float()
+    den = torch.cat((1+a*f, 1-a*f), dim=-1)
+    poles = torch.cat((f+a, f-a), dim=-1)/den
+    bank = scan(poles, torch.cat((source,source),dim=-1), initial, gain=den.reciprocal(), group=16)
+    left,right = bank.chunk(2,dim=-1)
+    scale = (1+a*a)*math.sqrt(1-a*a)*torch.sqrt(1-z.square())/(1-(a*z).square())
+    read = scale*(.5*(left+right) + (.5/a)*z*(right-left))
+    return read,bank[:, -1].clone()
 
 
 class Recurrent(nn.Module):
@@ -76,6 +111,14 @@ class Recurrent(nn.Module):
         if active is not None:
             # Identity transitions preserve state past the last complete group.
             decay = decay.masked_fill(~active[..., None], 1.)
+        if self.readout == "retuned":
+            read, state = retune_scan(decay, v, RADIUS*g.float().tanh(), initial)
+            return self.output(F.silu(g)*read.to(g.dtype)), state
+        if self.readout == "sensitivity":
+            h, response = sensitivity_scan(decay, v, initial)
+            use_state = F.silu(g)
+            out = use_state*h.to(g.dtype) + (g-use_state)*response.to(g.dtype)
+            return self.output(out), torch.cat((h[:, -1],response[:, -1]),dim=-1)
         if self.readout == "boundary":
             if active is not None:
                 raise ValueError("The boundary readout requires unpadded transitions")

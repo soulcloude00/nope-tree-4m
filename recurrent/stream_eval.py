@@ -129,18 +129,94 @@ def probe(model, library, seed, length=4000000):
                 storage=prefix.memory.storage, seconds=round(elapsed, 5), rows=rows)
 
 
-def complete(stream, question, method):
+def boilerplate(seed, length=4_000_000):
+    """Random addresses with an increasingly long identical cue after each address."""
+    import random
+
+    rng = random.Random(seed)
+    tails = (b" has tag ", b" has received the following catalog entry ",
+             b" has received the following catalog entry during the annual equipment inspection "
+             b"and the value recorded in the index is ")
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    names = rng.sample(range(26**7),24)
+    log = bytearray()
+    while len(log)<length:
+        log.extend(b"The inspection office reviewed item "+rng.randbytes(4).hex().encode()+b".\n")
+    del log[length:]
+    # Jitter breaks alignment between insertions and repeated filler.
+    positions = [int(length*(j+.5)/32)+rng.randrange(-1000,1001) for j in range(32)]
+    cases = []
+    for i,code in enumerate(names):
+        key = bytes(ord(alphabet[(code//(26**k))%26]) for k in range(7))
+        question = b"\nDevice "+key+tails[i%3]
+        value = rng.randbytes(4).hex()
+        offsets = [(positions[i],value)]
+        if i%3 == (i//3)%3:
+            # Every third expression is updated. Revisions can share initial bytes.
+            keep = i//3
+            v = value[:keep]+rng.randbytes(4).hex()[keep:]
+            if v==value:
+                v = v[:-1]+("b" if v[-1]=="a" else "a")
+            offsets.append((positions[24+i//3],v))
+        for offset, token in offsets:
+            line = question+token.encode()+b".\n"
+            log[offset:offset+len(line)] = line
+        cases.append((key.decode(),offsets,question,len(tails[i%3])))
+    return bytes(log),cases
+
+
+def complete(stream, question, method, count=4):
     if method in ("model","mixed"):
         stream.continuation = None
+    elif method in ("prompt","extended","local"):
+        stream.continuation.mode = "cursor"
+        stream.continuation.start_prompt(extend=method!="prompt",adapt=method=="local")
     else:
         stream.continuation.mode = method
     result = bytearray()
-    for step in range(4):
+    for step in range(count):
         scores = stream.feed(question if step == 0 else bytes(result[-1:]), mix=method=="mixed")
         result.append(int(scores.argmax()))
         if step == 0:
             first = time.perf_counter()
     return result.hex(), first
+
+
+@torch.inference_mode()
+def stress(path, library):
+    """Compare cursor limits on held-out long exact queries with repeated tails."""
+    from hashlib import sha256
+
+    torch.set_num_threads(1)
+    model = load(path)
+    seeds = [42409,42533,42611]
+    env = dict(task="boilerplate",seeds=seeds,checkpoint=sha256(path.read_bytes()).hexdigest(),
+               reader=sha256(library.read_bytes()).hexdigest(),torch=str(torch.__version__),
+               horizon=4_000_000,threads=1,chunk=2048,local=True)
+    rows = []
+    for seed in seeds:
+        data,cases = boilerplate(seed)
+        stream = Stream(model,library=library,continuation="cursor")
+        start = time.perf_counter()
+        for i in range(0,len(data),2048):
+            stream.feed(data[i:i+2048])
+        elapsed = time.perf_counter()-start
+        trials = []
+        for label,updates,question,tail in cases:
+            row = dict(label=label,tail=tail,updates=updates,expected=updates[-1][1].encode().hex())
+            for name, suffix in (("last16",question[-16:]),("literal",question)):
+                at = data.rfind(suffix)+len(suffix)
+                row[name] = data[at:at+8].hex()
+            for mode in ("model","mixed","mixture","cursor","prompt","extended","local"):
+                with stream.trial(len(question)+7):
+                    row[mode],_ = complete(stream,question,mode,8)
+            trials.append(row)
+        assert len(data) == stream.memory.end == stream.continuation.end == env["horizon"]
+        rows.append(dict(seed=seed,sha256=sha256(data).hexdigest(),seconds=round(elapsed,5),trials=trials))
+        print("Complete",seed,{k:sum(r[k]==r["expected"] for r in trials)
+                               for k in ("last16","literal","mixed","mixture","prompt","extended","local")},flush=True)
+        del stream
+    return dict(env=env,rows=rows)
 
 
 @torch.inference_mode()
@@ -153,7 +229,7 @@ def prefix_trials(path, library, *, seeds=(3877,4523,6301), length=4_000_000):
     meta = json.loads(path.with_suffix(".json").read_text())
     env = dict(task="prefix_trials", seeds=list(seeds), device="cpu", threads=1,
                checkpoint=meta["sha256"], torch=str(torch.__version__), chunk=2048,
-               reader=sha256(library.read_bytes()).hexdigest(), horizon=length)
+               reader=sha256(library.read_bytes()).hexdigest(), horizon=length, cursor=True, prompt=True, local=True)
     rows = []
     for seed in seeds:
         text, cases = records(seed, length)
@@ -191,7 +267,7 @@ def prefix_trials(path, library, *, seeds=(3877,4523,6301), length=4_000_000):
                                        prediction=prediction)
                 if row["copy"]["prediction"] != row["trial"]["prediction"]:
                     raise RuntimeError("Prefix restoration changed a generated byte")
-                for method in ("model","mixed","length","information"):
+                for method in ("model","mixed","length","information","cursor","prompt","local"):
                     with prefix.trial(capacity):
                         row[method], _ = complete(prefix,question,method)
                 trials.append(row)
@@ -241,8 +317,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=Path("recurrent/local/wiki37.safetensors"))
     parser.add_argument("--library", type=Path, default=Path("recurrent/local/reader.so"))
-    parser.add_argument("--trials", action="store_true", help="Compare follow-ups on three 4M histories")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--trials", action="store_true", help="Compare follow-ups on three 4M histories")
+    mode.add_argument("--stress", action="store_true", help="Test exact prompts with shared boilerplate")
     parser.add_argument("--write", type=Path, required=True)
     args = parser.parse_args()
-    report = (prefix_trials if args.trials else evaluate)(args.checkpoint, args.library)
+    run = stress if args.stress else prefix_trials if args.trials else evaluate
+    report = run(args.checkpoint,args.library)
     args.write.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")

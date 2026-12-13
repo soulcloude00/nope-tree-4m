@@ -14,6 +14,11 @@ the stream faster. A separate [online mixture](scaling.md#combining-the-two-ways
 lowered test loss from 1.757 to 1.646 on the small CPU model. Its memory
 guarantee concerns cumulative log loss. Individual predictions can regress.
 
+**[Following a source across four million bytes](recall.md)** tests greedy
+answers with and without a marked question boundary. A separate word
+lookup returns the selected line and can abstain. Both controls help
+distinguish a correct copy from a learned response to new wording.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.
@@ -36,6 +41,11 @@ temperature zero to compare memory on and off. Greedy decoding often loops.
 Sampled text resembles English but frequently loses grammar and meaning.
 The model was trained on next-byte prediction and has no instruction tuning.
 
+Open `recurrent/local/try.html#recall` to try **Follow a source**.
+Edit an earlier code, keep the matching cue, and run it again. The
+earlier text and cue together must fit within 4,096 bytes in this demo.
+The [Python instructions](recall.md#reproduction) cover larger histories.
+
 Choose **Multiple matches** for the new memory, **One adaptive match**
 for a single-candidate update, **Original memory** for the original
 hidden-state update, or **Off** to disable phrase reads. The first
@@ -44,6 +54,9 @@ much probability it assigned to copying. Python also accepts `--mix`
 for [fixed interpolation](#output-interpolation-on-the-cpu).
 See [reproduction commands](scaling.md#reproduction) for the compiled
 multiple-match predictor.
+An [optional CPU evaluator](scaling.md#optional-cpu-evaluator) runs the
+Python checkpoints with a local CBLAS build.
+
 The two samplers have different random number generators. Use zero temperature
 to compare greedy continuations. A local check compared all 256 next-byte
 scores on six inputs with memory enabled and disabled. All twelve top choices
@@ -273,6 +286,14 @@ blocks and one output projection per 2,048-byte chunk. It excludes training,
 prompt construction, branch copies and answers. These are bytes, and the
 model has 360,960 parameters. The Qwen and Gemma token timings belong to
 separate experiments.
+
+A [follow-up with the same weights and histories](recall.md) tested
+whether continuing to follow one previously verified match would help.
+Marking where a repeated cue starts recovered all 72 literal answers,
+including all 24 updates. It still got all 72 reworded questions wrong. When 120 identical bytes separate an identifier from its
+value, the longer verified match also needs enough probability to win.
+The separate [confidence experiment](recall.md#calibrating-a-single-question)
+tests these factors and compares full literal search.
 
 To repeat the CPU check after training, build the optional local library
 with a C++17 compiler. Only load a trusted build. The normal Python generator

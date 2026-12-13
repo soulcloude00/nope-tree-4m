@@ -16,6 +16,10 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "retuning":
+        return summarize_retuning(env,rows)
+    if env.get("task") == "latency":
+        return summarize_latency(env,rows)
     if env.get("task") == "scaling":
         return summarize_scaling(env, rows)
     if env.get("task") in ("rate_ablation","readout_ablation"):
@@ -28,6 +32,10 @@ def summarize(data):
         return summarize_roles(env, rows)
     if env.get("task") == "prefix_trials":
         return summarize_trials(env, rows)
+    if env.get("task") == "boilerplate":
+        return summarize_boilerplate(env,rows)
+    if env.get("task") == "terms":
+        return summarize_terms(env,rows)
     if env.get("task") == "stream":
         return summarize_stream(env, rows, data["probes"])
     if env.get("task") == "age":
@@ -291,7 +299,11 @@ def summarize_scaling(env, rows):
     modes = set()
     if "continuation_bins" in env:
         _check(env["continuation_bins"] == 48, "Wrong continuation budget")
-        modes = {p+k for p in ("","adaptive_") for k in ("length","information","mixture")}
+        methods = ["length","information","mixture"]
+        if "cursor_bins" in env:
+            _check(env["cursor_bins"] == 24, "Wrong tracking budget")
+            methods.append("cursor")
+        modes = {p+k for p in ("","adaptive_") for k in methods}
     result = {}
     first = set()
     for r in rows:
@@ -334,6 +346,7 @@ def summarize_scaling(env, rows):
                 prefix = "adaptive_" if method.startswith("adaptive_") else ""
                 ref = scores["adaptive" if prefix else "base"]
                 shared = row[prefix+"continuations"]
+                bound = env["cursor_bins"] if method == prefix+"cursor" else env["continuation_bins"]
                 if method == prefix+"mixture":
                     best = min(scores[prefix+k]["bpb"] for k in ("information","length"))
                     _check((entry["bpb"]-ref["bpb"])*n <= 1+1 and (entry["bpb"]-best)*n <= 3+1,
@@ -341,7 +354,7 @@ def summarize_scaling(env, rows):
                 _check(shared["storage"] > 0 and shared["seconds"]>0 and 0 <= entry["lost"] <= ref["correct"] and
                        0 <= entry["gained"] <= n-ref["correct"] and
                        entry["correct"] == ref["correct"]+entry["gained"]-entry["lost"] and
-                       (entry["bpb"]-ref["bpb"])*n <= env["continuation_bins"]+1,
+                       (entry["bpb"]-ref["bpb"])*n <= bound+1,
                        "Inconsistent continuation comparison")
             out[split] = {k:v["bpb"] for k,v in scores.items()}
             out[split]["delta_correct"] = scores["adaptive"]["correct"]-scores["fixed"]["correct"]
@@ -449,6 +462,79 @@ def summarize_transfer(env, rows):
     return result
 
 
+def summarize_terms(env,rows):
+    expected = {"historical":[3877,4523,6301],"dense":[25537,25609,25703],"noisy":[30557,30703,30851],
+                "insert":[39209,39301,39409],"transfer":[45307,45413,45737]}
+    _check(env["seeds"] == expected and env["bytes"] == 4000000 and env["probes"] == 32 and
+           len(rows)==len({r["sha256"] for r in rows})==15 and
+           {(r["task"],r["seed"]) for r in rows} == {(t,s) for t,ss in expected.items() for s in ss},
+           "Incomplete lexical histories")
+    result = {}
+    for row in rows:
+        panels = row["scores"]
+        task = row["task"]
+        _check(row["bytes"]==4000000 and 0<row["lines"]<=row["bytes"] and row["seconds"]>0 and
+               0<=row["slots"]<=row["terms"]<=row["postings"]<=row["terms"]*env["probes"],
+               "Invalid lexical index")
+        wanted = ({"literal","paraphrase","absent_subject"} if task=="historical" else
+                  {"unchanged","revised","absent_subject","absent_field"})
+        if task in ("noisy","insert","transfer"):
+            wanted.add("distractor")
+        _check(set(panels)==wanted,"Incomplete lexical panels")
+        count = 0
+        for name, panel in panels.items():
+            _check(set(panel)=={"inputs","plain","guard","slots","aligned","shared"} and len(panel["inputs"])==64,
+                   "Missing lexical comparison")
+            n = panel["plain"]["queries"]
+            negative = name.startswith("absent")
+            if task=="historical":
+                _check(n==24,"Unmatched repeated log")
+            elif negative:
+                _check(n==192,"Incomplete negative questions")
+            else:
+                _check(0<n<=192 and (task in ("noisy","insert","transfer") or n==96),"Invalid record queries")
+                count += n
+            for method in ("plain","guard","slots","aligned","shared"):
+                v = panel[method]
+                a,c,b = v["abstained"],v["correct"],v["wrong_source"]
+                _check(v["queries"]==n and len(v["sha256"])==64 and 0<v["median_ms"]<math.inf
+                       and 0<=a<=n and 0<=c<=n and 0<=b<=n-c and
+                       ((c==a and b==0) if negative else a+b+c<=n),"Invalid lexical outcome")
+                entry = result.setdefault(f"{task}/{name}/{method}",dict(queries=0,correct=0,abstained=0))
+                for key in entry:
+                    entry[key] += v[key]
+        _check(task=="historical" or count==192,"Missing positive questions")
+    return result
+
+
+def summarize_boilerplate(env,rows):
+    expected = [42409,42533,42611]
+    _check(env["seeds"]==expected and [p["seed"] for p in rows]==expected and
+           len({p["sha256"] for p in rows})==3 and env["horizon"]==4_000_000 and
+           env["chunk"]==2048 and env["threads"]==1,"Unmatched boilerplate histories")
+    out = {}
+    for panel in rows:
+        trials = panel["trials"]
+        _check(len(trials)==len({r["label"] for r in trials})==24 and panel["seconds"]>0 and
+               all(sum(r["tail"]==n for r in trials)==8 for n in (9,42,120)) and
+               sum(len(r["updates"])==2 for r in trials)==8, "Incomplete tail coverage")
+        for r in trials:
+            writes = r["updates"]
+            _check(len(writes) in (1,2) and (len(writes)==1 or writes[0][0]<writes[1][0]) and
+                   all(0<pos<env["horizon"] and len(bytes.fromhex(v))==4 for pos,v in writes) and
+                   writes[-1][1].encode().hex()==r["expected"]==r["literal"], "Invalid address control")
+            modes = ("model","mixed","mixture","cursor","prompt","extended","last16","literal")
+            for m in modes + (("local",) if env.get("local") else ()):
+                _check(len(bytes.fromhex(r[m]))==8, "Partial eight-byte answer")
+                d = out.setdefault(m,dict(correct=0,updated=0,questions=0,by_tail={9:0,42:0,120:0}))
+                d["questions"] += 1
+                if r[m]==r["expected"]:
+                    d["correct"] += 1
+                    d["updated"] += int(len(writes)==2)
+                    d["by_tail"][r["tail"]] += 1
+    return out
+
+
 def summarize_trials(env, rows):
     _check(env["horizon"] == 4000000 and env["seeds"] == [3877,4523,6301] and
            [r["seed"] for r in rows] == env["seeds"] and len({r["sha256"] for r in rows})==3,
@@ -465,7 +551,8 @@ def summarize_trials(env, rows):
                    r["task"] in ("literal","paraphrase") and
                    all(0 < r[k]["first_ms"] <= r[k]["total_ms"] < math.inf for k in ("copy","trial")),
                    "Divergent prefix trials")
-            for method in ("model","mixed","length","information","mixture"):
+            methods = ("model","mixed","length","information","mixture")
+            for method in methods + tuple(k for k in ("cursor","prompt","local") if env.get(k)):
                 pred = r["trial"]["prediction"] if method=="mixture" else r[method]
                 _check(len(bytes.fromhex(pred)) == len(bytes.fromhex(r["expected"])) == 4,"Incomplete answer")
                 out = result.setdefault(r["task"]+"/"+method,dict(correct=0,updated=0,questions=0))
@@ -526,6 +613,69 @@ def summarize_stream(env, rows, probes):
                     counts["correct"] += 1
                     counts["updated_correct"] += int(len(r["records"]) > 1)
     return result
+
+
+def summarize_retuning(env,rows):
+    recipe = env["training"]
+    _check(env["seeds"]==[37] and env["radius"]==.5 and env["chunk"]==2048 and
+           env["horizon"]==4_000_000 and recipe["model"]=="recurrent_tree" and
+           recipe["readout"]=="retuned" and recipe["fit"]["trace"][-1]["step"]==recipe["steps"]==3200
+           and len(recipe["sha256"])==64 and [r["split"] for r in rows]==["validation","test"],
+           "Unexpected retuning experiment")
+    sizes = dict(trained=2,zero=2,reverse=2,one=1,tangent=2,four=4,eight=8)
+    unit = 4*recipe["width"]*recipe["layers"]
+    out = {}
+    for row in rows:
+        part, scores, count = row["split"],row["scores"],row["targets"]
+        _check(count==env["corpus"][part]["bytes"]-1 and scores.keys()==sizes.keys(),
+               "Incomplete retuning ablation")
+        base = scores["trained"]
+        for method,item in scores.items():
+            c,g,l,d = (item[k] for k in ("correct","gained","lost","changed"))
+            _check(0<item["bpb"]<100 and item["state_bytes"]==unit*sizes[method] and
+                   0<=g<=c<=count and 0<=l<=count-c and g+l<=d<=count-c+g and
+                   c==base["correct"]+g-l and (method!="trained" or d==0),
+                   "Unpaired retuning results")
+        out[part] = {k:dict(bpb=v["bpb"],delta_correct=v["correct"]-base["correct"],
+                            changed=v["changed"],bytes=v["state_bytes"]) for k,v in scores.items()}
+    return out
+
+
+def summarize_latency(env,rows):
+    pairs = env["repeats"]
+    stride = env["prefix"]+env["steps"]+1
+    _check(rows and pairs>=2 and pairs%2==0 and env["threads"]["torch"]==1 and
+           env["corpus"]["bytes"] >= stride*(pairs+1), "Invalid paired schedule")
+    digests, output = {}, {}
+    for row in rows:
+        key = str(row["parameters"])+"/"+row["readout"]
+        trials = row["trials"]
+        _check(key not in output and len(trials)==pairs and len(row["checkpoint"])==64,
+               "Missing or duplicate latency trials")
+        for i,t in enumerate(trials,1):
+            _check(t["native_first"] is bool(i%2) and t["start"]==i*env["corpus"]["bytes"]//(pairs+1)
+                   and len(t["sha256"])==64 and digests.setdefault(i,t["sha256"])==t["sha256"],
+                   "Unmatched test window or order")
+        output[key] = {}
+        for group,n in (("prefix",env["prefix"]),("tail",env["steps"])):
+            for t in trials:
+                score = t[group]
+                _check(0<=score["disagree"]<=n and 0<=score["max_logit_error"]<math.inf
+                       and len(score["bpb"])==2 and all(0<=s<math.inf for s in score["bpb"]),
+                       "Invalid latency accuracy comparison")
+            result = dict(total=n*pairs, disagree=sum(t[group]["disagree"] for t in trials),
+                          max_logit_error=max(t[group]["max_logit_error"] for t in trials),
+                          max_bpb_delta=max(abs(a-b) for a,b in (t[group]["bpb"] for t in trials)))
+            for timer,suffix in (("wall","_ns"),("thread","_cpu_ns")):
+                values = [tuple(t[engine][group+suffix] for engine in ("reference","native"))
+                          for t in trials]
+                _check(all(0<v<math.inf for times in values for v in times),"Invalid latency")
+                result[timer] = dict(reference_us=median(t[0] for t in values)/n/1000,
+                                     native_us=median(t[1] for t in values)/n/1000,
+                                     paired_speedup=median(a/b for a,b in values),
+                                     faster=sum(b<a for a,b in values))
+            output[key][group] = result
+    return output
 
 
 def summarize_pairs(env, rows, seeds, models):

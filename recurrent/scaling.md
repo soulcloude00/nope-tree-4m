@@ -371,6 +371,52 @@ Both have the same initialization and parameter count. Tests cover the
 inverse rotation, conservation across 71 steps, saturated gates, finite
 gradients and agreement with sequential updates.
 
+### Predicting with the sensitivity to forgetting
+
+The second state in the `sensitivity` readout answers a local question.
+Holding the projected inputs and retention sequence fixed, how would this
+summary change if we adjusted retention at every prior step? Apply the same
+scalar shift $a$ to every $\operatorname{atanh} f_t$ in a channel. A version
+that also works at $f_t=1$ is
+
+$$u=\tanh a,\quad f_t(a)=\frac{f_t+u}{1+u f_t},\qquad
+s_t(a)=\frac{s_t\sqrt{1-u^2}}{1+u f_t}.$$
+
+This change preserves $f_t(a)^2+s_t(a)^2=1$ and has derivatives $s_t^2$
+and $-s_t f_t$ at zero. Differentiate the normalized recurrence with
+respect to $a$, using $j_t=-\partial_a h_t(0)$ and a zero initial state.
+
+$$j_t=f_t j_{t-1}-s_t^2 h_{t-1}+s_t f_t v_t
+     =f_t j_{t-1}+s_t r_t.$$
+
+Thus the sensitivity is another ordinary scan, driven by the complementary
+output of the first rotation. The sign convention makes its new input
+positive when the current projection dominates. The two derivatives
+hold the block's input projections fixed. They do not differentiate
+the rest of the network or apply a gradient update at inference time.
+
+With $z_t=f_t r_t-s_t j_{t-1}$, two rotations give the sharper conservation law
+
+$$h_T^2+j_T^2+\sum_t z_t^2=h_0^2+j_0^2+\sum_t v_t^2.$$
+
+The actual output is $\operatorname{SiLU}(g_t)h_t-
+\operatorname{SiLU}(-g_t)j_t$. This uses no additional projections.
+It doubles state storage in the mixer from one vector to two and
+requires two scans in training. With three width-96 blocks in FP32
+the two vectors take 2,304 bytes total, excluding the separate phrase
+index, weights and activations. [Tests](test_boundary.py) differentiate
+the single-state scan independently, compare values with serial rotations,
+and verify the energy identity for changing and saturated retention.
+
+### Choosing a memory length at read time
+
+The [two-anchor derivation](retuning.md) generalizes the sensitivity
+calculation. A query can ask what the normalized state would have been
+if all past retention gates had been shifted by a common amount.
+Two independent parallel recurrences approximate that read. The proof
+gives an exact residual and a worst-case bound with no assumption of
+stationary gates. It concerns a single channel and fixed layer inputs.
+
 ## What changed at larger sizes
 
 We trained the 100,039,040-parameter model from scratch on one L4 with
@@ -435,6 +481,86 @@ can slow down prompt processing relative to a last-position-only readout.
 The archived continuation timing includes producing the two comparison
 outputs in the same search.
 
+For greedy generation from a stored prefix, see [following a single
+verified source](recall.md). That comparison includes revised values,
+changed wording, full literal search and the cost of reusing history.
+
+## How well does the memory transfer to other files?
+
+The [Canterbury](results/canterbury.json) and [Calgary](results/calgary.json)
+runs use the small checkpoints and all bytes in the selected files. These
+[corpora](https://corpus.canterbury.ac.nz/descriptions/) include source
+code, prose and binary data. We used all 11 Canterbury files, then chose
+the standard Calgary list excluding `pic`, which has the same digest as
+Canterbury's `ptt5`. The additional `paper3` to `paper6` in the download
+are outside that list. We chose the 13-file Calgary transfer test before
+seeing those scores. Each file begins with empty state. Its first byte
+is given. The table weights files by the number of remaining bytes.
+
+| Corpus and checkpoint | Predictions | Raw | Length | Information | Combined | Adaptive then combined | Correct, combined |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Canterbury recurrent | 2,810,773 | 10.48617 | 3.14861 | 3.20146 | 3.14673 | 3.10160 | 1,929,233 |
+| Canterbury Transformer | 2,810,773 | 10.61773 | 3.03958 | 3.09231 | 3.03755 | 2.99601 | 1,928,292 |
+| Calgary recurrent | 2,628,393 | 5.66744 | 3.40302 | 3.45728 | 3.40302 | 3.20178 | 1,531,657 |
+| Calgary Transformer | 2,628,393 | 5.76629 | 3.45834 | 3.51302 | 3.45834 | 3.25098 | 1,529,752 |
+
+For both backbones, the combined memory reduced loss and increased the
+number of correct predictions on each of the 24 files relative to the
+same network without output calibration. Simple length weighting had
+lower loss than information weighting on every file for both models.
+The recurrent model with the combined rule had lower loss than the
+Transformer on 8 of 11 Canterbury files and 12 of 13 Calgary files.
+The Transformer still won the byte-weighted Canterbury loss.
+
+The raw text networks sometimes assign extremely small probabilities to
+binary data. Even the combined predictor used 12.33 bits per byte on
+Calgary's `geo` with the recurrent model. Uniform probabilities cost only
+eight. These are model log losses. They exclude transmitting the model
+and the first byte and do not measure the size of an encoded file.
+
+## Optional CPU evaluator
+
+[Native](inference.py) reads the FP32 weights of a frozen single-rate
+recurrent tree model directly. [C++](inference.cpp) dispatches matrix
+operations to CBLAS and advances the channel states in sequence. It
+supports one independent byte stream at a time per caller, including
+a prefix copy or reversible follow-up and the same optional calibrated
+predictors. It does no quantization. The regular tensor implementation
+remains the default. Different summation orders can change the top
+choice at a near tie, then diverge during generation.
+
+On macOS build and run the checks from the repository root. For a Linux
+build with OpenBLAS development headers use `-lopenblas` in place of
+`-framework Accelerate`. Build the local library from trusted sources.
+It runs inside the Python process.
+
+```sh
+mkdir -p recurrent/local
+c++ -std=c++17 -O3 -fno-math-errno -fPIC -shared recurrent/reader.cpp \
+  recurrent/continuation.cpp recurrent/inference.cpp -framework Accelerate -o recurrent/local/native.so
+RECURRENT_INFERENCE=recurrent/local/native.so RECURRENT_READER=recurrent/local/native.so \
+  RECURRENT_CONTINUATION=recurrent/local/native.so python -m pytest -q recurrent
+python -m recurrent.generate --native --library recurrent/local/native.so --prompt 'A river runs' --bytes 64
+```
+
+The [paired benchmark](latency.py) reads disjoint windows from the test
+split. One separate window warms up both paths. Each measured pair sees
+8,192 prefix bytes in blocks of 2,048, followed by 128 single-byte calls.
+The next input is supplied even when the implementations disagree.
+Both maintain a phrase index and return scores at every position. The
+timed region excludes initialization, final concatenation, scoring the
+answers, sampling and output calibration. Eight trials alternate order.
+A speed ratio is the median of paired reference times divided by native
+times. The calling thread's CPU time is reported separately from elapsed
+time. Scheduling, load and processor choice affect both.
+
+```sh
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  python -m recurrent.latency recurrent/local/wiki37.safetensors recurrent/local/readout-boundary.safetensors \
+  recurrent/local/wiki11m.safetensors recurrent/local/retuned.safetensors \
+  --library recurrent/local/native.so --write recurrent/local/latency.json
+```
+
 ## What this adds and what remains open
 
 Recurrent language models, compact linear recurrences and input normalization
@@ -443,6 +569,9 @@ have extensive prior work, including [RWKV](https://arxiv.org/abs/2305.13048),
 [Hawk and Griffin](https://arxiv.org/abs/2402.19427) and
 [minGRU](https://arxiv.org/abs/2410.01201). The internal two-port identity
 is a rotation used in [lattice filters](https://faustlibraries.grame.fr/libs/filters/).
+[Orthogonal Laguerre networks](https://research.ibm.com/publications/orthogonal-laguerre-recurrent-neural-networks)
+already used cascaded orthogonal filters in recurrence. Our question is
+whether the sensitivity readout helps with input-dependent retention.
 [Hierarchical multiscale recurrent networks](https://arxiv.org/abs/1609.01704),
 [Byte Latent Transformer](https://arxiv.org/abs/2412.09871) and
 [H-Net](https://arxiv.org/abs/2507.07955) explore changing the frequency
@@ -490,6 +619,8 @@ python -m recurrent.generate --train --width 512 --layers 4 --lr .001 --recover 
 python -m recurrent.generate --train --width 512 --layers 4 --lr .001 --fast-width 128 --threads 2 --recover --checkpoint recurrent/local/rate11m.safetensors
 python -m recurrent.generate --train --threads 1 --readout lattice --recover --checkpoint recurrent/local/lattice.safetensors
 python -m recurrent.generate --train --threads 1 --readout normalized --recover --checkpoint recurrent/local/normalized.safetensors
+python -m recurrent.generate --train --threads 1 --readout sensitivity --recover --checkpoint recurrent/local/sensitivity.safetensors
+python -m recurrent.generate --train --threads 1 --readout retuned --recover --checkpoint recurrent/local/retuned.safetensors
 ```
 
 These optional commands **incur charges**. Each call uses one L4, at
@@ -519,4 +650,23 @@ python -m recurrent.scale recurrent/local/wiki37.safetensors recurrent/local/wik
 python -m recurrent.generate --checkpoint recurrent/local/wiki37.safetensors --library recurrent/local/memory.so \
   --continuation mixture --prompt 'The river flows through ' --bytes 96
 python -m recurrent.stream_eval --trials --library recurrent/local/memory.so --write recurrent/local/prefix_trials.json
+```
+
+Reproduce the two external tests with local corpus copies. The ZIP archive
+digests are `c44b686dfc137e74aba4db0540e5d6568cb09e270ba8f8411d2f9df24f39a1a6`
+and `8193c81d3130a475fb3757aa0a141019e02171a9cc4ef936094dc2be6b2ecc5e`
+respectively. Each result includes the byte count and SHA-256 of each input.
+
+```sh
+curl -fL https://corpus.canterbury.ac.nz/resources/cantrbry.zip -o recurrent/local/cantrbry.zip
+curl -fL https://corpus.canterbury.ac.nz/resources/calgary.zip -o recurrent/local/calgary.zip
+shasum -a 256 recurrent/local/cantrbry.zip recurrent/local/calgary.zip
+unzip -j recurrent/local/cantrbry.zip -d recurrent/local/canterbury
+unzip -j recurrent/local/calgary.zip bib book1 book2 geo news obj1 obj2 paper1 paper2 progc progl progp trans -d recurrent/local/calgary
+for corpus in canterbury calgary
+do
+  python -m recurrent.scale recurrent/local/wiki37.safetensors recurrent/local/control37.safetensors \
+    --library recurrent/local/memory.so --continuations --texts recurrent/local/"$corpus"/* \
+    --write recurrent/local/"$corpus".json
+done
 ```

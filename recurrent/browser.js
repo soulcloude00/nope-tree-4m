@@ -43,11 +43,11 @@ class ByteModel {
     this.w = weights;
     this.width = weights["norm.weight"].length;
     this.posterior = memory && calibration && !calibration.multiple ? new CopyPosterior(calibration) : null;
-    this.continuations = memory && calibration?.multiple ? new Continuations(calibration.masses) : null;
+    this.continuations = memory && calibration?.multiple ? new Continuations(calibration.masses, calibration.cursor) : null;
     const length = Object.keys(weights).filter(name => name.endsWith(".mix.bias")).length;
     this.state = Array.from({length}, () => new Float32Array(this.width));
     this.readout = weights.readout || "silu";
-    if (this.readout === "boundary") this.previous = this.state.map(s=>s.slice());
+    if (["boundary","sensitivity","retuned"].includes(this.readout)) this.previous = this.state.map(s=>s.slice());
     this.tables = memory ? [2, 4, 6, 8, 16].map(width => [width, new Map()]) : null;
     this.tail = "";
     this.end = 0;
@@ -95,15 +95,28 @@ class ByteModel {
       const hidden = new Float32Array(D);
       for (let i = 0; i < D; i++) {
         const f = .5 + .5 * sigmoid(v[D + i] + w[p + "mix.bias"][i]);
-        const g = v[2*D+i], normalized = this.readout === "normalized" || this.readout === "lattice";
+        const g = v[2*D+i], normalized = this.readout === "normalized" ||
+          this.readout === "lattice" || this.readout === "sensitivity";
+        if (this.readout === "retuned") {
+          const a = .3563939586926006, z = .5*Math.tanh(g);
+          const drive = Math.sqrt((1-f*f)*(1-a*a))*v[i];
+          const left = state[i] = ((f+a)*state[i]+drive)/(1+a*f);
+          const right = this.previous[j][i] = ((f-a)*this.previous[j][i]+drive)/(1-a*f);
+          const scale = (1+a*a)*Math.sqrt((1-a*a)*(1-z*z))/(1-a*a*z*z);
+          hidden[i] = silu(g)*scale*(.5*(left+right)+.5/a*z*(right-left));
+          continue;
+        }
         const scale = normalized ? Math.sqrt(1-f*f) : 1-f;
         state[i] = f*state[i]+scale*v[i];
         hidden[i] = state[i]*(this.readout === "signed" ? g : silu(g));
         if (this.readout === "boundary") {
           hidden[i] -= silu(-g)*(f*this.previous[j][i] + (1-f)*v[i]);
           this.previous[j][i] = v[i];
-        } else if (this.readout === "lattice") {
-          hidden[i] -= silu(-g)*(v[i]-scale*state[i])/f;
+        } else if (this.readout === "lattice" || this.readout === "sensitivity") {
+          let residual = (v[i]-scale*state[i])/f;
+          if (this.readout === "sensitivity")
+            residual = this.previous[j][i] = f*this.previous[j][i]+scale*residual;
+          hidden[i] -= silu(-g)*residual;
         }
       }
       const out = linear(w[p + "mix.output.weight"], hidden);
@@ -175,8 +188,10 @@ class CopyPosterior {
 // The browser limit is 4,608 bytes. Keep only occupied buckets and mirror
 // the native predictor's 4M-byte indexing, probe count and posterior weights.
 class Continuations {
-  constructor(masses) {
+  constructor(masses, cursor = false) {
     this.mass = masses;
+    this.cursor = cursor;
+    this.leader = this.span = this.origin = 0;
     this.bytes = [];
     this.factors = [];
     this.head = new Map();
@@ -193,27 +208,50 @@ class Continuations {
     for (const [c,w] of q) if (w > peak) {best = c; peak = w;}
     const conf = Number(p[best] >= 1/64) + Number(p[best] >= 1/4);
     const k = (3*depth+conf)*2 + Number(peak >= .75);
-    if (!this.banks[i].has(k)) this.banks[i].set(k, {
-      odds:this.mass.map(() => -Math.log(this.mass.length)),
-      mean:.5*this.mass.reduce((a,b) => a+b,0)/this.mass.length
-    });
+    if (!this.banks[i].has(k)) this.banks[i].set(k,this.fresh());
     return this.banks[i].get(k);
   }
+  fresh() {
+    return {odds:this.mass.map(() => -Math.log(this.mass.length)),
+            mean:.5*this.mass.reduce((a,b) => a+b,0)/this.mass.length};
+  }
+  update(bank, ratio) {
+    const {odds,mean} = bank;
+    for (let j=0; j<odds.length; j++) odds[j] += Math.log1p(this.mass[j]*(ratio-1));
+    const peak = Math.max(0,...odds);
+    let total = Math.exp(-peak), numerator = 0;
+    for (let j=0; j<odds.length; j++) {
+      const w = Math.exp(odds[j]-peak);
+      numerator += w*this.mass[j]; total += w;
+    }
+    bank.mean = numerator/total;
+    return Math.log1p(mean*(ratio-1));
+  }
+  startPrompt() {
+    this.leader = this.span = 0;
+    this.origin = this.bytes.length;
+    this.local = this.fresh();
+  }
+  covers() {
+    return this.leader && this.leader < this.origin && this.span === this.bytes.length-this.origin;
+  }
   observe(byte) {
+    if (this.cursor && this.leader) {
+      const hit = this.bytes[this.leader] === byte;
+      const ratio = hit ? 1/this.previous[byte] : 0;
+      const gain = this.update(this.active,ratio);
+      if (this.covers()) this.update(this.local,ratio*Math.exp(-gain));
+      if (hit) {
+        this.leader++;
+        this.span = Math.min(this.origin ? Infinity : 64,this.span+1);
+      } else {
+        this.leader = this.span = 0;
+      }
+    }
     if (!this.pending) return;
     const {depth,banks,q} = this.pending;
-    const gain = banks.map(({odds,mean},i) => {
-      const ratio = (q[i].get(byte) || 0)/this.previous[byte];
-      for (let j=0; j<odds.length; j++) odds[j] += Math.log1p(this.mass[j]*(ratio-1));
-      const peak = Math.max(0,...odds);
-      let total = Math.exp(-peak), numerator = 0;
-      for (let j=0; j<odds.length; j++) {
-        const w = Math.exp(odds[j]-peak);
-        numerator += w*this.mass[j]; total += w;
-      }
-      banks[i].mean = numerator/total;
-      return Math.log1p(mean*(ratio-1));
-    });
+    const gain = banks.map((bank,i) =>
+      this.update(bank,(q[i].get(byte) || 0)/this.previous[byte]));
     this.gain += gain[0];
     this.difference[depth] += gain[1]-gain[0];
     this.pending = null;
@@ -239,11 +277,33 @@ class Continuations {
         product *= this.factors[n-1-k];
         if (++k>=4) evidence += product;
       }
+      if (this.cursor) k = Math.min(k,n-this.origin);
       if (k < 4) continue;
       longest = Math.max(longest,k); matches++;
+      if (this.cursor) {
+        if (k > this.span || (k === this.span && at > this.leader)) {
+          this.span = k;
+          this.leader = at;
+        }
+        continue;
+      }
       const c = data[at];
       for (const [i,z] of [2**(k+1)-16,evidence].entries())
         q[i].set(c, (q[i].get(c)||0) + Math.sqrt(z/(n-at)));
+    }
+    if (this.cursor) {
+      const full = Boolean(this.covers());
+      this.summary = {longest:this.span, matches, mass:0, cursor:true, full};
+      if (this.leader) {
+        const c = data[this.leader];
+        const d = [4,5,6,8,12,16,24].filter(x=>this.span>x).length;
+        this.active = this.bank(0,d,new Map([[c,1]]),p);
+        let m = this.active.mean;
+        if (full) m += (1-m)*this.local.mean;
+        scores[c] += Math.log1p(m/((1-m)*p[c]));
+        this.summary.mass = m;
+      }
+      return scores;
     }
     this.summary = {longest,matches,mass:0};
     if (!matches) return scores;
@@ -317,6 +377,10 @@ function run(weights, options, report) {
   let seed = options.seed >>> 0;
   const start = performance.now(), model = new ByteModel(weights, memory, options.calibration);
   const bytes = new TextEncoder().encode(prompt), out = new Uint8Array(count);
+  if (options.history) {
+    for (const b of new TextEncoder().encode(options.history)) model.feed(b);
+    model.continuations.startPrompt();
+  }
   let scores;
   for (let i = 0; i < bytes.length; i++) scores = model.feed(bytes[i], i + 1 === bytes.length);
   const first = probabilities(scores, 1), evidence = model.continuations?.summary;

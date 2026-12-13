@@ -1,0 +1,246 @@
+# Choosing how quickly to forget after reading a sequence
+
+Can a new byte change how much earlier evidence matters without replaying
+that evidence? The [retuned recurrent block](model.py) stores two summaries
+per channel. At read time it asks what one normalized recurrent state
+would have been if every retention gate since the beginning had been
+shifted by a common amount. The requested shift can differ at every
+position. The gate values can vary arbitrarily in time.
+
+For example, a base retention of 0.9 can become anything from 0.727 to
+0.966 over the query range used here. For a constant gate the corresponding
+half-lives are about 2.2 and 19.8 steps. Changing the read at step 200
+does not modify the summaries stored for step 201.
+
+The result below bounds the read error for one channel in a layer with
+**fixed projected inputs and gates**. It cannot bound a model's change in
+logits, language quality, memory for facts or number of correct answers.
+The inputs to later layers depend on earlier reads.
+
+## What replay would compute
+
+Let $v_t$ be the projected value, $1/2\le f_t\le 1$ the original retention
+and $s_t=\sqrt{1-f_t^2}$. For any fixed real $z$ with $|z|<1$ define
+
+$$f_t(z)=\frac{f_t-z}{1-z f_t},\qquad
+s_t(z)=\frac{s_t\sqrt{1-z^2}}{1-z f_t}.$$
+
+This subtracts $\operatorname{atanh}(z)$ from $\operatorname{atanh}(f_t)$
+and handles $f_t=1$ by continuity. The pair has unit squared norm.
+With zero initial state define the reference read by
+
+$$H_z[v]_t=f_t(z)H_z[v]_{t-1}+s_t(z)v_t.$$
+
+For a read at time $t$, the *same* chosen $z_t$ applies to all $i\le t$.
+Using $z_i$ at each earlier step would answer a different question.
+Replaying each prefix separately costs quadratic total work. Our
+approximation has two scalar state updates per step for any sequence length.
+
+## A causal identity and its remainder
+
+At any anchor $a\in(-1,1)$ form the complementary sequence
+
+$$r_t=f_t(a)v_t-s_t(a)H_a[v]_{t-1}.$$
+
+Each step is a rotation, so $\sum_{i\le t} r_i^2 =
+\sum_{i\le t}v_i^2-H_a[v]_t^2$. With $u=(z-a)/(1-az)$ one has the
+following **exact identity**, even for input-dependent gates.
+
+$$H_z[v]_t=\sqrt{1-u^2}H_a[v]_t+u H_z[r]_t.$$
+
+To verify it, use the proposed identity at $t-1$ and substitute the two
+recurrences on the right. The coefficient of $H_z[r]_{t-1}$ is $u f_t(z)$.
+The coefficient of $H_a[v]_{t-1}$ is
+$\sqrt{1-u^2}f_t(a)-u s_t(z)s_t(a)=\sqrt{1-u^2}f_t(z)$.
+The coefficient of $v_t$ is
+$\sqrt{1-u^2}s_t(a)+u s_t(z)f_t(a)=s_t(z)$.
+The initial states agree. This proof uses no assumption of stationarity.
+
+For $K$ anchors $a_1,\dots,a_K$, pass the residual of each rotation into
+the next. Write $r^{(0)}=v$, $h_k=H_{a_k}[r^{(k-1)}]_t$,
+$u_k=(z-a_k)/(1-za_k)$ and $B_j=\prod_{i=1}^j u_i$, with $B_0=1$.
+Repeated substitution gives
+
+$$H_z[v]_t =
+\sum_{k=1}^K B_{k-1}\sqrt{1-u_k^2}\, h_k
++ B_K H_z[r^{(K)}]_t.$$
+
+The sum of the squared read coefficients telescopes to $1-B_K^2$.
+Discarding the last term therefore has a data-dependent absolute error bound
+
+$$|H_z[v]_t-\widehat H_z[v]_t|
+\le |B_K|\sqrt{\sum_{i\le t}v_i^2-\sum_{k=1}^K h_k^2}.$$
+
+There is no division by a small target output. The bound scales with input
+energy and permits a large relative error when the requested read is small.
+It holds simultaneously for all $z$, including a choice made from current
+data. Repeating the anchor zero twice gives the [state and sensitivity](scaling.md#predicting-with-the-sensitivity-to-forgetting)
+and the read $\sqrt{1-z^2}(h_1+z h_2)$. The original sensitivity model
+uses a different output gate.
+
+## Two independent states in parallel
+
+Choose anchors $-a,+a$ and store $L=H_{-a}[v]_t$ and $R=H_a[v]_t$
+directly. Each sees the same values, making the two scans independent.
+In the identity above the second read is exact at $z=a$.
+Solving for the second cascade state gives
+$h_2=(R-\sqrt{1-b^2}L)/b$ with $b=2a/(1+a^2)$. Substitution eliminates
+the serial cascade and gives the implemented formula
+
+$$\widehat H_z=
+\frac{(1+a^2)\sqrt{(1-z^2)(1-a^2)}}{1-a^2 z^2}
+\left(\frac{L+R}{2}+\frac{z}{2a}(R-L)\right).$$
+
+It is exact at either anchor. At any other query the residual multiplier is
+$B_2=(z^2-a^2)/(1-a^2z^2)$.
+
+### Choice of the anchors
+
+For $|z|\le r<1$ choose
+$a^2=r^2/(1+\sqrt{1-r^4})$. This minimizes the largest $|B_2|$ among
+two real anchors. A direct proof uses the coordinates $x=\operatorname{atanh}z$,
+$A_i=\operatorname{atanh}a_i$ and $D=\operatorname{atanh}r$. Each
+factor has magnitude $|\tanh(x-A_i)|$. Moving an exterior anchor to the
+nearest endpoint cannot increase the error. For two interior anchors at
+$c-d,c+d$, their midpoint gives the lower bound $\tanh^2 d$.
+The farther endpoint gives at least $\tanh(D-d)\tanh(D+d)$.
+Centering the pair at zero attains both bounds and the larger one is
+the maximum, since the symmetric product is monotone in $z^2$ before
+taking the absolute value. The first bound increases with $d$ while
+the second decreases. Equating them gives
+$a^2=(r^2-a^2)/(1-a^2r^2)$, whose smaller root is the value above.
+
+For $r=1/2$, two zero anchors give a worst multiplier of $0.25$.
+The two separated anchors, $a\approx0.356394$, lower it to
+$0.127017$. This is an improvement in the **worst error bound**.
+The two zero anchors are exact at $z=0$, where the separated pair
+has its largest bound. The approximation can be worse on specific reads.
+
+### Why the worst-case multiplier is sharp
+
+A row vector $k_z$ maps the input through position $t$ to $H_z[v]_t$.
+Put $P_z=\prod_{i\le t} f_i(z)$ and
+$G(x,y)=\sqrt{(1-x^2)(1-y^2)}/(1-xy)$. At every step
+$s_i(x)s_i(y)=G(x,y)(1-f_i(x)f_i(y))$. The inner product telescopes to
+
+$$\langle k_x,k_y\rangle=G(x,y)(1-P_x P_y).$$
+
+For a constant original gate strictly below one, $P_x$ tends to zero at
+every fixed interior anchor and query. For two distinct anchors consider
+the part of $k_z$ orthogonal to their span. Its squared norm is the
+determinant of the three-row Gram matrix divided by that of the two-row
+matrix. In the limit, factoring the row and column normalizations and
+using the Cauchy determinant gives
+$\det G(x_i,x_j)=\prod_{i<j}((x_i-x_j)/(1-x_ix_j))^2$.
+The ratio is $B_2^2$. Opposite unit inputs along this orthogonal part
+have the same two stored scalars and opposite desired reads. A decoder
+given just those scalars, the fixed gates and query must err by at least
+the orthogonal norm on one of them. This establishes sharpness in the
+supremum over sequence lengths and unit-energy inputs. The claim is
+restricted to these two independent anchor summaries. There is no
+optimality claim among all possible recurrent architectures.
+
+## More than two summaries
+
+The two-node construction can be iterated without solving for elliptic
+functions. Start with $r_1=r$ and $B_1(z)=z$. For $K=1,2,4,\dots$ set
+
+$$r_{2K}=\frac{r_K^2}{1+\sqrt{1-r_K^4}},\qquad
+B_{2K}(z)=\frac{B_K(z)^2-r_{2K}}{1-r_{2K} B_K(z)^2}.$$
+
+Every fold takes the preceding interval onto $[-r_{2K},r_{2K}]$,
+separately on each side of zero. Each monotone traversal becomes two.
+The final $K$ real roots are distinct. To find them work backwards
+from zero, replacing each target $w$ by the two values
+$\pm\sqrt{(w+r_{2j})/(1+r_{2j}w)}$ at the fold from $j$ to $2j$.
+The rational product with these roots equals $B_K$. One way to see
+this is to factor each numerator and use its reversed polynomial for
+the denominator, with the sign fixed by $B_K(1)=1$.
+
+The $K+1$ alternating extrema prove optimality among products of $K$
+real factors. Suppose a competitor $\tilde B$ had strictly smaller
+uniform magnitude. Their difference would change sign at least $K$
+times on $[-r,r]$. Write $B_K=P/Q$ and $\tilde B=\tilde P/\tilde Q$
+with $Q(z)=z^KP(1/z)$ and likewise for $\tilde Q$. Clearing denominators
+gives a numerator $N=P\tilde Q-\tilde P Q$ with
+$z^{2K}N(1/z)=-N(z)$. At least $K-1$ of the interior roots are nonzero,
+so there are also at least $K-1$ distinct roots outside the unit interval.
+The two roots at $-1$ and $1$ would give at least $2K+1$ distinct roots,
+impossible for a nonzero polynomial of degree at most $2K$.
+
+| Stored scalars per channel | Repeated zero anchor bound, $r=1/2$ | Separated anchor bound |
+| ---: | ---: | ---: |
+| 1 | 0.5 | 0.5 |
+| 2 | 0.25 | 0.127017 |
+| 4 | 0.0625 | 0.00806714 |
+| 8 | 0.00390625 | 0.0000325394 |
+
+These are exact-arithmetic upper bounds as fractions of input norm,
+rounded for display. One query is compared against replay. The language
+model still forgets, even with exact replay.
+
+### Linear work in the number of anchors
+
+The [evaluation implementation](retuning.py) stores the $K$ independent
+reads $H_{a_i}[v]_t$. It reconstructs the truncated cascade using
+
+$$\widehat H_z = \sum_i H_{a_i}[v]_t
+  \frac{\sqrt{(1-z^2)(1-a_i^2)}}{1-a_i z}
+  \prod_{j\ne i}\frac{u_j(z)}{u_j(a_i)}.$$
+
+Both this expression and the truncated cascade agree with the exact
+read at all $K$ anchors. Multiplying each by
+$\prod_i(1-a_i z)/\sqrt{1-z^2}$ gives a polynomial in $z$ of degree at
+most $K-1$, so they agree everywhere. The denominators $u_j(a_i)$ for
+$j\ne i$ are nonzero and fixed. For each query one forward pass keeps
+prefix products. Nested multiplication supplies suffix products.
+This takes $O(K)$ operations per channel and position after $O(K^2)$
+scalar setup and also works at a node without a division by $z-a_i$.
+
+[Checks](test_retuning.py) compare the products with repeated folds,
+verify exact interpolation at every node, build the complete input
+coefficient vectors for varying retentions, and check the norm of
+the entire error vector. The tests also cover independent chunking and
+finite gradients. The implementation supports one, two, four or eight
+nodes. The mathematics alone does not ensure numerical stability at
+higher orders.
+
+## Implementation and checks
+
+The readout uses $z_t=\tfrac12\tanh(g_t)$, followed by
+$\operatorname{SiLU}(g_t)\widehat H_{z_t}$ and the original output
+projection. The query shares the existing gate. It adds no learned
+parameters. The two state vectors store 2,304 bytes for three FP32
+layers of width 96. The separate suffix index, network weights and
+temporary activations are excluded.
+
+In training the shortest anchored retention can be about 0.175. A
+32-step product is representable in FP32 but its squared reciprocal
+can overflow during differentiation. We reproduced this failure and
+reduced the group size to 16 for this block. The lower bound of $0.17$
+on each factor keeps every reciprocal square below $2^{82}$. Long
+sequences use the same binary scan over group summaries.
+
+[Tests](test_boundary.py) check the exact remainder against serial
+replay, the error bound for queries that change on every step, the
+identity at the two anchors, independent double-precision gradients,
+saturated gates, causality and chunked evaluation.
+[Native CPU](test_inference.py) and [browser](test_generate.py) checks
+compare separate implementations to the tensor model.
+
+## Relation to earlier work
+
+[Orthogonal Laguerre networks](https://research.ibm.com/publications/orthogonal-laguerre-recurrent-neural-networks)
+use orthogonal filters in recurrent models. [HiPPO](https://arxiv.org/abs/2008.07669)
+studies online projection of signal history. [Amin et al.](https://arxiv.org/abs/2605.06946)
+learn token-dependent decay for levels in a Fenwick tree. Our query acts
+on two alternative summaries of the same time steps. The products above belong
+to classical rational approximation. [Ng and Tsang](https://doi.org/10.1016/j.cam.2014.08.028)
+study minimizing finite Blaschke products on symmetric real intervals
+in general degree. The two-anchor minimax problem has that precedent.
+
+The research question here is how to use these identities for a
+retrospective choice of the retention of **every past input-dependent
+gate** in a byte network, with two parallel scans and no added projections.
+A result about these scalar summaries cannot establish priority or a
+performance advantage for the trained architecture.

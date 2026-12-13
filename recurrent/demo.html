@@ -71,6 +71,7 @@ nav button{border:none;background:transparent;white-space:nowrap}
 nav button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #0001}
 nav:not([hidden])+h1{margin-top:20px}
 #records{font:15px/1.5 var(--mono);margin-bottom:20px;min-height:190px}
+#history{font:14px/1.5 var(--mono);min-height:126px}
 #recordLab .clarify,#where{font-size:14px;margin-top:6px}
 .recordOut{border-top:1px solid var(--line);background:#fafafe}
 #read{background:var(--blue);color:white;padding:12px 20px;font-size:15px;border:none}
@@ -94,16 +95,18 @@ nav:not([hidden])+h1{margin-top:20px}
 <div class="card">
 <form id="form">
 <section>
+<div id="prior" hidden><label for="history">Earlier text</label>
+<textarea id="history" rows="4" maxlength="4096" spellcheck="false" placeholder="Paste earlier text or select Recall an update."></textarea></div>
 <div class="row"><label for="prompt">Your opening</label><span class="mini" id="size"></span></div>
 <textarea id="prompt" maxlength="4096" rows="2" required spellcheck="false" placeholder="Start a sentence…">The history of </textarea>
-<div class="hints"><button type="button" data-value="The history of ">History</button><button type="button" data-value="The album was called Zephyr . The album was called ">Repeated phrase</button><button type="button" data-value="The river flows through ">A river</button><button type="button" data-value="Question: What is the capital of France?&#10;Answer: ">A question</button></div>
+<div class="hints"><button type="button" data-value="The history of ">History</button><button type="button" data-value="The album was called Zephyr . The album was called ">Repeated phrase</button><button type="button" data-value="The river flows through ">A river</button><button type="button" data-value="Question: What is the capital of France?&#10;Answer: ">A question</button><button type="button" id="recall">Recall an update</button></div>
 <div class="controls">
 <label for="temp"><span class="row">Temperature <output for="temp" id="tval">0.80</output></span><input id="temp" type="range" min="0" max="1.4" step=".05" value=".8"></label>
-<label for="count">New bytes<select id="count"><option>64</option><option selected>160</option><option>256</option><option>512</option></select></label>
+<label for="count">New bytes<select id="count"><option>4</option><option>8</option><option>64</option><option selected>160</option><option>256</option><option>512</option></select></label>
 <label for="seed">Seed<input type="number" required id="seed" value="37" min="0" max="4294967295" step="1"></label>
 </div>
 <div class="row" id="memoryRow"><label for="memory">Phrase memory</label>
-<select id="memory"><option value="mixture" selected>Multiple matches</option><option value="adaptive">One adaptive match</option><option value="phrase">Original memory</option><option value="off">Off</option></select>
+<select id="memory"><option value="mixture" selected>Multiple matches</option><option value="cursor">Follow a source</option><option value="adaptive">One adaptive match</option><option value="phrase">Original memory</option><option value="off">Off</option></select>
 <button type="submit" id="go" disabled>Generate &nbsp; →</button></div>
 <p id="memoryHint"></p>
 </section>
@@ -260,12 +263,14 @@ function check() {
     off:"Use only the recurrent network.",
     phrase:"Use the latest matching phrase to update the hidden state.",
     adaptive:"Learn how much to trust the last matching continuation.",
-    mixture:"Weigh earlier matches using length and how hard the text was to predict."
+    mixture:"Weigh earlier matches using length and how hard the text was to predict.",
+    cursor:"Repeat an opening from the earlier text. Full matches can follow the latest update. Changes in wording may break the match."
   }[el("memory").value];
-  const n = bytes(el("prompt").value);
+  el("prior").hidden = el("memory").value !== "cursor";
+  const n = bytes(el("prompt").value) + (el("prior").hidden ? 0 : bytes(el("history").value));
   el("size").textContent = n.toLocaleString() + " / 4,096 bytes";
   el("prompt").setCustomValidity(n > 4096 ? "Use at most 4,096 UTF-8 bytes." : "");
-  el("go").disabled = !ready || !n || n > 4096;
+  el("go").disabled = !ready || !el("prompt").value || n > 4096;
   el("tval").textContent = Number(el("temp").value).toFixed(2);
 }
 function nameOf(b) {
@@ -295,7 +300,9 @@ function start() {
   if (!ready || !el("form").reportValidity()) return;
   const mode = el("memory").value;
   active = {prompt:el("prompt").value, memory:mode !== "off", mode,
-            calibration:mode === "mixture" ? {...calibration, multiple:true} : mode === "adaptive" ? calibration : null,
+            history:mode === "cursor" ? el("history").value : "",
+            calibration:["mixture","cursor"].includes(mode) ? {...calibration, multiple:true, cursor:mode==="cursor"} :
+              mode === "adaptive" ? calibration : null,
             temp:+el("temp").value, count:+el("count").value, seed:+el("seed").value};
   ready = false; check();
   el("original").textContent = active.prompt;
@@ -307,6 +314,15 @@ function start() {
   el("bars").replaceChildren();
   worker.postMessage(active);
 }
+function recallExample() {
+  el("memory").value = "cursor";
+  el("history").value = "Device Alder has tag 71c3d490.\nDevice Wren has tag 52e9fa10.\nDevice Alder has tag 71c3a206.\n";
+  el("prompt").value = "Device Alder has tag ";
+  el("temp").value = 0;
+  el("count").value = "8";
+  check();
+}
+el("recall").onclick = () => { recallExample(); el("history").focus(); };
 el("form").oninput = check;
 el("form").onsubmit = event => { event.preventDefault(); start(); };
 document.querySelectorAll("[data-value]").forEach(btn => btn.onclick = () => {
@@ -336,7 +352,10 @@ try {
         el("status").textContent = "Running offline";
         el("note").textContent = "Select Generate to try the model.";
         showRecords(true);
-      } else start();
+      } else {
+        if (location.hash === "#recall") recallExample();
+        start();
+      }
       return;
     }
     if (!el("bars").firstChild) {
@@ -344,7 +363,10 @@ try {
       if (data.evidence) {
         const {matches,longest,mass} = data.evidence;
         el("evidence").hidden = false;
-        el("evidence").textContent = matches
+        el("evidence").textContent = data.evidence.cursor
+          ? longest ? (data.evidence.full ? "Full opening" : "Matching suffix") + " · " + longest +
+            " bytes · " + (mass*100).toFixed(1) + "% copy weight" : "No verified source."
+          : matches
           ? matches + (matches===1 ? " earlier match" : " earlier matches") +
             " · longest " + longest + " bytes · " + (mass*100).toFixed(1) + "% copy weight"
           : "No previous match of four bytes or more.";

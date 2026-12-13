@@ -1,0 +1,3364 @@
+{
+  "env": {
+    "task": "prefix_trials",
+    "seeds": [
+      3877,
+      4523,
+      6301
+    ],
+    "device": "cpu",
+    "threads": 1,
+    "checkpoint": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414",
+    "torch": "2.15.0",
+    "chunk": 2048,
+    "reader": "7b79ac5a15e427b0cbb449734dfda713d8c7d40ecd528f564af77b721ca63f90",
+    "horizon": 4000000,
+    "cursor": true,
+    "prompt": true,
+    "local": true
+  },
+  "rows": [
+    {
+      "seed": 3877,
+      "sha256": "0fb94952ae9cce440087f835c5e4061a5ab877345f68da3b244bfbbcb149721a",
+      "seconds": 363.37386,
+      "capacity": 51,
+      "journal": 19552,
+      "storage": 68046336,
+      "trials": [
+        {
+          "station": 360955,
+          "task": "literal",
+          "expected": "35323034",
+          "updated": true,
+          "copy": {
+            "first_ms": 56.963,
+            "total_ms": 84.26662,
+            "prediction": "35383332"
+          },
+          "trial": {
+            "first_ms": 17.75125,
+            "total_ms": 28.58058,
+            "prediction": "35383332"
+          },
+          "model": "61207072",
+          "mixed": "35323020",
+          "length": "35383332",
+          "information": "35383332",
+          "cursor": "35383335",
+          "prompt": "35323034",
+          "local": "35323034"
+        },
+        {
+          "station": 360955,
+          "task": "paraphrase",
+          "expected": "35323034",
+          "updated": true,
+          "trial": {
+            "first_ms": 10.26,
+            "total_ms": 15.54929,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 29.4725,
+            "total_ms": 132.17267,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 584727,
+          "task": "literal",
+          "expected": "33343333",
+          "updated": true,
+          "trial": {
+            "first_ms": 43.52929,
+            "total_ms": 63.46913,
+            "prediction": "33343333"
+          },
+          "copy": {
+            "first_ms": 32.03883,
+            "total_ms": 45.67342,
+            "prediction": "33343333"
+          },
+          "model": "61207374",
+          "mixed": "33343333",
+          "length": "33343333",
+          "information": "33343333",
+          "cursor": "33343333",
+          "prompt": "33343333",
+          "local": "33343333"
+        },
+        {
+          "station": 584727,
+          "task": "paraphrase",
+          "expected": "33343333",
+          "updated": true,
+          "copy": {
+            "first_ms": 40.84729,
+            "total_ms": 250.58087,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 10.819,
+            "total_ms": 83.82208,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 798371,
+          "task": "literal",
+          "expected": "32383034",
+          "updated": true,
+          "copy": {
+            "first_ms": 86.62104,
+            "total_ms": 98.34488,
+            "prediction": "32383034"
+          },
+          "trial": {
+            "first_ms": 9.49863,
+            "total_ms": 20.73496,
+            "prediction": "32383034"
+          },
+          "model": "61207072",
+          "mixed": "32382040",
+          "length": "32383034",
+          "information": "32383034",
+          "cursor": "35363437",
+          "prompt": "32383034",
+          "local": "32383034"
+        },
+        {
+          "station": 798371,
+          "task": "paraphrase",
+          "expected": "32383034",
+          "updated": true,
+          "trial": {
+            "first_ms": 33.01392,
+            "total_ms": 61.86779,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 37.95829,
+            "total_ms": 43.47458,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 646453,
+          "task": "literal",
+          "expected": "36363636",
+          "updated": true,
+          "trial": {
+            "first_ms": 16.98492,
+            "total_ms": 29.12629,
+            "prediction": "36303820"
+          },
+          "copy": {
+            "first_ms": 31.34358,
+            "total_ms": 49.23479,
+            "prediction": "36303820"
+          },
+          "model": "61207072",
+          "mixed": "36363636",
+          "length": "36303820",
+          "information": "36303820",
+          "cursor": "36303832",
+          "prompt": "36363636",
+          "local": "36363636"
+        },
+        {
+          "station": 646453,
+          "task": "paraphrase",
+          "expected": "36363636",
+          "updated": true,
+          "copy": {
+            "first_ms": 30.07404,
+            "total_ms": 40.33317,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 11.14408,
+            "total_ms": 67.07167,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 324233,
+          "task": "literal",
+          "expected": "34383131",
+          "updated": true,
+          "copy": {
+            "first_ms": 92.58683,
+            "total_ms": 270.23317,
+            "prediction": "34383131"
+          },
+          "trial": {
+            "first_ms": 12.59175,
+            "total_ms": 27.00188,
+            "prediction": "34383131"
+          },
+          "model": "61207072",
+          "mixed": "34383131",
+          "length": "34383131",
+          "information": "34383131",
+          "cursor": "34383131",
+          "prompt": "34383131",
+          "local": "34383131"
+        },
+        {
+          "station": 324233,
+          "task": "paraphrase",
+          "expected": "34383131",
+          "updated": true,
+          "trial": {
+            "first_ms": 41.36854,
+            "total_ms": 172.34783,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 757.58925,
+            "total_ms": 793.85608,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 931770,
+          "task": "literal",
+          "expected": "36383036",
+          "updated": true,
+          "trial": {
+            "first_ms": 3.48633,
+            "total_ms": 240.15167,
+            "prediction": "36383036"
+          },
+          "copy": {
+            "first_ms": 530.40996,
+            "total_ms": 540.37442,
+            "prediction": "36383036"
+          },
+          "model": "61207374",
+          "mixed": "36383020",
+          "length": "36383036",
+          "information": "36383036",
+          "cursor": "35383434",
+          "prompt": "36383036",
+          "local": "36383036"
+        },
+        {
+          "station": 931770,
+          "task": "paraphrase",
+          "expected": "36383036",
+          "updated": true,
+          "copy": {
+            "first_ms": 35.25321,
+            "total_ms": 44.14833,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 10.56171,
+            "total_ms": 18.4315,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 111352,
+          "task": "literal",
+          "expected": "36333434",
+          "updated": true,
+          "copy": {
+            "first_ms": 34.00887,
+            "total_ms": 43.37067,
+            "prediction": "36333434"
+          },
+          "trial": {
+            "first_ms": 15.84675,
+            "total_ms": 26.69858,
+            "prediction": "36333434"
+          },
+          "model": "61207374",
+          "mixed": "36333434",
+          "length": "36333434",
+          "information": "36333434",
+          "cursor": "33393630",
+          "prompt": "36333434",
+          "local": "36333434"
+        },
+        {
+          "station": 111352,
+          "task": "paraphrase",
+          "expected": "36333434",
+          "updated": true,
+          "trial": {
+            "first_ms": 15.13625,
+            "total_ms": 26.22038,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 33.19558,
+            "total_ms": 48.30508,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 304970,
+          "task": "literal",
+          "expected": "31393232",
+          "updated": true,
+          "trial": {
+            "first_ms": 16.13004,
+            "total_ms": 41.73712,
+            "prediction": "31393232"
+          },
+          "copy": {
+            "first_ms": 25.88446,
+            "total_ms": 36.49879,
+            "prediction": "31393232"
+          },
+          "model": "61207374",
+          "mixed": "31393232",
+          "length": "31393232",
+          "information": "31393232",
+          "cursor": "31393232",
+          "prompt": "31393232",
+          "local": "31393232"
+        },
+        {
+          "station": 304970,
+          "task": "paraphrase",
+          "expected": "31393232",
+          "updated": true,
+          "copy": {
+            "first_ms": 26.49083,
+            "total_ms": 39.76129,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 15.03454,
+            "total_ms": 29.99417,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 457967,
+          "task": "literal",
+          "expected": "34333536",
+          "updated": false,
+          "copy": {
+            "first_ms": 35.38208,
+            "total_ms": 63.93733,
+            "prediction": "34333520"
+          },
+          "trial": {
+            "first_ms": 8.92446,
+            "total_ms": 30.30721,
+            "prediction": "34333520"
+          },
+          "model": "61207072",
+          "mixed": "34333520",
+          "length": "34333520",
+          "information": "34333520",
+          "cursor": "34333536",
+          "prompt": "34333536",
+          "local": "34333536"
+        },
+        {
+          "station": 457967,
+          "task": "paraphrase",
+          "expected": "34333536",
+          "updated": false,
+          "trial": {
+            "first_ms": 7.52554,
+            "total_ms": 79.77354,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 59.62113,
+            "total_ms": 95.80496,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 766758,
+          "task": "literal",
+          "expected": "31393033",
+          "updated": false,
+          "trial": {
+            "first_ms": 7.14075,
+            "total_ms": 18.11567,
+            "prediction": "31393034"
+          },
+          "copy": {
+            "first_ms": 31.0905,
+            "total_ms": 52.03333,
+            "prediction": "31393034"
+          },
+          "model": "61207072",
+          "mixed": "31393033",
+          "length": "31393034",
+          "information": "31393034",
+          "cursor": "31393033",
+          "prompt": "31393033",
+          "local": "31393033"
+        },
+        {
+          "station": 766758,
+          "task": "paraphrase",
+          "expected": "31393033",
+          "updated": false,
+          "copy": {
+            "first_ms": 27.851,
+            "total_ms": 35.4415,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 1.99717,
+            "total_ms": 14.14825,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 913411,
+          "task": "literal",
+          "expected": "39303232",
+          "updated": false,
+          "copy": {
+            "first_ms": 18.91062,
+            "total_ms": 24.86317,
+            "prediction": "39303220"
+          },
+          "trial": {
+            "first_ms": 5.23463,
+            "total_ms": 11.70433,
+            "prediction": "39303220"
+          },
+          "model": "61207374",
+          "mixed": "39303232",
+          "length": "39303220",
+          "information": "39303220",
+          "cursor": "39303232",
+          "prompt": "39303232",
+          "local": "39303232"
+        },
+        {
+          "station": 913411,
+          "task": "paraphrase",
+          "expected": "39303232",
+          "updated": false,
+          "trial": {
+            "first_ms": 9.21896,
+            "total_ms": 21.46492,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 34.07567,
+            "total_ms": 71.06679,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 655032,
+          "task": "literal",
+          "expected": "36333838",
+          "updated": false,
+          "trial": {
+            "first_ms": 19.83667,
+            "total_ms": 37.52221,
+            "prediction": "36333831"
+          },
+          "copy": {
+            "first_ms": 60.69367,
+            "total_ms": 70.20408,
+            "prediction": "36333831"
+          },
+          "model": "61207374",
+          "mixed": "36333820",
+          "length": "36333831",
+          "information": "36333831",
+          "cursor": "36333838",
+          "prompt": "36333838",
+          "local": "36333838"
+        },
+        {
+          "station": 655032,
+          "task": "paraphrase",
+          "expected": "36333838",
+          "updated": false,
+          "copy": {
+            "first_ms": 21.80221,
+            "total_ms": 29.13804,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 10.09925,
+            "total_ms": 23.04712,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 952858,
+          "task": "literal",
+          "expected": "32363336",
+          "updated": false,
+          "copy": {
+            "first_ms": 37.9575,
+            "total_ms": 43.647,
+            "prediction": "32363320"
+          },
+          "trial": {
+            "first_ms": 10.32767,
+            "total_ms": 20.97567,
+            "prediction": "32363320"
+          },
+          "model": "61207072",
+          "mixed": "32363336",
+          "length": "32363320",
+          "information": "32363320",
+          "cursor": "32363336",
+          "prompt": "32363336",
+          "local": "32363336"
+        },
+        {
+          "station": 952858,
+          "task": "paraphrase",
+          "expected": "32363336",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.99529,
+            "total_ms": 11.00754,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 61.53213,
+            "total_ms": 67.27833,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 699312,
+          "task": "literal",
+          "expected": "36363236",
+          "updated": false,
+          "trial": {
+            "first_ms": 54.95446,
+            "total_ms": 67.51683,
+            "prediction": "36363220"
+          },
+          "copy": {
+            "first_ms": 19.43921,
+            "total_ms": 29.37121,
+            "prediction": "36363220"
+          },
+          "model": "61207072",
+          "mixed": "36363220",
+          "length": "36363220",
+          "information": "36363220",
+          "cursor": "36363236",
+          "prompt": "36363236",
+          "local": "36363236"
+        },
+        {
+          "station": 699312,
+          "task": "paraphrase",
+          "expected": "36363236",
+          "updated": false,
+          "copy": {
+            "first_ms": 34.98208,
+            "total_ms": 45.67542,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 15.89417,
+            "total_ms": 24.57904,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 255627,
+          "task": "literal",
+          "expected": "35333230",
+          "updated": false,
+          "copy": {
+            "first_ms": 24.06488,
+            "total_ms": 31.50533,
+            "prediction": "35333232"
+          },
+          "trial": {
+            "first_ms": 9.62829,
+            "total_ms": 19.19542,
+            "prediction": "35333232"
+          },
+          "model": "61207072",
+          "mixed": "35333230",
+          "length": "35333232",
+          "information": "35333232",
+          "cursor": "35333230",
+          "prompt": "35333230",
+          "local": "35333230"
+        },
+        {
+          "station": 255627,
+          "task": "paraphrase",
+          "expected": "35333230",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.06554,
+            "total_ms": 20.56563,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 34.98567,
+            "total_ms": 46.58092,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 885816,
+          "task": "literal",
+          "expected": "38393834",
+          "updated": false,
+          "trial": {
+            "first_ms": 19.04646,
+            "total_ms": 30.62025,
+            "prediction": "38393839"
+          },
+          "copy": {
+            "first_ms": 36.07954,
+            "total_ms": 59.80083,
+            "prediction": "38393839"
+          },
+          "model": "61207072",
+          "mixed": "38393834",
+          "length": "38393839",
+          "information": "38393839",
+          "cursor": "38393834",
+          "prompt": "38393834",
+          "local": "38393834"
+        },
+        {
+          "station": 885816,
+          "task": "paraphrase",
+          "expected": "38393834",
+          "updated": false,
+          "copy": {
+            "first_ms": 29.28525,
+            "total_ms": 78.732,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 90.21446,
+            "total_ms": 96.3755,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 786592,
+          "task": "literal",
+          "expected": "35303235",
+          "updated": false,
+          "copy": {
+            "first_ms": 54.77621,
+            "total_ms": 95.85842,
+            "prediction": "35303220"
+          },
+          "trial": {
+            "first_ms": 7.24729,
+            "total_ms": 15.12021,
+            "prediction": "35303220"
+          },
+          "model": "61207072",
+          "mixed": "35302040",
+          "length": "35303220",
+          "information": "35303220",
+          "cursor": "35303235",
+          "prompt": "35303235",
+          "local": "35303235"
+        },
+        {
+          "station": 786592,
+          "task": "paraphrase",
+          "expected": "35303235",
+          "updated": false,
+          "trial": {
+            "first_ms": 9.69371,
+            "total_ms": 14.88421,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 28.68396,
+            "total_ms": 39.53483,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 223186,
+          "task": "literal",
+          "expected": "34353132",
+          "updated": false,
+          "trial": {
+            "first_ms": 27.13733,
+            "total_ms": 32.51717,
+            "prediction": "34353120"
+          },
+          "copy": {
+            "first_ms": 44.06379,
+            "total_ms": 54.17383,
+            "prediction": "34353120"
+          },
+          "model": "61207072",
+          "mixed": "34353120",
+          "length": "34353120",
+          "information": "34353120",
+          "cursor": "34353132",
+          "prompt": "34353132",
+          "local": "34353132"
+        },
+        {
+          "station": 223186,
+          "task": "paraphrase",
+          "expected": "34353132",
+          "updated": false,
+          "copy": {
+            "first_ms": 22.31996,
+            "total_ms": 55.13088,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 48.99829,
+            "total_ms": 59.27017,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 320839,
+          "task": "literal",
+          "expected": "37393330",
+          "updated": false,
+          "copy": {
+            "first_ms": 19.65362,
+            "total_ms": 29.05508,
+            "prediction": "37393330"
+          },
+          "trial": {
+            "first_ms": 3.82063,
+            "total_ms": 11.97658,
+            "prediction": "37393330"
+          },
+          "model": "61207072",
+          "mixed": "37393330",
+          "length": "37393330",
+          "information": "37393330",
+          "cursor": "37393330",
+          "prompt": "37393330",
+          "local": "37393330"
+        },
+        {
+          "station": 320839,
+          "task": "paraphrase",
+          "expected": "37393330",
+          "updated": false,
+          "trial": {
+            "first_ms": 8.61012,
+            "total_ms": 11.80871,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 29.14417,
+            "total_ms": 34.33717,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 155552,
+          "task": "literal",
+          "expected": "31343835",
+          "updated": false,
+          "trial": {
+            "first_ms": 15.53554,
+            "total_ms": 32.92717,
+            "prediction": "31343833"
+          },
+          "copy": {
+            "first_ms": 30.25483,
+            "total_ms": 34.70525,
+            "prediction": "31343833"
+          },
+          "model": "61207072",
+          "mixed": "31343835",
+          "length": "31343833",
+          "information": "31343833",
+          "cursor": "31343835",
+          "prompt": "31343835",
+          "local": "31343835"
+        },
+        {
+          "station": 155552,
+          "task": "paraphrase",
+          "expected": "31343835",
+          "updated": false,
+          "copy": {
+            "first_ms": 14.75129,
+            "total_ms": 24.09983,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 3.86708,
+            "total_ms": 7.40446,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 899098,
+          "task": "literal",
+          "expected": "39363738",
+          "updated": false,
+          "copy": {
+            "first_ms": 10.67658,
+            "total_ms": 14.06054,
+            "prediction": "39363739"
+          },
+          "trial": {
+            "first_ms": 3.13692,
+            "total_ms": 6.90854,
+            "prediction": "39363739"
+          },
+          "model": "61207072",
+          "mixed": "39363738",
+          "length": "39363739",
+          "information": "39363739",
+          "cursor": "39363738",
+          "prompt": "39363738",
+          "local": "39363738"
+        },
+        {
+          "station": 899098,
+          "task": "paraphrase",
+          "expected": "39363738",
+          "updated": false,
+          "trial": {
+            "first_ms": 6.52671,
+            "total_ms": 9.63246,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 14.26842,
+            "total_ms": 20.53137,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 410708,
+          "task": "literal",
+          "expected": "33343839",
+          "updated": false,
+          "trial": {
+            "first_ms": 12.08346,
+            "total_ms": 18.02925,
+            "prediction": "33343839"
+          },
+          "copy": {
+            "first_ms": 14.959,
+            "total_ms": 19.04067,
+            "prediction": "33343839"
+          },
+          "model": "61207374",
+          "mixed": "33343839",
+          "length": "33343839",
+          "information": "33343839",
+          "cursor": "33343839",
+          "prompt": "33343839",
+          "local": "33343839"
+        },
+        {
+          "station": 410708,
+          "task": "paraphrase",
+          "expected": "33343839",
+          "updated": false,
+          "copy": {
+            "first_ms": 18.22992,
+            "total_ms": 21.71071,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 3.74896,
+            "total_ms": 8.23629,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 488411,
+          "task": "literal",
+          "expected": "38373835",
+          "updated": false,
+          "copy": {
+            "first_ms": 54.16425,
+            "total_ms": 74.8315,
+            "prediction": "38373835"
+          },
+          "trial": {
+            "first_ms": 18.09025,
+            "total_ms": 39.45837,
+            "prediction": "38373835"
+          },
+          "model": "61207072",
+          "mixed": "38372040",
+          "length": "38373835",
+          "information": "38373835",
+          "cursor": "38373835",
+          "prompt": "38373835",
+          "local": "38373835"
+        },
+        {
+          "station": 488411,
+          "task": "paraphrase",
+          "expected": "38373835",
+          "updated": false,
+          "trial": {
+            "first_ms": 1.62954,
+            "total_ms": 3.16854,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 16.18375,
+            "total_ms": 20.3915,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 458986,
+          "task": "literal",
+          "expected": "39343036",
+          "updated": false,
+          "trial": {
+            "first_ms": 4.13696,
+            "total_ms": 12.73783,
+            "prediction": "39343036"
+          },
+          "copy": {
+            "first_ms": 20.41275,
+            "total_ms": 25.81321,
+            "prediction": "39343036"
+          },
+          "model": "61207072",
+          "mixed": "39343036",
+          "length": "39343036",
+          "information": "39343036",
+          "cursor": "39343036",
+          "prompt": "39343036",
+          "local": "39343036"
+        },
+        {
+          "station": 458986,
+          "task": "paraphrase",
+          "expected": "39343036",
+          "updated": false,
+          "copy": {
+            "first_ms": 32.59713,
+            "total_ms": 53.57513,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 6.02142,
+            "total_ms": 14.17492,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        }
+      ]
+    },
+    {
+      "seed": 4523,
+      "sha256": "78fc8d8748747a52f6fe804a3adb3951a9e71f2520a494279a9bc30717537b91",
+      "seconds": 363.36502,
+      "capacity": 51,
+      "journal": 19552,
+      "storage": 68046336,
+      "trials": [
+        {
+          "station": 226275,
+          "task": "literal",
+          "expected": "39353233",
+          "updated": true,
+          "copy": {
+            "first_ms": 36.86683,
+            "total_ms": 69.78075,
+            "prediction": "39353233"
+          },
+          "trial": {
+            "first_ms": 5.03029,
+            "total_ms": 18.85475,
+            "prediction": "39353233"
+          },
+          "model": "61207072",
+          "mixed": "39353220",
+          "length": "39353233",
+          "information": "39353233",
+          "cursor": "35373137",
+          "prompt": "39353233",
+          "local": "39353233"
+        },
+        {
+          "station": 226275,
+          "task": "paraphrase",
+          "expected": "39353233",
+          "updated": true,
+          "trial": {
+            "first_ms": 1.79633,
+            "total_ms": 3.89529,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 10.28767,
+            "total_ms": 19.53654,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 913151,
+          "task": "literal",
+          "expected": "39343437",
+          "updated": true,
+          "trial": {
+            "first_ms": 3.12475,
+            "total_ms": 6.21979,
+            "prediction": "39343437"
+          },
+          "copy": {
+            "first_ms": 18.16079,
+            "total_ms": 32.26862,
+            "prediction": "39343437"
+          },
+          "model": "61207072",
+          "mixed": "39343437",
+          "length": "39343437",
+          "information": "39343437",
+          "cursor": "39343437",
+          "prompt": "39343437",
+          "local": "39343437"
+        },
+        {
+          "station": 913151,
+          "task": "paraphrase",
+          "expected": "39343437",
+          "updated": true,
+          "copy": {
+            "first_ms": 44.74592,
+            "total_ms": 53.939,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 13.85375,
+            "total_ms": 40.87329,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 629977,
+          "task": "literal",
+          "expected": "34323438",
+          "updated": true,
+          "copy": {
+            "first_ms": 15.91629,
+            "total_ms": 27.14579,
+            "prediction": "34323438"
+          },
+          "trial": {
+            "first_ms": 11.66529,
+            "total_ms": 17.52408,
+            "prediction": "34323438"
+          },
+          "model": "61207072",
+          "mixed": "34323420",
+          "length": "34323438",
+          "information": "34323438",
+          "cursor": "31353530",
+          "prompt": "34323438",
+          "local": "34323438"
+        },
+        {
+          "station": 629977,
+          "task": "paraphrase",
+          "expected": "34323438",
+          "updated": true,
+          "trial": {
+            "first_ms": 3.13563,
+            "total_ms": 7.12179,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 12.05646,
+            "total_ms": 15.514,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 686732,
+          "task": "literal",
+          "expected": "33373432",
+          "updated": true,
+          "trial": {
+            "first_ms": 4.72817,
+            "total_ms": 8.03967,
+            "prediction": "33373432"
+          },
+          "copy": {
+            "first_ms": 6.07375,
+            "total_ms": 7.66579,
+            "prediction": "33373432"
+          },
+          "model": "61207072",
+          "mixed": "33373432",
+          "length": "33373432",
+          "information": "33373432",
+          "cursor": "33373435",
+          "prompt": "33373432",
+          "local": "33373432"
+        },
+        {
+          "station": 686732,
+          "task": "paraphrase",
+          "expected": "33373432",
+          "updated": true,
+          "copy": {
+            "first_ms": 18.47971,
+            "total_ms": 33.55821,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 3.25929,
+            "total_ms": 14.49108,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 409345,
+          "task": "literal",
+          "expected": "32363233",
+          "updated": true,
+          "copy": {
+            "first_ms": 11.5395,
+            "total_ms": 15.46929,
+            "prediction": "32363233"
+          },
+          "trial": {
+            "first_ms": 2.6095,
+            "total_ms": 4.33242,
+            "prediction": "32363233"
+          },
+          "model": "61207072",
+          "mixed": "32363220",
+          "length": "32363233",
+          "information": "32363233",
+          "cursor": "32363233",
+          "prompt": "32363233",
+          "local": "32363233"
+        },
+        {
+          "station": 409345,
+          "task": "paraphrase",
+          "expected": "32363233",
+          "updated": true,
+          "trial": {
+            "first_ms": 3.23767,
+            "total_ms": 6.95762,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 11.39575,
+            "total_ms": 14.14308,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 957047,
+          "task": "literal",
+          "expected": "37383137",
+          "updated": true,
+          "trial": {
+            "first_ms": 4.35171,
+            "total_ms": 10.64233,
+            "prediction": "37383137"
+          },
+          "copy": {
+            "first_ms": 16.79992,
+            "total_ms": 23.84475,
+            "prediction": "37383137"
+          },
+          "model": "61207374",
+          "mixed": "37383137",
+          "length": "37383137",
+          "information": "37383137",
+          "cursor": "31333238",
+          "prompt": "37383137",
+          "local": "37383137"
+        },
+        {
+          "station": 957047,
+          "task": "paraphrase",
+          "expected": "37383137",
+          "updated": true,
+          "copy": {
+            "first_ms": 18.92108,
+            "total_ms": 21.84771,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 2.99629,
+            "total_ms": 6.93308,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 421899,
+          "task": "literal",
+          "expected": "31383330",
+          "updated": true,
+          "copy": {
+            "first_ms": 21.19463,
+            "total_ms": 36.32354,
+            "prediction": "31383330"
+          },
+          "trial": {
+            "first_ms": 5.52667,
+            "total_ms": 15.37338,
+            "prediction": "31383330"
+          },
+          "model": "61207072",
+          "mixed": "31383330",
+          "length": "31383330",
+          "information": "31383330",
+          "cursor": "34353735",
+          "prompt": "31383330",
+          "local": "31383330"
+        },
+        {
+          "station": 421899,
+          "task": "paraphrase",
+          "expected": "31383330",
+          "updated": true,
+          "trial": {
+            "first_ms": 17.54675,
+            "total_ms": 22.01033,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 15.15271,
+            "total_ms": 19.45083,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 865741,
+          "task": "literal",
+          "expected": "33353038",
+          "updated": true,
+          "trial": {
+            "first_ms": 6.45125,
+            "total_ms": 9.74654,
+            "prediction": "33353038"
+          },
+          "copy": {
+            "first_ms": 11.66875,
+            "total_ms": 15.03996,
+            "prediction": "33353038"
+          },
+          "model": "61207072",
+          "mixed": "33353020",
+          "length": "33353038",
+          "information": "33353038",
+          "cursor": "33353038",
+          "prompt": "33353038",
+          "local": "33353038"
+        },
+        {
+          "station": 865741,
+          "task": "paraphrase",
+          "expected": "33353038",
+          "updated": true,
+          "copy": {
+            "first_ms": 12.97242,
+            "total_ms": 18.77929,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 2.49463,
+            "total_ms": 6.14017,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 935029,
+          "task": "literal",
+          "expected": "35383533",
+          "updated": false,
+          "copy": {
+            "first_ms": 13.57812,
+            "total_ms": 17.83958,
+            "prediction": "35383520"
+          },
+          "trial": {
+            "first_ms": 4.18342,
+            "total_ms": 8.42463,
+            "prediction": "35383520"
+          },
+          "model": "61207072",
+          "mixed": "35383520",
+          "length": "35383520",
+          "information": "35383520",
+          "cursor": "35383533",
+          "prompt": "35383533",
+          "local": "35383533"
+        },
+        {
+          "station": 935029,
+          "task": "paraphrase",
+          "expected": "35383533",
+          "updated": false,
+          "trial": {
+            "first_ms": 3.87396,
+            "total_ms": 12.66142,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 24.75492,
+            "total_ms": 29.04408,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 361408,
+          "task": "literal",
+          "expected": "39383537",
+          "updated": false,
+          "trial": {
+            "first_ms": 3.76496,
+            "total_ms": 8.22592,
+            "prediction": "39383520"
+          },
+          "copy": {
+            "first_ms": 14.95387,
+            "total_ms": 23.16396,
+            "prediction": "39383520"
+          },
+          "model": "61207072",
+          "mixed": "39383537",
+          "length": "39383520",
+          "information": "39383520",
+          "cursor": "39383537",
+          "prompt": "39383537",
+          "local": "39383537"
+        },
+        {
+          "station": 361408,
+          "task": "paraphrase",
+          "expected": "39383537",
+          "updated": false,
+          "copy": {
+            "first_ms": 17.84046,
+            "total_ms": 22.01167,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 10.49921,
+            "total_ms": 16.50054,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 846213,
+          "task": "literal",
+          "expected": "34323330",
+          "updated": false,
+          "copy": {
+            "first_ms": 14.49787,
+            "total_ms": 80.17717,
+            "prediction": "34323320"
+          },
+          "trial": {
+            "first_ms": 6.42604,
+            "total_ms": 34.84221,
+            "prediction": "34323320"
+          },
+          "model": "61207072",
+          "mixed": "34323330",
+          "length": "34323320",
+          "information": "34323320",
+          "cursor": "34323330",
+          "prompt": "34323330",
+          "local": "34323330"
+        },
+        {
+          "station": 846213,
+          "task": "paraphrase",
+          "expected": "34323330",
+          "updated": false,
+          "trial": {
+            "first_ms": 6.82104,
+            "total_ms": 9.09742,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 36.57446,
+            "total_ms": 78.02462,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 731078,
+          "task": "literal",
+          "expected": "33313439",
+          "updated": false,
+          "trial": {
+            "first_ms": 3.96767,
+            "total_ms": 7.86308,
+            "prediction": "33313420"
+          },
+          "copy": {
+            "first_ms": 14.30788,
+            "total_ms": 18.90208,
+            "prediction": "33313420"
+          },
+          "model": "61207072",
+          "mixed": "33312040",
+          "length": "33313420",
+          "information": "33313420",
+          "cursor": "33313439",
+          "prompt": "33313439",
+          "local": "33313439"
+        },
+        {
+          "station": 731078,
+          "task": "paraphrase",
+          "expected": "33313439",
+          "updated": false,
+          "copy": {
+            "first_ms": 27.09542,
+            "total_ms": 33.03467,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 3.92688,
+            "total_ms": 7.31408,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 992813,
+          "task": "literal",
+          "expected": "36343339",
+          "updated": false,
+          "copy": {
+            "first_ms": 15.86279,
+            "total_ms": 19.13675,
+            "prediction": "36343339"
+          },
+          "trial": {
+            "first_ms": 3.13842,
+            "total_ms": 6.02742,
+            "prediction": "36343339"
+          },
+          "model": "61207374",
+          "mixed": "36343339",
+          "length": "36343339",
+          "information": "36343339",
+          "cursor": "36343339",
+          "prompt": "36343339",
+          "local": "36343339"
+        },
+        {
+          "station": 992813,
+          "task": "paraphrase",
+          "expected": "36343339",
+          "updated": false,
+          "trial": {
+            "first_ms": 11.75429,
+            "total_ms": 18.59312,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 29.47883,
+            "total_ms": 34.5475,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 169412,
+          "task": "literal",
+          "expected": "37363331",
+          "updated": false,
+          "trial": {
+            "first_ms": 4.20921,
+            "total_ms": 8.82629,
+            "prediction": "37363320"
+          },
+          "copy": {
+            "first_ms": 15.33258,
+            "total_ms": 24.17654,
+            "prediction": "37363320"
+          },
+          "model": "61207072",
+          "mixed": "37362040",
+          "length": "37363320",
+          "information": "37363320",
+          "cursor": "37363331",
+          "prompt": "37363331",
+          "local": "37363331"
+        },
+        {
+          "station": 169412,
+          "task": "paraphrase",
+          "expected": "37363331",
+          "updated": false,
+          "copy": {
+            "first_ms": 26.39063,
+            "total_ms": 29.85108,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 3.41179,
+            "total_ms": 24.52454,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 543377,
+          "task": "literal",
+          "expected": "34373233",
+          "updated": false,
+          "copy": {
+            "first_ms": 23.28983,
+            "total_ms": 29.60183,
+            "prediction": "34373220"
+          },
+          "trial": {
+            "first_ms": 10.86929,
+            "total_ms": 18.61325,
+            "prediction": "34373220"
+          },
+          "model": "61207072",
+          "mixed": "34373220",
+          "length": "34373220",
+          "information": "34373220",
+          "cursor": "34373233",
+          "prompt": "34373233",
+          "local": "34373233"
+        },
+        {
+          "station": 543377,
+          "task": "paraphrase",
+          "expected": "34373233",
+          "updated": false,
+          "trial": {
+            "first_ms": 3.39363,
+            "total_ms": 11.35067,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 26.37596,
+            "total_ms": 31.84883,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 389349,
+          "task": "literal",
+          "expected": "34353436",
+          "updated": false,
+          "trial": {
+            "first_ms": 8.18792,
+            "total_ms": 21.58775,
+            "prediction": "34353420"
+          },
+          "copy": {
+            "first_ms": 16.88004,
+            "total_ms": 29.40412,
+            "prediction": "34353420"
+          },
+          "model": "61207072",
+          "mixed": "34353436",
+          "length": "34353420",
+          "information": "34353420",
+          "cursor": "34353436",
+          "prompt": "34353436",
+          "local": "34353436"
+        },
+        {
+          "station": 389349,
+          "task": "paraphrase",
+          "expected": "34353436",
+          "updated": false,
+          "copy": {
+            "first_ms": 34.42942,
+            "total_ms": 46.27942,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 5.21562,
+            "total_ms": 8.70658,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 124271,
+          "task": "literal",
+          "expected": "33323432",
+          "updated": false,
+          "copy": {
+            "first_ms": 168.26487,
+            "total_ms": 190.17696,
+            "prediction": "33323420"
+          },
+          "trial": {
+            "first_ms": 7.43867,
+            "total_ms": 18.93662,
+            "prediction": "33323420"
+          },
+          "model": "61207072",
+          "mixed": "33322040",
+          "length": "33323420",
+          "information": "33323420",
+          "cursor": "33323432",
+          "prompt": "33323432",
+          "local": "33323432"
+        },
+        {
+          "station": 124271,
+          "task": "paraphrase",
+          "expected": "33323432",
+          "updated": false,
+          "trial": {
+            "first_ms": 15.79417,
+            "total_ms": 22.42421,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 119.91158,
+            "total_ms": 141.84329,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 534931,
+          "task": "literal",
+          "expected": "36303136",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.09325,
+            "total_ms": 15.25946,
+            "prediction": "36303135"
+          },
+          "copy": {
+            "first_ms": 51.35033,
+            "total_ms": 67.16375,
+            "prediction": "36303135"
+          },
+          "model": "61207072",
+          "mixed": "36302040",
+          "length": "36303135",
+          "information": "36303135",
+          "cursor": "36303136",
+          "prompt": "36303136",
+          "local": "36303136"
+        },
+        {
+          "station": 534931,
+          "task": "paraphrase",
+          "expected": "36303136",
+          "updated": false,
+          "copy": {
+            "first_ms": 20.69429,
+            "total_ms": 32.74679,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 11.49596,
+            "total_ms": 25.57687,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 519058,
+          "task": "literal",
+          "expected": "36383439",
+          "updated": false,
+          "copy": {
+            "first_ms": 26.64688,
+            "total_ms": 32.207,
+            "prediction": "36383439"
+          },
+          "trial": {
+            "first_ms": 8.54471,
+            "total_ms": 15.67804,
+            "prediction": "36383439"
+          },
+          "model": "61207374",
+          "mixed": "36383439",
+          "length": "36383439",
+          "information": "36383439",
+          "cursor": "36383439",
+          "prompt": "36383439",
+          "local": "36383439"
+        },
+        {
+          "station": 519058,
+          "task": "paraphrase",
+          "expected": "36383439",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.97904,
+            "total_ms": 15.07246,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 17.40458,
+            "total_ms": 30.87604,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 341371,
+          "task": "literal",
+          "expected": "31303333",
+          "updated": false,
+          "trial": {
+            "first_ms": 9.98171,
+            "total_ms": 24.85117,
+            "prediction": "31303333"
+          },
+          "copy": {
+            "first_ms": 29.47187,
+            "total_ms": 32.17012,
+            "prediction": "31303333"
+          },
+          "model": "61207072",
+          "mixed": "31303333",
+          "length": "31303333",
+          "information": "31303333",
+          "cursor": "31303333",
+          "prompt": "31303333",
+          "local": "31303333"
+        },
+        {
+          "station": 341371,
+          "task": "paraphrase",
+          "expected": "31303333",
+          "updated": false,
+          "copy": {
+            "first_ms": 169.84683,
+            "total_ms": 177.17896,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 12.52837,
+            "total_ms": 26.29892,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 573491,
+          "task": "literal",
+          "expected": "34303030",
+          "updated": false,
+          "copy": {
+            "first_ms": 302.04213,
+            "total_ms": 343.19938,
+            "prediction": "34303020"
+          },
+          "trial": {
+            "first_ms": 4.2975,
+            "total_ms": 9.45688,
+            "prediction": "34303020"
+          },
+          "model": "61207072",
+          "mixed": "34303020",
+          "length": "34303020",
+          "information": "34303020",
+          "cursor": "34303030",
+          "prompt": "34303030",
+          "local": "34303030"
+        },
+        {
+          "station": 573491,
+          "task": "paraphrase",
+          "expected": "34303030",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.48688,
+            "total_ms": 11.33779,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 62.97479,
+            "total_ms": 81.96629,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 417950,
+          "task": "literal",
+          "expected": "34393630",
+          "updated": false,
+          "trial": {
+            "first_ms": 6.1645,
+            "total_ms": 14.40562,
+            "prediction": "34393620"
+          },
+          "copy": {
+            "first_ms": 22.33988,
+            "total_ms": 29.68071,
+            "prediction": "34393620"
+          },
+          "model": "61207072",
+          "mixed": "34393630",
+          "length": "34393620",
+          "information": "34393620",
+          "cursor": "34393630",
+          "prompt": "34393630",
+          "local": "34393630"
+        },
+        {
+          "station": 417950,
+          "task": "paraphrase",
+          "expected": "34393630",
+          "updated": false,
+          "copy": {
+            "first_ms": 21.00746,
+            "total_ms": 26.05921,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 5.97112,
+            "total_ms": 12.55533,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 115754,
+          "task": "literal",
+          "expected": "31343534",
+          "updated": false,
+          "copy": {
+            "first_ms": 18.16008,
+            "total_ms": 27.07846,
+            "prediction": "31343534"
+          },
+          "trial": {
+            "first_ms": 8.98192,
+            "total_ms": 22.737,
+            "prediction": "31343534"
+          },
+          "model": "61207072",
+          "mixed": "31343534",
+          "length": "31343534",
+          "information": "31343534",
+          "cursor": "31343534",
+          "prompt": "31343534",
+          "local": "31343534"
+        },
+        {
+          "station": 115754,
+          "task": "paraphrase",
+          "expected": "31343534",
+          "updated": false,
+          "trial": {
+            "first_ms": 4.57029,
+            "total_ms": 11.82021,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 16.58608,
+            "total_ms": 24.32017,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 612288,
+          "task": "literal",
+          "expected": "31383539",
+          "updated": false,
+          "trial": {
+            "first_ms": 12.79725,
+            "total_ms": 23.13054,
+            "prediction": "31383539"
+          },
+          "copy": {
+            "first_ms": 97.52017,
+            "total_ms": 127.07875,
+            "prediction": "31383539"
+          },
+          "model": "61207072",
+          "mixed": "31383539",
+          "length": "31383539",
+          "information": "31383539",
+          "cursor": "31383539",
+          "prompt": "31383539",
+          "local": "31383539"
+        },
+        {
+          "station": 612288,
+          "task": "paraphrase",
+          "expected": "31383539",
+          "updated": false,
+          "copy": {
+            "first_ms": 40.93329,
+            "total_ms": 48.93904,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 7.88129,
+            "total_ms": 37.22358,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        }
+      ]
+    },
+    {
+      "seed": 6301,
+      "sha256": "c9a7adb548ee88f72ea8904346b2d1977b0050024604362cbf672148d9de9664",
+      "seconds": 358.08246,
+      "capacity": 51,
+      "journal": 19552,
+      "storage": 68046336,
+      "trials": [
+        {
+          "station": 891207,
+          "task": "literal",
+          "expected": "36373639",
+          "updated": true,
+          "copy": {
+            "first_ms": 80.27496,
+            "total_ms": 88.26046,
+            "prediction": "36373639"
+          },
+          "trial": {
+            "first_ms": 5.59321,
+            "total_ms": 10.75179,
+            "prediction": "36373639"
+          },
+          "model": "61207374",
+          "mixed": "36373639",
+          "length": "36373639",
+          "information": "36373639",
+          "cursor": "38343231",
+          "prompt": "36373639",
+          "local": "36373639"
+        },
+        {
+          "station": 891207,
+          "task": "paraphrase",
+          "expected": "36373639",
+          "updated": true,
+          "trial": {
+            "first_ms": 11.97788,
+            "total_ms": 19.43146,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 29.70171,
+            "total_ms": 34.94933,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 966821,
+          "task": "literal",
+          "expected": "32393131",
+          "updated": true,
+          "trial": {
+            "first_ms": 1.7295,
+            "total_ms": 3.30937,
+            "prediction": "32393131"
+          },
+          "copy": {
+            "first_ms": 15.70992,
+            "total_ms": 31.06329,
+            "prediction": "32393131"
+          },
+          "model": "61207072",
+          "mixed": "32393131",
+          "length": "32393131",
+          "information": "32393131",
+          "cursor": "32393131",
+          "prompt": "32393131",
+          "local": "32393131"
+        },
+        {
+          "station": 966821,
+          "task": "paraphrase",
+          "expected": "32393131",
+          "updated": true,
+          "copy": {
+            "first_ms": 38.13054,
+            "total_ms": 58.11921,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 5.94992,
+            "total_ms": 47.17796,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 891706,
+          "task": "literal",
+          "expected": "38393135",
+          "updated": true,
+          "copy": {
+            "first_ms": 17.20237,
+            "total_ms": 22.70708,
+            "prediction": "38393135"
+          },
+          "trial": {
+            "first_ms": 5.71625,
+            "total_ms": 11.70854,
+            "prediction": "38393135"
+          },
+          "model": "61207072",
+          "mixed": "38393135",
+          "length": "38393135",
+          "information": "38393135",
+          "cursor": "32383037",
+          "prompt": "38393135",
+          "local": "38393135"
+        },
+        {
+          "station": 891706,
+          "task": "paraphrase",
+          "expected": "38393135",
+          "updated": true,
+          "trial": {
+            "first_ms": 4.60554,
+            "total_ms": 8.7875,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 15.91067,
+            "total_ms": 21.17213,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 336820,
+          "task": "literal",
+          "expected": "36373635",
+          "updated": true,
+          "trial": {
+            "first_ms": 4.83075,
+            "total_ms": 10.67896,
+            "prediction": "36373635"
+          },
+          "copy": {
+            "first_ms": 21.05008,
+            "total_ms": 34.26058,
+            "prediction": "36373635"
+          },
+          "model": "61207072",
+          "mixed": "36373635",
+          "length": "36373635",
+          "information": "36373635",
+          "cursor": "32363135",
+          "prompt": "36373635",
+          "local": "36373635"
+        },
+        {
+          "station": 336820,
+          "task": "paraphrase",
+          "expected": "36373635",
+          "updated": true,
+          "copy": {
+            "first_ms": 46.68371,
+            "total_ms": 89.956,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 18.73746,
+            "total_ms": 26.92671,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 853017,
+          "task": "literal",
+          "expected": "35353731",
+          "updated": true,
+          "copy": {
+            "first_ms": 41.25683,
+            "total_ms": 58.91517,
+            "prediction": "35353731"
+          },
+          "trial": {
+            "first_ms": 26.24396,
+            "total_ms": 35.75337,
+            "prediction": "35353731"
+          },
+          "model": "61207374",
+          "mixed": "35353731",
+          "length": "35353731",
+          "information": "35353731",
+          "cursor": "35353731",
+          "prompt": "35353731",
+          "local": "35353731"
+        },
+        {
+          "station": 853017,
+          "task": "paraphrase",
+          "expected": "35353731",
+          "updated": true,
+          "trial": {
+            "first_ms": 14.95733,
+            "total_ms": 29.655,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 25.74121,
+            "total_ms": 58.98583,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 637457,
+          "task": "literal",
+          "expected": "38303131",
+          "updated": true,
+          "trial": {
+            "first_ms": 4.93592,
+            "total_ms": 9.36925,
+            "prediction": "38313820"
+          },
+          "copy": {
+            "first_ms": 18.18921,
+            "total_ms": 25.96738,
+            "prediction": "38313820"
+          },
+          "model": "61207072",
+          "mixed": "38303131",
+          "length": "38313820",
+          "information": "38313820",
+          "cursor": "38313839",
+          "prompt": "38303131",
+          "local": "38303131"
+        },
+        {
+          "station": 637457,
+          "task": "paraphrase",
+          "expected": "38303131",
+          "updated": true,
+          "copy": {
+            "first_ms": 98.32854,
+            "total_ms": 103.17692,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 15.94508,
+            "total_ms": 32.89629,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 684964,
+          "task": "literal",
+          "expected": "31383032",
+          "updated": true,
+          "copy": {
+            "first_ms": 19.03654,
+            "total_ms": 23.73383,
+            "prediction": "31383032"
+          },
+          "trial": {
+            "first_ms": 6.94812,
+            "total_ms": 11.659,
+            "prediction": "31383032"
+          },
+          "model": "61207072",
+          "mixed": "31383032",
+          "length": "31383032",
+          "information": "31383032",
+          "cursor": "39373433",
+          "prompt": "31383032",
+          "local": "31383032"
+        },
+        {
+          "station": 684964,
+          "task": "paraphrase",
+          "expected": "31383032",
+          "updated": true,
+          "trial": {
+            "first_ms": 48.40471,
+            "total_ms": 76.65292,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 61.11492,
+            "total_ms": 67.56017,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 250866,
+          "task": "literal",
+          "expected": "37393635",
+          "updated": true,
+          "trial": {
+            "first_ms": 8.28538,
+            "total_ms": 17.786,
+            "prediction": "37393635"
+          },
+          "copy": {
+            "first_ms": 30.06992,
+            "total_ms": 44.667,
+            "prediction": "37393635"
+          },
+          "model": "61207072",
+          "mixed": "37393635",
+          "length": "37393635",
+          "information": "37393635",
+          "cursor": "37393635",
+          "prompt": "37393635",
+          "local": "37393635"
+        },
+        {
+          "station": 250866,
+          "task": "paraphrase",
+          "expected": "37393635",
+          "updated": true,
+          "copy": {
+            "first_ms": 29.44142,
+            "total_ms": 41.80146,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 5.70754,
+            "total_ms": 19.99154,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 636011,
+          "task": "literal",
+          "expected": "34323730",
+          "updated": false,
+          "copy": {
+            "first_ms": 28.87371,
+            "total_ms": 36.1865,
+            "prediction": "34323720"
+          },
+          "trial": {
+            "first_ms": 14.80079,
+            "total_ms": 26.50475,
+            "prediction": "34323720"
+          },
+          "model": "61207072",
+          "mixed": "34323730",
+          "length": "34323720",
+          "information": "34323720",
+          "cursor": "34323730",
+          "prompt": "34323730",
+          "local": "34323730"
+        },
+        {
+          "station": 636011,
+          "task": "paraphrase",
+          "expected": "34323730",
+          "updated": false,
+          "trial": {
+            "first_ms": 7.18733,
+            "total_ms": 15.40096,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 17.80671,
+            "total_ms": 25.11083,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 882385,
+          "task": "literal",
+          "expected": "38323234",
+          "updated": false,
+          "trial": {
+            "first_ms": 4.95692,
+            "total_ms": 18.14417,
+            "prediction": "38323220"
+          },
+          "copy": {
+            "first_ms": 51.11442,
+            "total_ms": 83.4445,
+            "prediction": "38323220"
+          },
+          "model": "61207072",
+          "mixed": "38323220",
+          "length": "38323220",
+          "information": "38323220",
+          "cursor": "38323234",
+          "prompt": "38323234",
+          "local": "38323234"
+        },
+        {
+          "station": 882385,
+          "task": "paraphrase",
+          "expected": "38323234",
+          "updated": false,
+          "copy": {
+            "first_ms": 21.64104,
+            "total_ms": 25.96725,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 8.57287,
+            "total_ms": 26.27792,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 959565,
+          "task": "literal",
+          "expected": "37373236",
+          "updated": false,
+          "copy": {
+            "first_ms": 33.94396,
+            "total_ms": 48.18483,
+            "prediction": "37373220"
+          },
+          "trial": {
+            "first_ms": 10.25938,
+            "total_ms": 18.04242,
+            "prediction": "37373220"
+          },
+          "model": "61207072",
+          "mixed": "37373220",
+          "length": "37373220",
+          "information": "37373220",
+          "cursor": "37373236",
+          "prompt": "37373236",
+          "local": "37373236"
+        },
+        {
+          "station": 959565,
+          "task": "paraphrase",
+          "expected": "37373236",
+          "updated": false,
+          "trial": {
+            "first_ms": 17.81979,
+            "total_ms": 27.30813,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 76.29521,
+            "total_ms": 85.18692,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 281428,
+          "task": "literal",
+          "expected": "31393837",
+          "updated": false,
+          "trial": {
+            "first_ms": 22.65229,
+            "total_ms": 43.51308,
+            "prediction": "31393835"
+          },
+          "copy": {
+            "first_ms": 31.54538,
+            "total_ms": 37.25025,
+            "prediction": "31393835"
+          },
+          "model": "61207072",
+          "mixed": "31393837",
+          "length": "31393835",
+          "information": "31393835",
+          "cursor": "31393837",
+          "prompt": "31393837",
+          "local": "31393837"
+        },
+        {
+          "station": 281428,
+          "task": "paraphrase",
+          "expected": "31393837",
+          "updated": false,
+          "copy": {
+            "first_ms": 66.45708,
+            "total_ms": 71.95758,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 8.06025,
+            "total_ms": 13.02529,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 442858,
+          "task": "literal",
+          "expected": "32343136",
+          "updated": false,
+          "copy": {
+            "first_ms": 35.51504,
+            "total_ms": 45.64992,
+            "prediction": "32343120"
+          },
+          "trial": {
+            "first_ms": 11.66129,
+            "total_ms": 32.43667,
+            "prediction": "32343120"
+          },
+          "model": "61207072",
+          "mixed": "32343136",
+          "length": "32343120",
+          "information": "32343120",
+          "cursor": "32343136",
+          "prompt": "32343136",
+          "local": "32343136"
+        },
+        {
+          "station": 442858,
+          "task": "paraphrase",
+          "expected": "32343136",
+          "updated": false,
+          "trial": {
+            "first_ms": 13.47404,
+            "total_ms": 44.90333,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 56.90146,
+            "total_ms": 67.52921,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 364574,
+          "task": "literal",
+          "expected": "39363736",
+          "updated": false,
+          "trial": {
+            "first_ms": 13.80804,
+            "total_ms": 24.87117,
+            "prediction": "39363720"
+          },
+          "copy": {
+            "first_ms": 25.83621,
+            "total_ms": 45.03054,
+            "prediction": "39363720"
+          },
+          "model": "61207072",
+          "mixed": "39363736",
+          "length": "39363720",
+          "information": "39363720",
+          "cursor": "39363736",
+          "prompt": "39363736",
+          "local": "39363736"
+        },
+        {
+          "station": 364574,
+          "task": "paraphrase",
+          "expected": "39363736",
+          "updated": false,
+          "copy": {
+            "first_ms": 20.86042,
+            "total_ms": 27.72525,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 4.87079,
+            "total_ms": 15.08529,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 635257,
+          "task": "literal",
+          "expected": "34373331",
+          "updated": false,
+          "copy": {
+            "first_ms": 28.80004,
+            "total_ms": 74.05029,
+            "prediction": "34373320"
+          },
+          "trial": {
+            "first_ms": 9.46754,
+            "total_ms": 31.45504,
+            "prediction": "34373320"
+          },
+          "model": "61207072",
+          "mixed": "34373331",
+          "length": "34373320",
+          "information": "34373320",
+          "cursor": "34373331",
+          "prompt": "34373331",
+          "local": "34373331"
+        },
+        {
+          "station": 635257,
+          "task": "paraphrase",
+          "expected": "34373331",
+          "updated": false,
+          "trial": {
+            "first_ms": 3.34238,
+            "total_ms": 11.73571,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 24.9435,
+            "total_ms": 38.81875,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 676938,
+          "task": "literal",
+          "expected": "37373433",
+          "updated": false,
+          "trial": {
+            "first_ms": 16.25517,
+            "total_ms": 29.59408,
+            "prediction": "37373420"
+          },
+          "copy": {
+            "first_ms": 36.02442,
+            "total_ms": 49.69504,
+            "prediction": "37373420"
+          },
+          "model": "61207072",
+          "mixed": "37373433",
+          "length": "37373420",
+          "information": "37373420",
+          "cursor": "37373433",
+          "prompt": "37373433",
+          "local": "37373433"
+        },
+        {
+          "station": 676938,
+          "task": "paraphrase",
+          "expected": "37373433",
+          "updated": false,
+          "copy": {
+            "first_ms": 31.20646,
+            "total_ms": 43.44992,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 6.12167,
+            "total_ms": 17.78971,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 370160,
+          "task": "literal",
+          "expected": "35303636",
+          "updated": false,
+          "copy": {
+            "first_ms": 30.5245,
+            "total_ms": 42.33142,
+            "prediction": "35303620"
+          },
+          "trial": {
+            "first_ms": 8.82288,
+            "total_ms": 15.28921,
+            "prediction": "35303620"
+          },
+          "model": "61207072",
+          "mixed": "35303620",
+          "length": "35303620",
+          "information": "35303620",
+          "cursor": "35303636",
+          "prompt": "35303636",
+          "local": "35303636"
+        },
+        {
+          "station": 370160,
+          "task": "paraphrase",
+          "expected": "35303636",
+          "updated": false,
+          "trial": {
+            "first_ms": 13.74617,
+            "total_ms": 19.43892,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 23.41679,
+            "total_ms": 36.02021,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 256371,
+          "task": "literal",
+          "expected": "32313930",
+          "updated": false,
+          "trial": {
+            "first_ms": 15.33862,
+            "total_ms": 22.55833,
+            "prediction": "32313920"
+          },
+          "copy": {
+            "first_ms": 19.96933,
+            "total_ms": 26.37421,
+            "prediction": "32313920"
+          },
+          "model": "61207072",
+          "mixed": "32312040",
+          "length": "32313920",
+          "information": "32313920",
+          "cursor": "32313930",
+          "prompt": "32313930",
+          "local": "32313930"
+        },
+        {
+          "station": 256371,
+          "task": "paraphrase",
+          "expected": "32313930",
+          "updated": false,
+          "copy": {
+            "first_ms": 37.02488,
+            "total_ms": 56.16317,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 7.23358,
+            "total_ms": 13.36888,
+            "prediction": "666f7220"
+          },
+          "model": "6f662074",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 454406,
+          "task": "literal",
+          "expected": "33393131",
+          "updated": false,
+          "copy": {
+            "first_ms": 17.68863,
+            "total_ms": 21.13125,
+            "prediction": "33393120"
+          },
+          "trial": {
+            "first_ms": 10.52683,
+            "total_ms": 16.26542,
+            "prediction": "33393120"
+          },
+          "model": "61207072",
+          "mixed": "33393131",
+          "length": "33393120",
+          "information": "33393120",
+          "cursor": "33393131",
+          "prompt": "33393131",
+          "local": "33393131"
+        },
+        {
+          "station": 454406,
+          "task": "paraphrase",
+          "expected": "33393131",
+          "updated": false,
+          "trial": {
+            "first_ms": 8.225,
+            "total_ms": 18.517,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 56.87304,
+            "total_ms": 83.72846,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 763028,
+          "task": "literal",
+          "expected": "33323839",
+          "updated": false,
+          "trial": {
+            "first_ms": 7.11762,
+            "total_ms": 16.56087,
+            "prediction": "33323820"
+          },
+          "copy": {
+            "first_ms": 40.57379,
+            "total_ms": 52.3365,
+            "prediction": "33323820"
+          },
+          "model": "61207072",
+          "mixed": "33323820",
+          "length": "33323820",
+          "information": "33323820",
+          "cursor": "33323839",
+          "prompt": "33323839",
+          "local": "33323839"
+        },
+        {
+          "station": 763028,
+          "task": "paraphrase",
+          "expected": "33323839",
+          "updated": false,
+          "copy": {
+            "first_ms": 43.45808,
+            "total_ms": 49.99667,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 12.5395,
+            "total_ms": 47.86475,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 140588,
+          "task": "literal",
+          "expected": "34343138",
+          "updated": false,
+          "copy": {
+            "first_ms": 36.49804,
+            "total_ms": 49.29854,
+            "prediction": "34343120"
+          },
+          "trial": {
+            "first_ms": 14.96562,
+            "total_ms": 19.13954,
+            "prediction": "34343120"
+          },
+          "model": "61207072",
+          "mixed": "34343138",
+          "length": "34343120",
+          "information": "34343120",
+          "cursor": "34343138",
+          "prompt": "34343138",
+          "local": "34343138"
+        },
+        {
+          "station": 140588,
+          "task": "paraphrase",
+          "expected": "34343138",
+          "updated": false,
+          "trial": {
+            "first_ms": 9.40279,
+            "total_ms": 17.29862,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 31.32067,
+            "total_ms": 44.55733,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 393984,
+          "task": "literal",
+          "expected": "31363330",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.40475,
+            "total_ms": 12.74058,
+            "prediction": "31363330"
+          },
+          "copy": {
+            "first_ms": 44.09429,
+            "total_ms": 55.58617,
+            "prediction": "31363330"
+          },
+          "model": "61207072",
+          "mixed": "31363330",
+          "length": "31363330",
+          "information": "31363330",
+          "cursor": "31363330",
+          "prompt": "31363330",
+          "local": "31363330"
+        },
+        {
+          "station": 393984,
+          "task": "paraphrase",
+          "expected": "31363330",
+          "updated": false,
+          "copy": {
+            "first_ms": 30.99371,
+            "total_ms": 37.8725,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 7.26167,
+            "total_ms": 15.35117,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 617981,
+          "task": "literal",
+          "expected": "36363538",
+          "updated": false,
+          "copy": {
+            "first_ms": 24.45617,
+            "total_ms": 37.63313,
+            "prediction": "36363538"
+          },
+          "trial": {
+            "first_ms": 14.791,
+            "total_ms": 24.01825,
+            "prediction": "36363538"
+          },
+          "model": "61207374",
+          "mixed": "36363538",
+          "length": "36363538",
+          "information": "36363538",
+          "cursor": "36363538",
+          "prompt": "36363538",
+          "local": "36363538"
+        },
+        {
+          "station": 617981,
+          "task": "paraphrase",
+          "expected": "36363538",
+          "updated": false,
+          "trial": {
+            "first_ms": 5.20562,
+            "total_ms": 29.66204,
+            "prediction": "666f7220"
+          },
+          "copy": {
+            "first_ms": 30.84217,
+            "total_ms": 36.03092,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        },
+        {
+          "station": 767411,
+          "task": "literal",
+          "expected": "33393135",
+          "updated": false,
+          "trial": {
+            "first_ms": 4.93221,
+            "total_ms": 10.8735,
+            "prediction": "33393135"
+          },
+          "copy": {
+            "first_ms": 31.99625,
+            "total_ms": 36.87992,
+            "prediction": "33393135"
+          },
+          "model": "61207072",
+          "mixed": "33393120",
+          "length": "33393135",
+          "information": "33393135",
+          "cursor": "33393135",
+          "prompt": "33393135",
+          "local": "33393135"
+        },
+        {
+          "station": 767411,
+          "task": "paraphrase",
+          "expected": "33393135",
+          "updated": false,
+          "copy": {
+            "first_ms": 27.80762,
+            "total_ms": 44.73488,
+            "prediction": "666f7220"
+          },
+          "trial": {
+            "first_ms": 4.5375,
+            "total_ms": 29.30567,
+            "prediction": "666f7220"
+          },
+          "model": "666f7220",
+          "mixed": "666f7220",
+          "length": "666f7220",
+          "information": "666f7220",
+          "cursor": "666f7220",
+          "prompt": "666f7220",
+          "local": "666f7220"
+        }
+      ]
+    }
+  ]
+}

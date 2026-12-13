@@ -36,9 +36,12 @@ on loss at this training budget. A separate multiple-match memory improved
 both small models, reaching 1.646 for recurrence and 1.688 for attention.
 
 **Try the attention-free model.** The [local demo](recurrent/README.md#try-a-local-continuation)
-generates text without a GPU. In a [separate test of four-byte answers](recurrent/README.md#generating-four-bytes-after-a-four-million-byte-history),
-interpolating output probabilities recovered 46/72 codes from literal prompts
-and 0/72 with changed wording. A literal lookup recovered all 72 with repeated wording.
+generates text without a GPU. With three four-million-byte histories,
+a [cursor that follows an earlier source](recurrent/recall.md) recovered
+72/72 codes from repeated cues, matching literal search. It recovered
+0/72 with changed wording. A separate word index can exploit shared
+field names and identifiers on those same examples.
+
 An optional [second tab](recurrent/README.md#try-the-two-modes-together) demonstrates
 a separate recurrent classifier trained to read station records.
 In [matched small-model tests](recurrent/README.md#matched-recurrent-and-transformer-classifiers),

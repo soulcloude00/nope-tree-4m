@@ -103,7 +103,7 @@ def evaluate(paths, library, threads=1, *, continuations=False, texts=()):
                chunk=2048, horizon=4_000_000, corpus=digests, reader=sha256(library.read_bytes()).hexdigest(),
                bins=CopyPosterior.BINS, experts=len(CopyPosterior.TILTS)+len(CopyPosterior.MASSES))
     if continuations:
-        env.update(continuation_bins=Continuation.BINS)
+        env.update(continuation_bins=Continuation.BINS, cursor_bins=Continuation.CURSOR_BINS)
     splits = ["validation","test"]
     if texts:
         splits = []

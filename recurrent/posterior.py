@@ -76,7 +76,8 @@ class Continuation:
     """Mix a sparse distribution of observed successors into one CPU stream."""
 
     BINS = 8*3*2
-    MODES = ("length", "information", "mixture")
+    CURSOR_BINS = 8*3
+    MODES = ("length", "information", "mixture", "cursor")
 
     def __init__(self, library, horizon=4_000_000, *, mode="mixture"):
         import ctypes
@@ -88,7 +89,7 @@ class Continuation:
         if not library:
             raise ValueError("Continuation memory requires a library built with continuation.cpp")
         lib = self._lib = ctypes.CDLL(str(Path(library).resolve(strict=True)))
-        if not hasattr(lib, "continuation_predict"):
+        if not hasattr(lib, "continuation_predict4"):
             raise ValueError("Build the library with continuation.cpp")
         ptr, size = ctypes.c_void_p, ctypes.c_size_t
         lib.continuation_create.argtypes = (ctypes.c_uint32,)
@@ -99,8 +100,8 @@ class Continuation:
         lib.continuation_delete.restype = None
         lib.continuation_storage.argtypes = (ptr,)
         lib.continuation_storage.restype = size
-        lib.continuation_predict.argtypes = (ptr, ctypes.c_char_p, size, ptr, ptr, ptr, ptr)
-        lib.continuation_predict.restype = ctypes.c_int
+        lib.continuation_predict4.argtypes = (ptr, ctypes.c_char_p, size, ptr) + (ptr,)*len(self.MODES)
+        lib.continuation_predict4.restype = ctypes.c_int
         self._attach(lib.continuation_create(horizon), 0)
 
     def _attach(self, handle, end):
@@ -118,9 +119,20 @@ class Continuation:
         other._attach(self._lib.continuation_clone(self._handle), self.end)
         return other
 
+    def start_prompt(self, *, extend=True, adapt=True):
+        """For cursor reads, use no matching evidence from before this boundary."""
+        if self.mode != "cursor":
+            raise ValueError("Prompt boundaries apply only to cursor reads")
+        if not hasattr(self._lib,"continuation_prompt_v2"):
+            raise ValueError("Rebuild continuation.cpp for prompt boundaries")
+        import ctypes
+        start = self._lib.continuation_prompt_v2
+        start.argtypes, start.restype = (ctypes.c_void_p,ctypes.c_int,ctypes.c_int), None
+        start(self._handle, int(extend), int(adapt))
+
     @torch.no_grad()
     def apply(self, data, scores, *, controls=False):
-        """Return the chosen logits or all three distributions from a shared lookup."""
+        """Return the chosen logits or all distributions from a shared lookup."""
         if (not isinstance(data, bytes) or not data or scores.device.type != "cpu"
                 or scores.shape != (len(data), 256) or scores.dtype != torch.float32):
             raise ValueError("Expected nonempty bytes and their FP32 CPU scores")
@@ -128,7 +140,7 @@ class Continuation:
                    for k in self.MODES if controls or k == self.mode}
         logp = scores.log_softmax(-1).contiguous()
         pointers = [outputs[k].data_ptr() if k in outputs else None for k in self.MODES]
-        if not self._lib.continuation_predict(self._handle, data, len(data), logp.data_ptr(), *pointers):
+        if not self._lib.continuation_predict4(self._handle, data, len(data), logp.data_ptr(), *pointers):
             raise OverflowError("Start a new stream before 2^32 bytes")
         self.end += len(data)
         return outputs if controls else outputs[self.mode]

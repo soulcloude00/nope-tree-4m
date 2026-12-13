@@ -9,15 +9,22 @@ import torch
 
 from .model import ByteLM, READOUTS
 from .stream import Stream
+from .posterior import Continuation
 
 
 @torch.inference_mode()
 def generate(model, prompt, count=160, *, temperature=.8, seed=37, library=None, mix=False, adapt=False,
-             continuation=None):
+             continuation=None, history=None, native=False):
     """Sample exactly count bytes. A zero temperature selects the greedy continuation."""
     if not isinstance(prompt, bytes) or not prompt or type(count) is not int or count < 1 or temperature < 0 or not math.isfinite(temperature):
         raise ValueError("Expected prompt bytes, a positive length and a finite nonnegative temperature")
-    stream = Stream(model, library=library, adapt=adapt, continuation=continuation)
+    stream = Stream(model, library=library, adapt=adapt, continuation=continuation, native=native)
+    if history is not None:
+        with Path(history).open("rb") as handle:
+            while chunk := handle.read(2048):
+                stream.feed(chunk, mix=mix)
+        if continuation == "cursor":
+            stream.continuation.start_prompt(extend=True)
     rng = torch.Generator().manual_seed(seed)
     for i in range(0, len(prompt), 2048):
         scores = stream.feed(prompt[i:i+2048], mix=mix)
@@ -101,7 +108,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=Path("recurrent/local/wiki37.safetensors"))
     parser.add_argument("--library", type=Path, help="Optional local build of reader.cpp")
-    parser.add_argument("--continuation", choices=("length","information","mixture"),
+    parser.add_argument("--native", action="store_true", help="Use the optional CPU inference.cpp evaluator")
+    parser.add_argument("--continuation", choices=Continuation.MODES,
                         help="Use bounded suffix predictions from continuation.cpp and --library")
     parser.add_argument("--train", action="store_true", help="Train from scratch and save before sampling")
     parser.add_argument("--width", type=int, default=96, help="Training width, divisible by 32")
@@ -116,6 +124,8 @@ if __name__ == "__main__":
     policy = parser.add_mutually_exclusive_group()
     policy.add_argument("--adapt", action="store_true", help="Learn copy trust online from prior observations")
     policy.add_argument("--mix", action="store_true", help="Mix long phrase successors into output probabilities")
+    parser.add_argument("--history", type=Path,
+                        help="Stream a local file before the prompt. Cursor reads start a new match at the prompt")
     parser.add_argument("--prompt", default="The history of ")
     parser.add_argument("--bytes", type=int, default=160)
     parser.add_argument("--temperature", type=float, default=.8)
@@ -133,6 +143,6 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     sample = generate(load(args.checkpoint), args.prompt.encode(), args.bytes,
                       temperature=args.temperature, seed=args.seed, library=args.library, mix=args.mix,
-                      adapt=args.adapt, continuation=args.continuation)
+                      adapt=args.adapt, continuation=args.continuation, history=args.history, native=args.native)
     print(json.dumps(dict(continuation=sample.decode(errors="replace"), bytes=len(sample),
                           sha256=hashlib.sha256(sample).hexdigest())))

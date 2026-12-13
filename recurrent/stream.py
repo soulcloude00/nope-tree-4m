@@ -99,14 +99,21 @@ class PackedReads:
     def __deepcopy__(self, memo):
         return self.__copy__()
 
-    def read(self, data):
+    def packed(self, data):
         if not isinstance(data, bytes) or not data:
             raise ValueError("Expected nonempty bytes")
         out = torch.empty((4, 1, len(data)), dtype=torch.uint8, device="cpu")
         if not self._lib.reader_feed(self._handle, data, len(data), out.data_ptr()):
             raise OverflowError("Start a new stream before 2^32 bytes")
         self.end += len(data)
+        return out
+
+    @staticmethod
+    def unpack(out):
         return (*out[:3].long().unbind(), out[3].float().mul_(.25))
+
+    def read(self, data):
+        return self.unpack(self.packed(data))
 
 
 # Validation-selected interpolation in output space, separate from the hidden-state update.
@@ -127,12 +134,15 @@ def mix_successor(scores, candidate, weight):
 class Stream:
     """One prompt and its continuation. No other stream shares its memory."""
 
-    def __init__(self, model, *, window=2048, horizon=4000000, library=None, adapt=False, continuation=None):
+    def __init__(self, model, *, window=2048, horizon=4000000, library=None, adapt=False, continuation=None, native=False):
         if not model.recurrent or model.read is None or model.token.weight.device.type != "cpu":
             raise ValueError("Expected the recurrent tree model on CPU")
         self.model, self.states = model, None
         self._stop = None
-        self.posterior = self.continuation = None
+        self.posterior = self.continuation = self.engine = None
+        if native:
+            from .inference import Native
+            self.engine = Native(model,library)
         if continuation:
             from .posterior import Continuation
             self.continuation = Continuation(library, horizon, mode=continuation)
@@ -153,7 +163,7 @@ class Stream:
         other.posterior = deepcopy(self.posterior)
         other.continuation = copy(self.continuation)
         if self.states is not None:
-            other.states = [s.clone() for s in self.states]
+            other.states = self.states.clone() if self.engine else [s.clone() for s in self.states]
         return other
 
     @contextmanager
@@ -202,15 +212,32 @@ class Stream:
     @torch.inference_mode()
     def feed(self, data, *, last=True, mix=False):
         """Consume a block or a single byte without recomputing previous positions."""
+        if not isinstance(data, bytes) or not data or type(last) is not bool:
+            raise ValueError("Expected nonempty bytes and a boolean last flag")
         if mix and self.posterior is not None:
             raise ValueError("Choose fixed or adaptive copying")
         if self._stop is not None and self.memory.end + len(data) > self._stop:
             raise ValueError("Trial exceeds its reserved byte limit")
-        reads = self.memory.read(data)
-        ids = torch.tensor([list(data)], dtype=torch.long)
         only_last = last and self.posterior is None and self.continuation is None
-        pos = torch.tensor([len(data)-1]) if only_last else None
-        logits, self.states = self.model.segment(ids, reads, self.states, pos)
+        if self.engine:
+            if len(data)>4096:
+                pieces = []
+                for i in range(0,len(data),2048):
+                    scores = self.feed(data[i:i+2048],last=last,mix=mix)
+                    if not last:
+                        pieces.append(scores)
+                return scores if last else torch.cat(pieces)
+            packed = self.memory.packed(data)
+            logits,self.states = self.engine.segment(data,packed,self.states,only_last)
+            if mix or self.posterior is not None:
+                reads = self.memory.unpack(packed)
+            if self.posterior is not None:
+                ids = torch.tensor([list(data)], dtype=torch.long)
+        else:
+            reads = self.memory.read(data)
+            ids = torch.tensor([list(data)], dtype=torch.long)
+            pos = torch.tensor([len(data)-1]) if only_last else None
+            logits, self.states = self.model.segment(ids, reads, self.states, pos)
         if self.posterior is not None:
             logits = self.posterior.apply(logits[0], ids[0], tuple(z[0] for z in reads))[None]
         if mix:

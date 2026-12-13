@@ -19,13 +19,13 @@ def library():
     return path
 
 
-def reference(text, scores, horizon, information):
+def reference(text, scores, horizon, mode, origin=0):
     """Independent brute-force enumeration of earlier locations and all mixture experts."""
     p = scores.double().softmax(-1)
     output = p.clone()
     prior = torch.tensor([.5]+[.5/9]*9, dtype=torch.double)
     masses = torch.tensor((0, *CopyPosterior.MASSES), dtype=torch.double)[:,None]
-    banks, hits = {}, 0
+    banks, hits, leader = {}, 0, None
     for stop in range(5,len(text)+1):
         start = max(0,stop-horizon)
         q = torch.zeros(256,dtype=torch.double)
@@ -37,27 +37,44 @@ def reference(text, scores, horizon, information):
 
         locations = [j for j in range(stop-1,start+3,-1)
                      if bucket(key)==bucket(int.from_bytes(text[j-4:j], "big"))]
-        for j in locations[:24]:
+        if stop == origin+1:
+            leader = None
+        choices = locations[:24]
+        if mode == "cursor" and leader and text[leader] == text[stop-1]:
+            choices = [leader+1, *choices]
+        leader = None
+        for j in choices:
             if text[j-4:j] != text[stop-4:stop]:
                 continue
             longest_here = max(k for k in range(4,min(j-start,64)+1)
                                if text[j-k:j] == text[stop-k:stop])
+            if mode == "cursor":
+                if stop > origin:
+                    longest_here = min(longest_here,stop-origin)
+                    if longest_here < 4:
+                        continue
+                # Re-read the entire matched substring, even for an advancing source.
+                if (longest_here,j) > (longest,leader or 0):
+                    longest, leader = longest_here,j
+                continue
             longest = max(longest,longest_here)
             scale = 1.
             total = 0.
             for k in range(1,longest_here+1):
                 observed = float(p[stop-k-1,text[stop-k]])
-                scale *= .875 / max(observed, 1/256) if information else 2
+                scale *= .875 / max(observed, 1/256) if mode == "information" else 2
                 if k >= 4:
                     total += scale
             q[text[j]] += math.sqrt(total/(stop-j))
         if not longest:
             continue
         hits += 1
+        if mode == "cursor":
+            q[text[leader]] = 1.
         q /= q.sum()
         t = stop-1
         # Resolve an exact tie by recency, as in the online implementation.
-        best = next(text[j] for j in locations[:24]
+        best = text[leader] if mode == "cursor" else next(text[j] for j in locations[:24]
                     if text[j-4:j] == text[stop-4:stop] and q[text[j]] == q.max())
         depth = sum(longest>n for n in [4,5,6,8,12,16,24])
         conf = sum(float(p[t,best]) >= n for n in (1/64,1/4))
@@ -65,14 +82,14 @@ def reference(text, scores, horizon, information):
         w = banks.setdefault(bank,prior.clone())
         candidates = (1-masses)*p[t] + masses*q
         output[t] = w @ candidates
-        if stop < len(text):
+        if stop < len(text) and stop != origin:
             w *= candidates[:,text[stop]]
             w /= w.sum()
     assert hits > 5
     return output, len(banks)
 
 
-@pytest.mark.parametrize("mode", ["information","length"])
+@pytest.mark.parametrize("mode", ["information","length","cursor"])
 @pytest.mark.parametrize("horizon",[5,19,89,8192])
 def test_all_sparse_scores_against_brute_force_including_wraps_and_collisions(library, mode, horizon):
     text = b"a"*80 + (b"abc\x00xyzE" + b"abc\x00xyzz" + b"abc\x00xyq")*4 + bytes(range(16))*2
@@ -81,7 +98,7 @@ def test_all_sparse_scores_against_brute_force_including_wraps_and_collisions(li
     s[:,97] += 3.
     s[:65,97] -= 5.
     before = s.clone()
-    expected,bins = reference(text,s,horizon,mode=="information")
+    expected,bins = reference(text,s,horizon,mode)
     mem = Continuation(library,horizon,mode=mode)
     storage = mem.storage
     actual = mem.apply(text,s)
@@ -101,13 +118,129 @@ def test_all_sparse_scores_against_brute_force_including_wraps_and_collisions(li
     assert ((cost-base).cumsum(0) <= bins*math.log(2)+1e-5).all()
 
 
-def test_no_future_leakage_independent_forks_and_extreme_probabilities(library):
+def test_prompt_boundary_excludes_accidental_older_context_without_clearing_history(library):
+    # The old answer has a longer global match. Within the question both
+    # candidates match completely, so the later update should win.
+    question = b"where was the bird "
+    filler = b"end of a line\n"
+    past = filler+question+b"A" + b"replacement section "+question+b"B" + filler
+    text = past+question+b"B\n"*4
+    s = torch.zeros(len(text),256)
+    base = Continuation(library,8192,mode="cursor")
+    base.apply(past,s[:len(past)])
+    before = copy(base)
+    assert before.apply(question,s[:len(question)])[-1].argmax() == ord("A")
+    base.start_prompt(extend=False,adapt=False)
+    moved = torch.cat([base.apply(bytes([c]), s[:1]) for c in text[len(past):]])
+    assert moved[len(question)-1].argmax() == ord("B")
+    assert torch.equal(moved[:3],s[:3])
+    ref,_ = reference(text,s,8192,"cursor",origin=len(past))
+    torch.testing.assert_close(moved.double().softmax(-1),ref[len(past):],rtol=3e-6,atol=1e-7)
+    with pytest.raises(ValueError,match="cursor"):
+        Continuation(library,256).start_prompt()
+
+
+@pytest.mark.parametrize("tail,capped",[(bytes(range(128)), "B"), (b" which still has a shared description"*4," ")])
+def test_advancing_verified_match_can_outgrow_the_initial_search_limit(library,tail,capped):
+    # A periodic cue can even select an earlier position in the query itself.
+    first, other = b"Old retrieval key: ", b"New unrelated key: "
+    prefix = first+tail+b"A" + other+tail+b"B"
+    question = first+tail
+    base = Continuation(library,65536,mode="cursor")
+    base.apply(prefix,torch.zeros(len(prefix),256))
+    for extend,answer in ((False,capped),(True,"A")):
+        branch = copy(base)
+        branch.start_prompt(extend=extend,adapt=False)
+        for start in range(0,len(question),11):
+            piece = question[start:start+11]
+            output = branch.apply(piece,torch.zeros(len(piece),256))
+        assert output[-1].argmax() == ord(answer)
+
+
+def test_generate_accepts_a_history_file_and_starts_matching_at_the_question(library,tmp_path):
+    from .generate import generate
+    model = ByteLM("recurrent_tree",32,2)
+    with torch.no_grad():
+        model.head.weight.zero_()  # uniform reference so a single match decides
+    question = b"which symbol next "
+    filler = b"older text\n"
+    past = bytes(range(256))*9 + filler+question+b"X" + b"another text "+question+b"Y" + filler
+    path = tmp_path/"history"
+    path.write_bytes(past)
+    kw = dict(count=1,temperature=0,library=library,continuation="cursor")
+    assert generate(model,past+question,**kw) == b"X"
+    assert generate(model,question,history=path,**kw) == b"Y"
+
+
+def test_prompt_bank_is_a_one_bit_overlay_on_verified_streaming_predictions(library):
+    prefix = b"prefix for the old record is "
+    tail = bytes(range(100,211))
+    history = prefix + tail + b"v" + prefix + tail + b"x07#"
+    # Supply a wrong continuation to test loss and the end of the exact match.
+    question = prefix+tail+b"z03 and no source remains"
+    gen = torch.Generator().manual_seed(71)
+    memory = Continuation(library,16384,mode="cursor")
+    memory.apply(history, torch.randn(len(history),256,generator=gen))
+    s = torch.randn(len(question),256,generator=gen)
+    reference = copy(memory)
+    reference.start_prompt(adapt=False)
+    p = reference.apply(question,s).double().softmax(-1)
+    memory.start_prompt()
+    observed = torch.cat([memory.apply(question[i:i+11],s[i:i+11])
+                          for i in range(0,len(question),11)]).double().softmax(-1)
+    masses = torch.tensor((0.,*CopyPosterior.MASSES),dtype=torch.double)[:,None]
+    w = torch.tensor([.5]+[.5/9]*9,dtype=torch.double)
+    cost = 0.
+    for i in range(1,len(question)):
+        q = p[i-1]
+        at = history.rfind(question[:i])
+        if i>=4 and at>=0:
+            full = (1-masses)*q
+            full[:,history[at+i]] += masses[:,0]
+            q = w @ full
+            w *= full[:,question[i]]
+            w /= w.sum()
+        torch.testing.assert_close(observed[i-1],q,atol=2e-6,rtol=5e-5)
+        cost += math.log2(p[i-1,question[i]] / observed[i-1,question[i]])
+        assert cost <= 1+1e-4
+
+
+def test_prompt_marker_is_local_to_a_stream_trial(library):
+    torch.manual_seed(140)
+    net = ByteLM("recurrent_tree",32,2)
+    stream = Stream(net,library=library,horizon=128,window=32,continuation="cursor")
+    stream.feed(b"a repeated line\n"*8)
+    ref = stream.fork()
+    tail = b"a repeated phrase" * 5
+    with stream.trial(len(tail)):
+        stream.continuation.start_prompt()
+        stream.feed(tail)
+    torch.testing.assert_close(stream.feed(tail,last=False),ref.feed(tail,last=False),atol=0,rtol=0)
+
+
+def test_advancing_source_survives_crowding_and_stops_on_mismatch(library):
+    key = b"unusual long prefix abcd"
+    text = key + b"XYZ" + b"bcdXR" * 42 + key + b"X"
+    s = torch.zeros(len(text),256)
+    memory = Continuation(library,8192)
+    out = memory.apply(text,s,controls=True)
+    assert out["cursor"][-1,ord("Y")] > 0
+    assert out["mixture"][-1,ord("Y")] == 0
+    assert out["mixture"][-1,ord("R")] > 0
+    after = memory.apply(b"!",s[:1],controls=True)
+    assert torch.equal(after["cursor"],s[:1])
+    ref,_ = reference(text,s,8192,"cursor")
+    torch.testing.assert_close(out["cursor"].double().softmax(-1),ref,rtol=3e-6,atol=1e-7)
+
+
+@pytest.mark.parametrize("mode", ["mixture","cursor"])
+def test_no_future_leakage_independent_forks_and_extreme_probabilities(library,mode):
     torch.manual_seed(90)
     x = b"abcdeZ" * 70
     y = x[:82] + b"zzzzz" * 8
     s = torch.randn(len(x),256)
     s[:,90] -= 1500
-    a,b = Continuation(library,128),Continuation(library,128)
+    a,b = Continuation(library,128,mode=mode),Continuation(library,128,mode=mode)
     whole = a.apply(x,s)
     prefix = b.apply(y,s[:len(y)])
     assert torch.isfinite(whole).all()
@@ -115,7 +248,7 @@ def test_no_future_leakage_independent_forks_and_extreme_probabilities(library):
     net = ByteLM("recurrent_tree",32,2)
     for opts in (dict(adapt=True),dict(mix=True),{}):
         def stream():
-            return Stream(net,window=16,horizon=128,library=library,continuation="mixture",
+            return Stream(net,window=16,horizon=128,library=library,continuation=mode,
                           adapt=opts.get("adapt",False))
         source = stream()
         source.feed(x[:82],mix=opts.get("mix",False))
@@ -185,10 +318,11 @@ def test_mixture_equals_enumeration_of_every_rule_assignment(library):
 
 
 @pytest.mark.parametrize("history,rolling",[(16,1),(19,7),(65,64),(256,128)])
-def test_trial_restores_wrapped_indexes_banks_and_partial_chunks_after_exceptions(library,history,rolling):
+@pytest.mark.parametrize("mode", ["mixture","cursor"])
+def test_trial_restores_wrapped_indexes_banks_and_partial_chunks_after_exceptions(library,history,rolling,mode):
     torch.manual_seed(240)
     model = ByteLM("recurrent_tree",32,2)
-    args = dict(window=rolling,horizon=history,library=library,continuation="mixture",adapt=True)
+    args = dict(window=rolling,horizon=history,library=library,continuation=mode,adapt=True)
     stream = Stream(model,**args)
     prior = b"echoes 007" * 9
     stream.feed(prior)

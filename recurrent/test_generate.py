@@ -312,6 +312,12 @@ for (const x of names.prompts) {
     scores.push(Array.from(last));
   }
 }
+if (names.native) for (const [history,cue] of names.cursor) {
+  const net = new ByteModel(weights,true,{...names.calibration,multiple:true,cursor:true});
+  for (const b of Buffer.from(history)) net.feed(b);
+  net.continuations.startPrompt();
+  for (const b of Buffer.from(cue)) scores.push(Array.from(net.feed(b)));
+}
 for (const readout of names.variants) {
   const net = new ByteModel({...weights,readout},true);
   let last;
@@ -325,8 +331,13 @@ process.stdout.write(JSON.stringify({scores,labels,slot}));
     queries = ["What is the registration code for station 63?", "Which dispatch code belongs to 91?",
                "station 77 needs permission", "find the shipment code for 28", "use admission for 348"]
     native = os.environ.get("RECURRENT_CONTINUATION")
-    variants = ("boundary","signed","normalized","lattice")
+    variants = ("boundary","signed","normalized","lattice","sensitivity","retuned")
+    shared = " with the same ending"*5
+    cursor = [("Device Ada is 234. Device Ada is 272. ","Device Ada is 27"),
+              ("Alder"+shared+"X Reed"+shared+"Y","Alder"+shared+"X!"),
+              ("alpha and beta"*7,"alpha or beta?")]
     payload = json.dumps(dict(schema=word_schema(model),queries=queries,native=bool(native),variants=variants,
+                              cursor=cursor,
                               calibration=dict(tilts=CopyPosterior.TILTS,masses=CopyPosterior.MASSES),
                               prompts=[base64.b64encode(t).decode() for t in prompts],
                               lines=[line.decode() for line in lines]))
@@ -340,6 +351,12 @@ process.stdout.write(JSON.stringify({scores,labels,slot}));
             targets.append(Stream(model,adapt=True).feed(text))
             if native:
                 targets.append(Stream(model,library=native,continuation="mixture").feed(text))
+        if native:
+            for history,cue in cursor:
+                follow = Stream(model,library=native,continuation="cursor")
+                follow.feed(history.encode())
+                follow.continuation.start_prompt()
+                targets.extend(follow.feed(cue.encode(),last=False))
         for variant in variants:
             alt = deepcopy(model)
             for block in alt.blocks:

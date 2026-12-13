@@ -121,6 +121,16 @@ struct Forecast {
     std::array<Byte, MaxCandidates> atoms{};
     Prediction length, information;
     Selector selector;
+    // One advancing source survives eviction from the short-key probe set.
+    Pos leader = 0, origin = 0;
+    int span = 0, pending = 0, span_limit = MaxContext;
+    std::array<Bank, 8*3> tracking;
+    Bank local;
+    bool prompt_bank = false;
+
+    bool covers_prompt() const {
+        return prompt_bank && leader && leader < origin && Pos(span) == end-origin;
+    }
 };
 
 struct Continuation : Forecast {
@@ -138,7 +148,23 @@ struct Continuation : Forecast {
         return ((key * 0x9e3779b97f4a7c15ULL) >> 32) % head.size();
     }
 
-    void step(Byte x, const float *past, const float *lp, float *by_length, float *by_info, float *mixture) {
+    void step(Byte x, const float *past, const float *lp, float *by_length, float *by_info,
+              float *mixture, float *cursor) {
+        if (leader) {
+            // The previously predicted byte still resides in the ring.
+            const bool hit = text[leader % horizon] == x;
+            const double gain = tracking[pending].observe(hit ? 1. : 0., past[x]);
+            // The reference for the prompt bank is the full streaming predictor.
+            if (covers_prompt()) local.observe(hit ? 1. : 0., past[x]+gain);
+            if (hit) {
+                // The distance to the source is invariant as both ends advance.
+                span = std::min({span+1, span_limit, int(horizon-(end-leader))});
+                ++leader;
+            } else {
+                leader = 0;
+                span = 0;
+            }
+        }
         if (used) {
             selector.observe(depth, length.commit(x, past[x]), information.commit(x, past[x]));
             for (int j = 0; j < used; ++j) length.q[atoms[j]] = information.q[atoms[j]] = 0;
@@ -172,6 +198,13 @@ struct Continuation : Forecast {
             while (Pos(match) < limit &&
                    text[(end-match-1) % horizon] == text[(p-match-1) % horizon]) ++match;
             if (match < 4) continue;
+            // Caller-supplied boundaries exclude accidental evidence before a new
+            // question. The ordinary streaming case leaves origin at zero.
+            const int eligible = int(std::min(Pos(match),end-origin));
+            if (eligible >= 4 && (eligible > span || (eligible == span && p > leader))) {
+                span = eligible;
+                leader = p;
+            }
             longest = std::max(longest, match);
             // Sum evidence for all possible starts of the matching run.
             while (computed < match) {
@@ -183,6 +216,15 @@ struct Continuation : Forecast {
             if (!length.q[c]) atoms[used++] = c;
             length.q[c] += std::sqrt((std::ldexp(2., match)-16) / (end-p));
             information.q[c] += std::sqrt(evidence[match] / (end-p));
+        }
+        if (leader) {
+            const Byte c = text[leader % horizon];
+            const int conf = (lp[c] >= -std::log(64.)) + (lp[c] >= -std::log(4.));
+            pending = band(span)*3 + conf;
+            double mass = tracking[pending].mean;
+            if (covers_prompt()) mass += (1-mass)*local.mean;
+            if (cursor && mass > 0)
+                cursor[c] += float(softplus(std::log(mass/(1-mass)) - lp[c]));
         }
         if (!used) return;
         depth = band(longest);
@@ -222,6 +264,15 @@ Continuation *continuation_clone(const Continuation *state) {
 }
 void continuation_delete(Continuation *state) { delete state; }
 
+void continuation_prompt_v2(Continuation *state, int extend, int adapt) {
+    state->prompt_bank = adapt;
+    state->local = Bank();
+    state->span_limit = extend ? int(state->horizon) : MaxContext;
+    state->origin = state->end;
+    state->leader = 0;
+    state->span = 0;
+}
+
 std::size_t continuation_storage(const Continuation *state) {
     return sizeof(Continuation) + state->text.capacity() +
            sizeof(Pos) * (state->previous.capacity() + state->head.capacity());
@@ -254,19 +305,20 @@ void continuation_restore(Continuation *state) {
     state->limit = 0;
 }
 
-int continuation_predict(Continuation *state, const Byte *data, std::size_t n, const float *logp,
-                         float *length, float *information, float *mixture) {
+int continuation_predict4(Continuation *state, const Byte *data, std::size_t n, const float *logp,
+                         float *length, float *information, float *mixture, float *cursor) {
     if (!state || !data || !logp || !n || n > std::numeric_limits<Pos>::max()-state->end ||
             (state->limit && n > state->limit-state->journal.size()))
         return 0;
     const float *previous = state->last.data();
     for (std::size_t i = 0; i < n; ++i) {
         const float *current = logp + 256*i;
-        state->step(data[i], previous, current, length, information, mixture);
+        state->step(data[i], previous, current, length, information, mixture, cursor);
         previous = current;
         if (length) length += 256;
         if (information) information += 256;
         if (mixture) mixture += 256;
+        if (cursor) cursor += 256;
     }
     std::memcpy(state->last.data(), previous, sizeof(float)*256);
     return 1;
