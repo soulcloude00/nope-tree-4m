@@ -11,6 +11,56 @@ started 0.4951 ahead. In the [earlier reasoning test](../dialogue/PAIRED.md)
 the Transformer generated both correct answers on 87/120 new pairs and the
 recurrent model on 36/120. Neither result establishes an overall winner.
 
+## Matched TinyStories experiment
+
+**Decision.** Does changing the sequence mixer from causal attention to
+the two-anchor recurrence help when the starting weights and examples
+match? This is the primary architectural comparison. The earlier 11M
+comparison starts from different trained models. A larger Bit checkpoint
+or a better chat score cannot settle this question.
+
+We fixed the interpretation during the first training run, before any
+of these runs had produced evaluation scores. A consistent advantage
+means lower test bits per byte **and** more correct continuation pairs
+for the same model at each of the three seeds. Ties and mixed directions
+remain visible. We will not select a seed, combine the two outcomes into
+one score or treat the three repeats of each passage as independent data.
+This is a small screening experiment. Even a clear result is local to this
+model size, training recipe and corpus.
+
+[Training](scratch.py) starts from random weights. At a given seed the two
+byte models have identical input and output tables, identical projection
+matrices and feed-forward weights. We compare their initial weight hashes.
+The recurrent model has 288 additional learned decay biases. No tree
+lookup is used. The Transformer uses causal attention with RoPE. Both
+have three blocks of width 96. We use seeds 37, 101 and 149, rotating
+training order across seeds. A third arm initializes the binary output
+model from the **untrained** recurrent weights and the first training
+batch. It uses a smaller optimizer step on the two Walsh projections.
+This arm measures the effect of a broader change and is reported separately.
+
+Each run uses the same first 4,096 sampled 512-byte story windows as the
+475M continuation, split into halves. There are 1,024 updates with eight
+256-byte windows each and 2,097,152 total targets. No replay or earlier
+training is included. All models use the same AdamW schedule, gradient
+clipping and final step. Validation and test each cover 262,144 targets
+at the training length. Timings on a shared local machine are diagnostic.
+
+[Continuation matching](continuity.py) takes 112 distinct passages from
+the held-out story stream. Each cut follows a period and a space before
+a capital letter. With two 96-byte prefixes A and B and their true
+64-byte continuations x and y, a pair is correct if
+
+```text
+log P(x | A) + log P(y | B) > log P(y | A) + log P(x | B).
+```
+
+Each side scores the same endings once, so an unconditional preference
+for a more common ending cancels. Ties count as misses. Seed 871 fixes
+the passages and pairing for every model. This checks local continuity.
+Surface cues can help. It does not establish free story generation,
+factual knowledge, reasoning or a reliable chat interface.
+
 ## FineWeb-Edu
 
 Each run used the same 115,712 windows, the same target bytes in the same
@@ -209,6 +259,7 @@ completion prompts are independent.
 python -m recurrent.pretrain.data stories --source stories --train 67108864 --evaluation 262144
 python -m recurrent.pretrain.continue_raw --initial run/raw.safetensors --corpus fineweb --extra stories --output run/delta --steps 800 --depth 2
 python -m recurrent.pretrain.equivalent stories/train.bin run/delta.json /path/to/tokenizer.json
+python -m recurrent.pretrain.scratch stories run/delta.json run/scratch
 python -m recurrent.pretrain.sample run/raw.safetensors --delta run/delta.safetensors --prompt 'A farmer planted a seed in the garden. After a week,' --limit 160 --seed 38 --temperature .8
 python -m recurrent.pretrain.sample run/raw.safetensors --threads 2 --chat --limit 96 --prompt 'hi' --prompt 'what are you' --prompt 'why is the world round' --prompt 'why is the earth flat' --prompt 'What is 7 + 5?'
 ```
