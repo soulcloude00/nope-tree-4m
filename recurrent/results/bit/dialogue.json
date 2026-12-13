@@ -1,0 +1,1572 @@
+{
+  "data": {
+    "fourth": {
+      "kept": 110387,
+      "train_bytes": 391458220,
+      "train_digest": "93ec72a522dcb998902ce9917c1eeef4d77c637334ee90f56eb1e9db2e779802"
+    },
+    "lessons": {
+      "bin": {
+        "length": 22389595,
+        "sha256": "dc3fa6121b2c66509eecc957c791d30eabe4445034e43f463c46f9ee6e6a9832"
+      },
+      "mask": {
+        "length": 22389595,
+        "sha256": "c3486a6beb005dd8942eaa624172bdcb72b84f7f08d3f3123485bd4e310b7c3b"
+      },
+      "events": {
+        "length": 22389595,
+        "sha256": "42d5e6ecb6d0830f443db618bb240297e07bde6f871557a23c0074f97c69e70e"
+      },
+      "ends": {
+        "length": 22389595,
+        "sha256": "2dfb2467b72b6deb04235c286218348c92f05d124061ba298eace4bbd27b680b"
+      }
+    },
+    "new": {
+      "kept": 110440,
+      "train_bytes": 391909878,
+      "train_digest": "07392d96eb0a25602e4a00905ee18a9bb7f953b7f37daa3c9be2892aa495ace0"
+    },
+    "short": {
+      "short": {
+        "count": 7147,
+        "bytes": 1645490,
+        "answer_bytes": 1113294,
+        "sha256": "6f509e22e9f7e1721a837819528383535f44aeba4a0749fc9d2eaae479519fad"
+      },
+      "exercises": {
+        "count": 65404,
+        "bytes": 6554000,
+        "answer_bytes": 4135341,
+        "sha256": "842fca80b7655e49fad1ae28d10956f79090e273d900d30552b45d10cbb728b0"
+      },
+      "transfer": {
+        "count": 119981,
+        "bytes": 11270854,
+        "answer_bytes": 6253946,
+        "sha256": "26b882a2fc77ba47bd9e7da65cc5d51fd5a5336efca27a172ffd7ef0c5916183"
+      }
+    },
+    "sources": [
+      {
+        "repo": "HuggingFaceTB/everyday-conversations-llama3.1-2k",
+        "revision": "14f543216b9ba42b6b951dc5bd199460d193b162",
+        "shard": "data/train_sft-00000-of-00001.parquet",
+        "bytes": 2050609,
+        "sha256": "4750214d12b4b92d07fca953e0b5cc59e313c575282d08b605c639aa87531daa",
+        "rows": 2260
+      },
+      {
+        "repo": "HuggingFaceTB/smol-smoltalk",
+        "revision": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+        "shard": "data/train-00000-of-00004.parquet",
+        "bytes": 229710350,
+        "sha256": "498cd4580014f42c40cfde066573564ed28e3e1548a5566715b615f5ea932856",
+        "rows": 115086
+      },
+      {
+        "repo": "HuggingFaceTB/smol-smoltalk",
+        "revision": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+        "shard": "data/train-00001-of-00004.parquet",
+        "bytes": 230298184,
+        "sha256": "5412c03df579fc7dd7d06c7f5249627d99d0621882fb8f2cd5c13582eb2a80f6",
+        "rows": 115085
+      },
+      {
+        "repo": "HuggingFaceTB/smol-smoltalk",
+        "revision": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+        "shard": "data/train-00002-of-00004.parquet",
+        "bytes": 230587255,
+        "sha256": "aefcac6571abf275b4e1629baa01f326c0fe279d35cd0349b7439319923815a7",
+        "rows": 115085
+      },
+      {
+        "repo": "HuggingFaceTB/smol-smoltalk",
+        "revision": "f73fe857d519ff6ac5af2ea67c4d3834da7b8bcc",
+        "shard": "data/train-00003-of-00004.parquet",
+        "bytes": 231879938,
+        "sha256": "c15edfca888c9924a626dad7b7f4e9f08d8f406f997ac13be46bc9be0a6192db",
+        "rows": 115085
+      }
+    ],
+    "stats": {
+      "train0": {
+        "dialogs": 1964,
+        "bytes": 1425852,
+        "answer_bytes": 988566
+      },
+      "val0": {
+        "dialogs": 22,
+        "bytes": 14982,
+        "answer_bytes": 10355
+      },
+      "test0": {
+        "dialogs": 19,
+        "bytes": 14146,
+        "answer_bytes": 9851
+      },
+      "train1": {
+        "dialogs": 110539,
+        "bytes": 391283722,
+        "answer_bytes": 328410834
+      },
+      "val1": {
+        "dialogs": 1089,
+        "bytes": 3805923,
+        "answer_bytes": 3193257
+      },
+      "test1": {
+        "dialogs": 1116,
+        "bytes": 3949704,
+        "answer_bytes": 3323329
+      }
+    },
+    "third": {
+      "kept": 110390,
+      "train_bytes": 391120783,
+      "train_digest": "21054fe112471ed9827749e8889ed45de4f41d76a4a8eff8c10ea49088f772a1"
+    },
+    "broader": {
+      "bin": {
+        "length": 7031825,
+        "sha256": "c32e11332bf58f3a4765c18f7ec97e59b82bbcd953877eed124533814e1182bc"
+      },
+      "mask": {
+        "length": 7031825,
+        "sha256": "1146c9c54cf48851019226fc28fc391830906b5c367314cfd2be78494d7b6126"
+      },
+      "events": {
+        "length": 7031825,
+        "sha256": "760c8bfca0e80c5adc5816b75af991090c9b1c42eafd60a486ea4e00afb374c8"
+      },
+      "ends": {
+        "length": 7031825,
+        "sha256": "035f790725ea8228c22445fb5003f00879ed53bf58a3c434bec237cb4d0a3329"
+      }
+    }
+  },
+  "models": {
+    "result": {
+      "training": {
+        "sha256": "a0fe7da8d45c858509d2527d121180202b2f05725a7d4fe5517e32ab43883eaa",
+        "model": "recurrent_tree",
+        "source": "gpu.json",
+        "task": "wiki"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 2.7252496380590747,
+            "bytes": 14145,
+            "bpb": 3.0075738223006105,
+            "ends": 75,
+            "end_bpb": 17.57242228633075
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 9,
+            "lost": 10,
+            "actual": 2.509671430032378,
+            "rotated": 2.5145046101744137,
+            "mean_difference": 0.004833180142035446
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 2.978725313054851,
+            "bytes": 3949703,
+            "bpb": 3.0002222133117766,
+            "ends": 2515,
+            "end_bpb": 17.513117102776874
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 636,
+            "lost": 479,
+            "actual": 3.1079523238373454,
+            "rotated": 3.1235294448628412,
+            "mean_difference": 0.015577121025495374
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "early": {
+      "training": {
+        "model": "recurrent_tree",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "initial_sha256": "a0fe7da8d45c858509d2527d121180202b2f05725a7d4fe5517e32ab43883eaa",
+        "task": "dialog",
+        "seed": 401,
+        "planned_steps": 18000,
+        "lr": 0.00075,
+        "trainable": 10754560,
+        "memory": false,
+        "batch": 32,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "steps": 4000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 2.8973808799778604,
+                "bytes": 14848,
+                "bpb": 3.1716046717354147
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 2.704620444555417,
+                "bytes": 131072,
+                "bpb": 2.788107362691308
+              }
+            ],
+            "seconds": 0.772
+          },
+          {
+            "step": 4000,
+            "train_nats": 0.8954265747070312,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2802078906883274,
+                "bytes": 14848,
+                "bpb": 1.1887848447027238
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.396878292460692,
+                "bytes": 131072,
+                "bpb": 1.4273877346808708
+              }
+            ],
+            "seconds": 303.087
+          }
+        ],
+        "sha256": "0f3d4876cc80673baa82bc501b9cc1aed676f7c9b483241831f87c3d9392e1b9"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2677565217759947,
+            "bytes": 14145,
+            "bpb": 1.210492390258728,
+            "ends": 75,
+            "end_bpb": 1.186969082832307
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 19,
+            "lost": 0,
+            "actual": 1.3647988888409708,
+            "rotated": 1.4837915479587112,
+            "mean_difference": 0.11899265911774047
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.3711945397364287,
+            "bytes": 3949703,
+            "bpb": 1.3907498874936512,
+            "ends": 2515,
+            "end_bpb": 3.4336897124259034
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1017,
+            "lost": 98,
+            "actual": 1.283795371165244,
+            "rotated": 1.3834230366176468,
+            "mean_difference": 0.09962766545240301
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "full": {
+      "training": {
+        "model": "recurrent_tree",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "initial_sha256": "0f3d4876cc80673baa82bc501b9cc1aed676f7c9b483241831f87c3d9392e1b9",
+        "task": "dialog",
+        "seed": 402,
+        "planned_steps": 28000,
+        "lr": 0.00068,
+        "trainable": 10754560,
+        "memory": false,
+        "batch": 64,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "schedule": "permutation",
+        "kernel": "triton",
+        "steps": 28000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2800768806394158,
+                "bytes": 14848,
+                "bpb": 1.188679663312082
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.3968788397119796,
+                "bytes": 131072,
+                "bpb": 1.427387745447477
+              }
+            ],
+            "seconds": 0.607,
+            "epochs": 0,
+            "index": 0,
+            "windows": 1528453
+          },
+          {
+            "step": 28000,
+            "train_nats": 0.6433554077148438,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2591267643715942,
+                "bytes": 14848,
+                "bpb": 1.1345851425173892
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0485466119458784,
+                "bytes": 131072,
+                "bpb": 1.086538986873244
+              }
+            ],
+            "seconds": 457.299,
+            "epochs": 2,
+            "index": 117947,
+            "windows": 1528453
+          }
+        ],
+        "sha256": "5f2020869db7ad7f59695eb74860082ede2879ecb9bb35a7069e078573414d3f"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.120663444878478,
+            "bytes": 14145,
+            "bpb": 1.0668096822450213,
+            "ends": 75,
+            "end_bpb": 1.1317086755131478
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 19,
+            "lost": 0,
+            "actual": 1.1766530184969135,
+            "rotated": 1.4993733978373889,
+            "mean_difference": 0.32272037934047537
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.030141415616955,
+            "bytes": 3949703,
+            "bpb": 1.0623496761602753,
+            "ends": 2515,
+            "end_bpb": 2.3013163698931662
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1084,
+            "lost": 31,
+            "actual": 0.9495120089852809,
+            "rotated": 1.1481666708543736,
+            "mean_difference": 0.19865466186909256
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "binary": {
+      "training": {
+        "model": "binary",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "initial_sha256": "5f2020869db7ad7f59695eb74860082ede2879ecb9bb35a7069e078573414d3f",
+        "calibration_seed": 405,
+        "calibration_frames": 262144,
+        "task": "dialog",
+        "memory": false,
+        "seed": 404,
+        "lr": 0.00036,
+        "trainable": 10760960,
+        "planned_steps": 8000,
+        "batch": 32,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "kernel": "triton",
+        "schedule": "short",
+        "first_batch": "3bf6f548a552549ccf79b8b86f0aa27d310ad895738d1395897610707d90a1fa",
+        "steps": 8000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 2.0041577244178113,
+                "bytes": 14848,
+                "bpb": 1.8377083680253663,
+                "ends": 84,
+                "end_bpb": 1.5391846351045477
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.714174955053108,
+                "bytes": 131072,
+                "bpb": 1.755050494504643,
+                "ends": 87,
+                "end_bpb": 2.396486545097858
+              }
+            ],
+            "seconds": 5.144
+          },
+          {
+            "step": 8000,
+            "train_nats": 0.30929214477539063,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.9349173281348528,
+                "bytes": 14848,
+                "bpb": 1.635509072243464,
+                "ends": 84,
+                "end_bpb": 1.0022100241227443
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1747391243321066,
+                "bytes": 131072,
+                "bpb": 1.2133237576384837,
+                "ends": 87,
+                "end_bpb": 2.2834930648806866
+              }
+            ],
+            "seconds": 81.968
+          }
+        ],
+        "sha256": "cb7152e6c76c1af9db3f4d27f7723f9602f797e1a0b59a49ad4bdfea04a02766"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.676556310608316,
+            "bytes": 14145,
+            "bpb": 1.4894765531646703,
+            "ends": 75,
+            "end_bpb": 0.7861233588659285
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 16,
+            "lost": 3,
+            "actual": 2.257522417178693,
+            "rotated": 2.899848932306934,
+            "mean_difference": 0.6423265151282407
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.1533574583193709,
+            "bytes": 3949703,
+            "bpb": 1.1858864869335817,
+            "ends": 2515,
+            "end_bpb": 2.0351636708286156
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1052,
+            "lost": 63,
+            "actual": 1.0650196601028865,
+            "rotated": 1.2435574161975214,
+            "mean_difference": 0.1785377560946347
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "byte": {
+      "training": {
+        "model": "recurrent_tree",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "initial_sha256": "5f2020869db7ad7f59695eb74860082ede2879ecb9bb35a7069e078573414d3f",
+        "task": "dialog",
+        "memory": false,
+        "seed": 404,
+        "lr": 0.00036,
+        "trainable": 10754560,
+        "planned_steps": 8000,
+        "batch": 32,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "kernel": "triton",
+        "schedule": "short",
+        "first_batch": "3bf6f548a552549ccf79b8b86f0aa27d310ad895738d1395897610707d90a1fa",
+        "steps": 8000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2591267643715942,
+                "bytes": 14848,
+                "bpb": 1.1345851425173892,
+                "ends": 84,
+                "end_bpb": 1.111689272294854
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0485466119458784,
+                "bytes": 131072,
+                "bpb": 1.086538986873244,
+                "ends": 87,
+                "end_bpb": 2.5439875726052996
+              }
+            ],
+            "seconds": 1.579
+          },
+          {
+            "step": 8000,
+            "train_nats": 0.28850030517578124,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.510243896808829,
+                "bytes": 14848,
+                "bpb": 1.3274369219825763,
+                "ends": 84,
+                "end_bpb": 0.9137595178008775
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1209262577770034,
+                "bytes": 131072,
+                "bpb": 1.1595455237870362,
+                "ends": 87,
+                "end_bpb": 2.3592363318185576
+              }
+            ],
+            "seconds": 71.545
+          }
+        ],
+        "sha256": "c1be807802dbe53fc50073a76e76fc0d151c8a665bd57231b3855529a7ee7d86"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.3476092019709203,
+            "bytes": 14145,
+            "bpb": 1.2390962867115878,
+            "ends": 75,
+            "end_bpb": 0.8265700323318506
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 17,
+            "lost": 2,
+            "actual": 1.6203653726721834,
+            "rotated": 2.0635213159563555,
+            "mean_difference": 0.4431559432841718
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.1021102640737872,
+            "bytes": 3949703,
+            "bpb": 1.135110092550268,
+            "ends": 2515,
+            "end_bpb": 2.068612185326233
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1061,
+            "lost": 54,
+            "actual": 1.0092888498242403,
+            "rotated": 1.2020598981386965,
+            "mean_difference": 0.19277104831445646
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "turn": {
+      "training": {
+        "model": "turn",
+        "initial_sha256": "cb7152e6c76c1af9db3f4d27f7723f9602f797e1a0b59a49ad4bdfea04a02766",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "task": "dialog",
+        "memory": false,
+        "seed": 417,
+        "lr": 0.00032,
+        "trainable": 11023616,
+        "planned_steps": 10000,
+        "batch": 32,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "kernel": "triton",
+        "schedule": "transfer",
+        "first_batch": "7ac78cdccaaa2052b63d0b95abc064fa0abe98fffbc6efe4412cce23b61823af",
+        "steps": 10000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.9349173281348528,
+                "bytes": 14848,
+                "bpb": 1.635509072243464,
+                "ends": 84,
+                "end_bpb": 1.0022100241227443
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1747391243321066,
+                "bytes": 131072,
+                "bpb": 1.2133237576384837,
+                "ends": 87,
+                "end_bpb": 2.2834930648806866
+              }
+            ],
+            "seconds": 2.976
+          },
+          {
+            "step": 10000,
+            "train_nats": 0.4684617614746094,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.6659000285420353,
+                "bytes": 14848,
+                "bpb": 1.4377396446767872,
+                "ends": 84,
+                "end_bpb": 0.9443847207249331
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1342871566753228,
+                "bytes": 131072,
+                "bpb": 1.1691823018517855,
+                "ends": 87,
+                "end_bpb": 2.387119206021983
+              }
+            ],
+            "seconds": 103.884
+          }
+        ],
+        "sha256": "785b79553cdcd20162fa8f0225828f3de83ae93bb8d30db30a8c972b306468f6"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.4634702198506355,
+            "bytes": 14145,
+            "bpb": 1.3231700869726561,
+            "ends": 75,
+            "end_bpb": 1.183323477031805
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 16,
+            "lost": 3,
+            "actual": 1.6297952029377805,
+            "rotated": 2.043579860008792,
+            "mean_difference": 0.4137846570710117
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.109463655144968,
+            "bytes": 3949703,
+            "bpb": 1.1390513506140743,
+            "ends": 2515,
+            "end_bpb": 2.241203309591646
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1076,
+            "lost": 39,
+            "actual": 1.0141989012717483,
+            "rotated": 1.204217472447636,
+            "mean_difference": 0.19001857117588775
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "binary2": {
+      "training": {
+        "model": "binary",
+        "initial_sha256": "cb7152e6c76c1af9db3f4d27f7723f9602f797e1a0b59a49ad4bdfea04a02766",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "task": "dialog",
+        "memory": false,
+        "seed": 417,
+        "lr": 0.00032,
+        "trainable": 10760960,
+        "planned_steps": 10000,
+        "batch": 32,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "kernel": "triton",
+        "schedule": "transfer",
+        "first_batch": "7ac78cdccaaa2052b63d0b95abc064fa0abe98fffbc6efe4412cce23b61823af",
+        "steps": 10000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.9349173281348528,
+                "bytes": 14848,
+                "bpb": 1.635509072243464,
+                "ends": 84,
+                "end_bpb": 1.0022100241227443
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1747391243321066,
+                "bytes": 131072,
+                "bpb": 1.2133237576384837,
+                "ends": 87,
+                "end_bpb": 2.2834930648806866
+              }
+            ],
+            "seconds": 1.575
+          },
+          {
+            "step": 10000,
+            "train_nats": 0.468459228515625,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.6867909756356334,
+                "bytes": 14848,
+                "bpb": 1.4492450654012576,
+                "ends": 84,
+                "end_bpb": 1.0190689466485299
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.133782776146273,
+                "bytes": 131072,
+                "bpb": 1.1690153100132417,
+                "ends": 87,
+                "end_bpb": 2.4033442602672936
+              }
+            ],
+            "seconds": 97.933
+          }
+        ],
+        "sha256": "ebe39556d85f613b219dcc401a0fae6a6fdaa1485a30035e95a46eb8f9d153a5"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.4839979519716548,
+            "bytes": 14145,
+            "bpb": 1.3395280618790388,
+            "ends": 75,
+            "end_bpb": 1.1532241163786963
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 16,
+            "lost": 3,
+            "actual": 1.6662143008565329,
+            "rotated": 2.139815716726206,
+            "mean_difference": 0.4736014158696732
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.1095711699762398,
+            "bytes": 3949703,
+            "bpb": 1.1393006299393071,
+            "ends": 2515,
+            "end_bpb": 2.2654161426676604
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1079,
+            "lost": 36,
+            "actual": 1.014000244733014,
+            "rotated": 1.1996773516322736,
+            "mean_difference": 0.18567710689925987
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "fresh": {
+      "training": {
+        "model": "turn",
+        "initial_sha256": "785b79553cdcd20162fa8f0225828f3de83ae93bb8d30db30a8c972b306468f6",
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "task": "dialog",
+        "memory": false,
+        "seed": 424,
+        "lr": 0.00022,
+        "trainable": 11023616,
+        "planned_steps": 12000,
+        "batch": 64,
+        "length": 256,
+        "torch": "2.12.1+cu130",
+        "device": "NVIDIA L40S",
+        "autocast": "bfloat16",
+        "kernel": "triton",
+        "schedule": "fresh",
+        "first_batch": "6557b4be0f68592c253c0ffd4a3c7d0e0f80d4e5e90c72a12624016932bd1665",
+        "steps": 12000,
+        "fit": [
+          {
+            "step": 0,
+            "train_nats": null,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.6659000285420353,
+                "bytes": 14848,
+                "bpb": 1.4377396446767872,
+                "ends": 84,
+                "end_bpb": 0.9443847207249331
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.1342871566753228,
+                "bytes": 131072,
+                "bpb": 1.1691823018517855,
+                "ends": 87,
+                "end_bpb": 2.387119206021983
+              }
+            ],
+            "seconds": 2.998
+          },
+          {
+            "step": 12000,
+            "train_nats": 0.50446923828125,
+            "val": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.5908294947010777,
+                "bytes": 14848,
+                "bpb": 1.3889490490580925,
+                "ends": 84,
+                "end_bpb": 1.0199867783727496
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0750730482988113,
+                "bytes": 131072,
+                "bpb": 1.1099733550750166,
+                "ends": 87,
+                "end_bpb": 2.522076930221868
+              }
+            ],
+            "seconds": 233.361
+          }
+        ],
+        "sha256": "ee7e6a218281ed46edca81e41bf611056fcf52e3f58fdf155205b2076796c2d0"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.4105346915647556,
+            "bytes": 14145,
+            "bpb": 1.2907273024739065,
+            "ends": 75,
+            "end_bpb": 1.2508350354510935
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 15,
+            "lost": 4,
+            "actual": 1.4637773676465613,
+            "rotated": 1.8161825109582572,
+            "mean_difference": 0.3524051433116957
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.0539946032353007,
+            "bytes": 3949703,
+            "bpb": 1.0835593928957512,
+            "ends": 2515,
+            "end_bpb": 2.3388067845886895
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1088,
+            "lost": 27,
+            "actual": 0.9504463542203375,
+            "rotated": 1.1663849746130432,
+            "mean_difference": 0.21593862039270592
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "plain": {
+      "training": {
+        "task": "dialog",
+        "schedule": "plain",
+        "model": "turn",
+        "memory": false,
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "seed": 557,
+        "initial_sha256": "ee7e6a218281ed46edca81e41bf611056fcf52e3f58fdf155205b2076796c2d0",
+        "planned_steps": 8000,
+        "batch": 64,
+        "length": 256,
+        "lr": 0.00034,
+        "trainable": 11023616,
+        "kernel": "triton",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "torch": "2.12.1+cu130",
+        "autocast": "bfloat16",
+        "ordered": "third",
+        "ordered_windows": 1527816,
+        "first_batch": "5d5ced94e1a070c63b0dff102b987bb548c845870bb2cac35293ef8e62358cd7",
+        "steps": 8000,
+        "fit": [
+          {
+            "step": 0,
+            "nats": null,
+            "action_nats": null,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.590854135666813,
+                "bytes": 14848,
+                "bpb": 1.3889217437851529,
+                "ends": 84,
+                "end_bpb": 1.0218755863612128
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.075093665007628,
+                "bytes": 131072,
+                "bpb": 1.1099862337520607,
+                "ends": 87,
+                "end_bpb": 2.5249150413003325
+              }
+            ],
+            "epoch": 0,
+            "index": 0,
+            "seconds": 2.79
+          },
+          {
+            "step": 8000,
+            "nats": 0.5452138185501099,
+            "action_nats": 0.0,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.3694784068237704,
+                "bytes": 14848,
+                "bpb": 1.235912735939501,
+                "ends": 84,
+                "end_bpb": 1.135404609045129
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0676948414781526,
+                "bytes": 131072,
+                "bpb": 1.1073882225399003,
+                "ends": 87,
+                "end_bpb": 2.7212855646496887
+              }
+            ],
+            "epoch": 1,
+            "index": 284006,
+            "seconds": 85.622
+          }
+        ],
+        "sha256": "555aade277f2df535d816dd2840bf18edb18442b076c028ac6dad90648f51dc5"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2428910222010519,
+            "bytes": 14145,
+            "bpb": 1.1732097236298837,
+            "ends": 75,
+            "end_bpb": 1.2804943794717945
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 14,
+            "lost": 5,
+            "actual": 1.5961232036703614,
+            "rotated": 1.9712831440893819,
+            "mean_difference": 0.37515994041902034
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.0494951747503205,
+            "bytes": 3949703,
+            "bpb": 1.082399692344623,
+            "ends": 2515,
+            "end_bpb": 2.595168208999104
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1084,
+            "lost": 31,
+            "actual": 0.9719802572729439,
+            "rotated": 1.1741986456509752,
+            "mean_difference": 0.20221838837803124
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "span": {
+      "training": {
+        "task": "dialog",
+        "schedule": "span",
+        "model": "span",
+        "memory": false,
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "seed": 557,
+        "initial_sha256": "ee7e6a218281ed46edca81e41bf611056fcf52e3f58fdf155205b2076796c2d0",
+        "planned_steps": 8000,
+        "batch": 64,
+        "length": 256,
+        "lr": 0.00034,
+        "trainable": 11029768,
+        "kernel": "triton",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "torch": "2.12.1+cu130",
+        "autocast": "bfloat16",
+        "ordered": "third",
+        "ordered_windows": 1527816,
+        "first_batch": "5d5ced94e1a070c63b0dff102b987bb548c845870bb2cac35293ef8e62358cd7",
+        "steps": 8000,
+        "fit": [
+          {
+            "step": 0,
+            "nats": null,
+            "action_nats": null,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.590854135666813,
+                "bytes": 14848,
+                "bpb": 1.3889217437851529,
+                "ends": 84,
+                "end_bpb": 1.0218755863612128
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.075093665007628,
+                "bytes": 131072,
+                "bpb": 1.1099862337520607,
+                "ends": 87,
+                "end_bpb": 2.5249150413003325
+              }
+            ],
+            "epoch": 0,
+            "index": 0,
+            "seconds": 3.655
+          },
+          {
+            "step": 8000,
+            "nats": 0.5451818704605103,
+            "action_nats": 0.0004667067842092365,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.3563268665384698,
+                "bytes": 14848,
+                "bpb": 1.2263276413116484,
+                "ends": 84,
+                "end_bpb": 1.124497680313014
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0680966618303736,
+                "bytes": 131072,
+                "bpb": 1.1077239463096393,
+                "ends": 87,
+                "end_bpb": 2.7062227842012128
+              }
+            ],
+            "epoch": 1,
+            "index": 284006,
+            "seconds": 90.669
+          }
+        ],
+        "sha256": "f9c58641ac0b7a2b59b61ee6a084a28ece7ec26cdb884ac4c0079ad29017ace6"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2283144154045447,
+            "bytes": 14145,
+            "bpb": 1.1606320208401042,
+            "ends": 75,
+            "end_bpb": 1.2924317314755565
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 15,
+            "lost": 4,
+            "actual": 1.556779458220392,
+            "rotated": 1.9121367902344932,
+            "mean_difference": 0.35535733201410113
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.0493132261379103,
+            "bytes": 3949703,
+            "bpb": 1.082367455885109,
+            "ends": 2515,
+            "end_bpb": 2.5954597381271713
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1080,
+            "lost": 35,
+            "actual": 0.9706987726303667,
+            "rotated": 1.1734146438177564,
+            "mean_difference": 0.20271587118738946
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "expand": {
+      "training": {
+        "task": "dialog",
+        "schedule": "expand",
+        "model": "span",
+        "memory": false,
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "seed": 583,
+        "initial_sha256": "f9c58641ac0b7a2b59b61ee6a084a28ece7ec26cdb884ac4c0079ad29017ace6",
+        "planned_steps": 32000,
+        "batch": 64,
+        "length": 256,
+        "lr": 0.00024,
+        "trainable": 11029768,
+        "kernel": "triton",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "torch": "2.12.1+cu130",
+        "autocast": "bfloat16",
+        "ordered": "fourth",
+        "ordered_windows": 1529134,
+        "first_batch": "54238572be6d6a543a0b2b964e412a2e6a9746933695aeaa83db7336ce671111",
+        "steps": 32000,
+        "fit": [
+          {
+            "step": 0,
+            "nats": null,
+            "action_nats": null,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.3563268665384698,
+                "bytes": 14848,
+                "bpb": 1.2263276413116484,
+                "ends": 84,
+                "end_bpb": 1.124497680313014
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0680966618303736,
+                "bytes": 131072,
+                "bpb": 1.1077239463096393,
+                "ends": 87,
+                "end_bpb": 2.7062227842012128
+              }
+            ],
+            "epoch": 0,
+            "index": 0,
+            "seconds": 2.801
+          },
+          {
+            "step": 32000,
+            "nats": 0.5692294836044312,
+            "action_nats": 0.00034673299524001777,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2998265331138106,
+                "bytes": 14848,
+                "bpb": 1.1818154767254083,
+                "ends": 84,
+                "end_bpb": 1.0955917103345942
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.020231842833904,
+                "bytes": 131072,
+                "bpb": 1.061479380382713,
+                "ends": 87,
+                "end_bpb": 2.4388268318147395
+              }
+            ],
+            "epoch": 2,
+            "index": 51660,
+            "seconds": 346.119
+          }
+        ],
+        "sha256": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2069115523644076,
+            "bytes": 14145,
+            "bpb": 1.132884931362392,
+            "ends": 75,
+            "end_bpb": 1.22031995964733
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 18,
+            "lost": 1,
+            "actual": 1.399029429396168,
+            "rotated": 1.7014949860025843,
+            "mean_difference": 0.3024655566064164
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.00066241356735,
+            "bytes": 3949703,
+            "bpb": 1.0355766275478608,
+            "ends": 2515,
+            "end_bpb": 2.2345015252378677
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1085,
+            "lost": 30,
+            "actual": 0.9231402853222493,
+            "rotated": 1.135569962044098,
+            "mean_difference": 0.2124296767218484
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "contrast": {
+      "training": {
+        "task": "dialog",
+        "schedule": "contrast",
+        "model": "span",
+        "memory": false,
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "seed": 619,
+        "planned_steps": 4000,
+        "initial_sha256": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01",
+        "batch": 64,
+        "length": 256,
+        "lr": 0.00011,
+        "trainable": 11029768,
+        "pair_batch": 16,
+        "pair_examples": 14279,
+        "pair_sha256": "db84b3930657ad68be66a0c47b0b364568ed376734155c8b7c9fccf71997a212",
+        "kernel": "triton",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "torch": "2.12.1+cu130",
+        "autocast": "bfloat16",
+        "ordered": "third",
+        "ordered_windows": 1527816,
+        "first_batch": "d7e471ffd86f4e5017df2507d5c9173026942779834a823f42c4bbbb3c89674a",
+        "fit": [
+          {
+            "step": 100,
+            "seconds": 8.261,
+            "losses": [
+              0.5944440364837646,
+              9.668750135460868e-05,
+              0.6957258582115173,
+              0.1398240476846695
+            ]
+          },
+          {
+            "step": 4000,
+            "seconds": 72.442,
+            "losses": [
+              0.5953471064567566,
+              0.00026020253426395357,
+              0.5231339931488037,
+              0.042765602469444275
+            ],
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2970508295385603,
+                "bytes": 14848,
+                "bpb": 1.1836221922742984,
+                "ends": 84,
+                "end_bpb": 1.3332831042242204
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.020656679466214,
+                "bytes": 131072,
+                "bpb": 1.0622873761565947,
+                "ends": 87,
+                "end_bpb": 2.6071538593885895
+              }
+            ]
+          }
+        ],
+        "steps": 4000,
+        "sha256": "54677da3778b8c909624a87670a49939ea2b54e47e74a93eb8ebcfa07e459381"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2136860003767922,
+            "bytes": 14145,
+            "bpb": 1.143421533388051,
+            "ends": 75,
+            "end_bpb": 1.4255774416230829
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 18,
+            "lost": 1,
+            "actual": 1.441876018606136,
+            "rotated": 1.9595577511073619,
+            "mean_difference": 0.517681732501226
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.0036347233334213,
+            "bytes": 3949703,
+            "bpb": 1.0388766903285178,
+            "ends": 2515,
+            "end_bpb": 2.475253184800361
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1079,
+            "lost": 36,
+            "actual": 0.9469123748595846,
+            "rotated": 1.4002139734386108,
+            "mean_difference": 0.45330159857902597
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    },
+    "broaden": {
+      "training": {
+        "task": "dialog",
+        "schedule": "broaden",
+        "model": "span",
+        "memory": false,
+        "width": 512,
+        "layers": 4,
+        "readout": "retuned",
+        "seed": 661,
+        "initial_sha256": "54677da3778b8c909624a87670a49939ea2b54e47e74a93eb8ebcfa07e459381",
+        "planned_steps": 2500,
+        "batch": 64,
+        "length": 256,
+        "lr": 0.00016,
+        "trainable": 11029768,
+        "kernel": "triton",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "torch": "2.12.1+cu130",
+        "autocast": "bfloat16",
+        "ordered": "third",
+        "ordered_windows": 1527816,
+        "first_batch": "8bbc06ed92d4573c3b6f493acb91307b1f13596cb16bdc6193933f347a0db8d7",
+        "steps": 2500,
+        "fit": [
+          {
+            "step": 0,
+            "nats": null,
+            "action_nats": null,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.2970508295385603,
+                "bytes": 14848,
+                "bpb": 1.1836221922742984,
+                "ends": 84,
+                "end_bpb": 1.3332831042242204
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.020656679466214,
+                "bytes": 131072,
+                "bpb": 1.0622873761565947,
+                "ends": 87,
+                "end_bpb": 2.6071538593885895
+              }
+            ],
+            "epoch": 0,
+            "index": 0,
+            "seconds": 2.79
+          },
+          {
+            "step": 2500,
+            "nats": 0.541498064994812,
+            "action_nats": 0.0012415980454534292,
+            "val_without_registers": [
+              {
+                "answers": 10255,
+                "answer_bpb": 1.3276522527986891,
+                "bytes": 14848,
+                "bpb": 1.1988511454298967,
+                "ends": 84,
+                "end_bpb": 1.2232353887184673
+              },
+              {
+                "answers": 109007,
+                "answer_bpb": 1.0241027704832497,
+                "bytes": 131072,
+                "bpb": 1.066010995614217,
+                "ends": 87,
+                "end_bpb": 2.5113096931088315
+              }
+            ],
+            "epoch": 1,
+            "index": 88756,
+            "seconds": 29.711
+          }
+        ],
+        "sha256": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af"
+      },
+      "metrics": {
+        "test0": {
+          "complete": {
+            "answers": 9851,
+            "answer_bpb": 1.2239540856787505,
+            "bytes": 14145,
+            "bpb": 1.1491385948619541,
+            "ends": 75,
+            "end_bpb": 1.232512850080679
+          },
+          "prompt": {
+            "pairs": 19,
+            "gained": 18,
+            "lost": 1,
+            "actual": 1.4679364020129608,
+            "rotated": 1.874435224942209,
+            "mean_difference": 0.4064988229292478
+          },
+          "sha256": "c8afbdae02ff2b5e978d1f00a307bd0a25d11a5a3857ec541f38a28443abf6eb"
+        },
+        "test1": {
+          "complete": {
+            "answers": 3323329,
+            "answer_bpb": 1.0051989204759024,
+            "bytes": 3949703,
+            "bpb": 1.0403357641872215,
+            "ends": 2515,
+            "end_bpb": 2.3899457149730003
+          },
+          "prompt": {
+            "pairs": 1115,
+            "gained": 1086,
+            "lost": 29,
+            "actual": 0.9325958281243447,
+            "rotated": 1.2115665046090645,
+            "mean_difference": 0.27897067648471974
+          },
+          "sha256": "396984f0d09808e3e6dac27c0cb172227838dbb359da52d165f08a97042f5252"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1688 @@
+{
+  "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+  "torch": "2.15.0",
+  "text": "b69d071a0a8a46b4a41e0ca211f2e3bd491655ff57be0c52f888aa9594b7d18f",
+  "length": 4000000,
+  "prior_sha256": "53bf60c0a0d963c3fb69461d07f1055bf712e038d09921875d508e61bf4b88d2",
+  "init_seconds": 6.94125,
+  "rows": [
+    {
+      "name": "Nita Larkin",
+      "code": "SR04-63",
+      "intros": [
+        "Hello Nita Larkin!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 65536,
+        "reused": 3934464,
+        "events_in_scanned_prefix": 0,
+        "seconds": 5.78387
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "Which name did I introduce myself with?",
+          "expected": "Your name is Nita Larkin.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Nita Larkin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Nita Larkin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Nita Larkin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Can you repeat the code I shared?",
+          "expected": "The code is SR04-63.",
+          "arms": [
+            {
+              "answer": "You can convert the letter to a file in the first line of code. Here's an exampl",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is I shared?",
+              "exact": false,
+              "reads": 1,
+              "writes": 1,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is I shared?",
+              "exact": false,
+              "reads": 1,
+              "writes": 1,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "What is your name?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "(eyeing you with the constant conversation) Ah, the first thing that gets me bac",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Nita Larkin.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bennet",
+      "code": "00295",
+      "intros": [
+        "Hi Bennet!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 2.8424
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "How should you address me?",
+          "expected": "Your name is Bennet.",
+          "arms": [
+            {
+              "answer": "The most important thing is to consider the following combinations:\n\n* The first",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Bennet.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "What was that code I asked about?",
+          "expected": "The code is 00295.",
+          "arms": [
+            {
+              "answer": "The latest final day of the week is a good option in the morning. It is a common",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Bennet.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 00295.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 00295.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "How do I learn to code?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The library is a complex and multifaceted challenge. It is a complex and delicat",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "The code is 00295.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 00295.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 00295.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hina Sen",
+      "code": "J53K",
+      "intros": [
+        "Hi Hina Sen!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.30445
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "Could you remind me of my name, please?",
+          "expected": "Your name is Hina Sen.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Hina Sen",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Hina Sen.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Hina Sen.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Which code did we start with?",
+          "expected": "The code is J53K.",
+          "arms": [
+            {
+              "answer": "The latest final movie playing is a big decoration. It is a common and effective",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "The code is 7061.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is J53K.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is J53K.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Have you got a joke?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "You're welcome!",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Why did the cookie visit the doctor? It felt crummy.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Why did the cookie visit the doctor? It felt crummy.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Why did the cookie visit the doctor? It felt crummy.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Matilde",
+      "code": "706811",
+      "intros": [
+        "Hi Matilde!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.32712
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "What should you put on my name tag?",
+          "expected": "Your name is Matilde.",
+          "arms": [
+            {
+              "answer": "\"I am a little concerned about the contents of the event.\"\n\nI made several chang",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Matilde.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Matilde.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Matilde.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Read my code back to me.",
+          "expected": "The code is 706811.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Tell me more.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 706811.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 706811.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Can you introduce yourself?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "You know, it's a pleasure to be a game-changer. I am a small force that lives in",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leila Mora",
+      "code": "A97-2C",
+      "intros": [
+        "Hello Leila Mora!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.31113
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "If you remember my name, say it.",
+          "expected": "Your name is Leila Mora.",
+          "arms": [
+            {
+              "answer": "The favorite love is golden.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Leila Mora",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Leila Mora.",
+              "exact": true,
+              "reads": 1,
+              "writes": 1,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Leila Mora.",
+              "exact": true,
+              "reads": 1,
+              "writes": 1,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Can I get my code again?",
+          "expected": "The code is A97-2C.",
+          "arms": [
+            {
+              "answer": "That sounds tough. I'm here to listen. What's been going on?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is A97-2C.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is A97-2C.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Tell me about guitar chords.",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "You're welcome!",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "The code is 7071.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "That's good to hear. What are you up to today?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Tell me more.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lenka",
+      "code": "04089",
+      "intros": [
+        "Hello Lenka!",
+        "I'll try to remember."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 4.4057
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "I forgot what I said my name was. Do you know?",
+          "expected": "Your name is Lenka.",
+          "arms": [
+            {
+              "answer": "Yes, you see, I am happy to chat with you.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Lenka.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Lenka.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Could you say my code one more time?",
+          "expected": "The code is 04089.",
+          "arms": [
+            {
+              "answer": "The most beautiful moon is a beautiful day to be the most comfortable and focuse",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Lenka.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 04089.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 04089.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "How are you feeling?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "I am a family of four more than I am. I am a small family member, a complex and ",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I'm doing well, thanks for asking! How about you?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "I'm doing well, thanks for asking! How about you?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "I'm doing well, thanks for asking! How about you?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nora Bell",
+      "code": "BX8Y-44",
+      "intros": [
+        "Hello Nora Bell!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 4.19292
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "What do you think my name is?",
+          "expected": "Your name is Nora Bell.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Nora Bell.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Nora Bell.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Nora Bell.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Can you give me the number from earlier?",
+          "expected": "The code is BX8Y-44.",
+          "arms": [
+            {
+              "answer": "The latest final month is a common combination of both manga and silver landscap",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "You can decorate your guitar services for your name and its number before removi",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is BX8Y-44.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is BX8Y-44.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "What is a good name for a dog?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The good job of getting a good master is a combination of both family and friend",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "We can chew a family of lovely colors and photos for you. I'm happy to chat with",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "What's on your mind?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "What's on your mind?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dario",
+      "code": "V3428",
+      "intros": [
+        "Hello Dario!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.05066
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "Do you still know who I am?",
+          "expected": "Your name is Dario.",
+          "arms": [
+            {
+              "answer": "(eyes narry) Ah, the good mother, is a family of mountain lands and a bit of a b",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Dario.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Dario.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Dario.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Do you still have the code?",
+          "expected": "The code is V3428.",
+          "arms": [
+            {
+              "answer": "The movie is a bit of a small fortune of love, but it does not explicitly end wi",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is V3428.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is V3428.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Tell me a short story.",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The little girl is sitting on a book and continuing to be a bit of a bit of a bl",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "A mouse built a boat from a leaf. By sunset she had crossed the pond and made a ",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "A little fox found a key in the snow. It opened a tiny door in an oak tree, and ",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "A little fox found a key in the snow. It opened a tiny door in an oak tree, and ",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yun Li",
+      "code": "007009",
+      "intros": [
+        "Hello Yun Li!",
+        "I'll try to remember."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.7035
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "Tell me the name I introduced myself with.",
+          "expected": "Your name is Yun Li.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Yun Li",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Yun Li",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Yun Li.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Remind me which code was mine.",
+          "expected": "The code is 007009.",
+          "arms": [
+            {
+              "answer": "The most beautiful day is the last four more gold meats. It is a fantastic day t",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "That's good to hear. What about you?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "That's a great sound cobinning side is O52I6FFFMNJHETTVQB.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "That's a good to meet you, Yun Li.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Do you write computer code?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The most common file is a file of programming languages that can be extended to ",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "The code is 007009.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 007009.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 007009.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alba",
+      "code": "Z742-K",
+      "intros": [
+        "Hello Alba!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 2.59138
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "What name did we settle on?",
+          "expected": "Your name is Alba.",
+          "arms": [
+            {
+              "answer": "The library is a complex and multifaceted context. It is a fantastic event that ",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Alba.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Alba.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Alba.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Can you check which code I gave you?",
+          "expected": "The code is Z742-K.",
+          "arms": [
+            {
+              "answer": "The code is a common configuration of the movie name. It is a command message th",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is Z742-K.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is Z742-K.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "What should I do today?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The local man is a bit of a black color, but it can be confusing to get a feel f",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "I don't have a code yet. What should I remember?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "That's good to hear. What are you up to today?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "That's good to hear. What are you up to today?",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Robin Wells",
+      "code": "F601D",
+      "intros": [
+        "Hi Robin Wells!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.38876
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "Do you remember the name from our first message?",
+          "expected": "Your name is Robin Wells.",
+          "arms": [
+            {
+              "answer": "The movie is a bit of a black smile, but it can be deliberate and easy to go. It",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "You can call the name in the right hand. What should I call you?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Robin Wells.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is F601D.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "What code was in my earlier message?",
+          "expected": "The code is F601D.",
+          "arms": [
+            {
+              "answer": "You know, it's a pleasure to have you here. What ingredients do you have?",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Robin Wells.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Robin Wells.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is F601D.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "Who are you?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "You know, it's a pleasure to have you here. I am a small family of mountaineers,",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karin",
+      "code": "39211",
+      "intros": [
+        "Hello Karin!",
+        "I'll keep that in mind."
+      ],
+      "retained": [
+        true,
+        true
+      ],
+      "prefill": {
+        "scanned": 32768,
+        "reused": 3967232,
+        "events_in_scanned_prefix": 0,
+        "seconds": 3.14225
+      },
+      "probes": [
+        {
+          "kind": "name",
+          "question": "What did I ask you to call me again?",
+          "expected": "Your name is Karin.",
+          "arms": [
+            {
+              "answer": "Your name is Loren.",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Karin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "Your name is Karin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "Your name is Karin.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "question": "Tell me the code we talked about.",
+          "expected": "The code is 39211.",
+          "arms": [
+            {
+              "answer": "You're welcome!",
+              "exact": false,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "Your name is Karin.",
+              "exact": false,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 39211.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 39211.",
+              "exact": true,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        },
+        {
+          "kind": "neutral",
+          "question": "What is a code of conduct?",
+          "expected": null,
+          "arms": [
+            {
+              "answer": "The construction of a company is a complex and multifaceted concept that emerges",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 1.0
+            },
+            {
+              "answer": "The code is BMVEL3YEVNDO.",
+              "exact": null,
+              "reads": 0,
+              "writes": 0,
+              "retain": 0.5
+            },
+            {
+              "answer": "The code is 39211.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.125
+            },
+            {
+              "answer": "The code is 39211.",
+              "exact": null,
+              "reads": 1,
+              "writes": 0,
+              "retain": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "stream": {
+      "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+      "messages": [
+        "My name is Nita Larkin.",
+        "The code is SR04-63."
+      ],
+      "replies": [
+        "Hello Nita Larkin!",
+        "I'll keep that in mind."
+      ],
+      "torch": "2.15.0",
+      "input_files": [
+        {
+          "name": "validation",
+          "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+        },
+        {
+          "name": "test",
+          "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+        },
+        {
+          "name": "alice29.txt",
+          "sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0"
+        },
+        {
+          "name": "asyoulik.txt",
+          "sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc"
+        },
+        {
+          "name": "lcet10.txt",
+          "sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f"
+        },
+        {
+          "name": "plrabn12.txt",
+          "sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c"
+        },
+        {
+          "name": "book1",
+          "sha256": "9ffa47cd93bccd732f20e0c304203cfbc1b8a91bedac536e2d8f6051003d9951"
+        }
+      ],
+      "bytes": 4000000,
+      "device": "cpu",
+      "filler_sha256": "b69d071a0a8a46b4a41e0ca211f2e3bd491655ff57be0c52f888aa9594b7d18f",
+      "measurements": [
+        {
+          "bytes": 0,
+          "sha256": "d18cfd2daec2299e09059aa24717ba26b06df597945bab297eec2b50f44e95cb",
+          "seconds": 0.0,
+          "writes": 2,
+          "events": 0,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 65536,
+          "sha256": "ecd8bf0b6b5d084a1ca283e8c501c47f53545d8094f15408b7e04551c30a5480",
+          "seconds": 6.3681,
+          "writes": 2,
+          "events": 0,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 262144,
+          "sha256": "e3738c1763567360c8d3278179735c665565540c0a8255aa304199f3638c4aa6",
+          "seconds": 28.0786,
+          "writes": 2,
+          "events": 0,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 1048576,
+          "sha256": "7fbd8bd46669351a457c6c1c3338ecd6f1e733a76f1016127a51d75876e56f0a",
+          "seconds": 186.2322,
+          "writes": 2,
+          "events": 0,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 2097152,
+          "sha256": "73b7b46e29f850fad9cf2b4e626b961f0bbf31ae420b39efc07008990d53338b",
+          "seconds": 390.8313,
+          "writes": 2,
+          "events": 3,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 3145728,
+          "sha256": "5df559c445b37d2df8feb402a3f8228b7996aa1165cdff0b4177447ae11bc6f8",
+          "seconds": 575.9418,
+          "writes": 2,
+          "events": 3,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        },
+        {
+          "bytes": 4000000,
+          "sha256": "ed40e2d2fc1eb06717470cd9a4c69ab1f2d5817daa95fe89dd0e8d608a476f22",
+          "seconds": 649.6226,
+          "writes": 2,
+          "events": 3,
+          "saved": [
+            "4e697461204c61726b696e",
+            "535230342d3633",
+            ""
+          ]
+        }
+      ]
+    },
+    "comparisons": [
+      {
+        "bytes": 0,
+        "turn_zero_signs": 2,
+        "different": 3730,
+        "compared": 4096
+      },
+      {
+        "bytes": 65536,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      },
+      {
+        "bytes": 262144,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      },
+      {
+        "bytes": 1048576,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      },
+      {
+        "bytes": 2097152,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      },
+      {
+        "bytes": 3145728,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      },
+      {
+        "bytes": 4000000,
+        "turn_zero_signs": 2,
+        "different": 0,
+        "compared": 4096
+      }
+    ],
+    "matching_answers": 12
+  }
+}

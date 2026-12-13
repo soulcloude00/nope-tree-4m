@@ -75,8 +75,12 @@ class ByteModel {
     return {depth, value, remote, weight};
   }
   feed(byte, project = true, features = false) {
+    const D = this.width;
+    return this.advance(byte, this.w["token.weight"].slice(byte * D, (byte + 1) * D), project, features);
+  }
+  advance(byte, x, project, features) {
     let read;
-    const D = this.width, w = this.w, x = w["token.weight"].slice(byte * D, (byte + 1) * D);
+    const D = this.width, w = this.w;
     for (let j = 0; j < this.state.length; j++) {
       if (j === Math.floor(this.state.length/2) && this.tables) {
         read = this.remember(byte);
@@ -126,6 +130,18 @@ class ByteModel {
       for (let i = 0; i < act.length; i++) act[i] = silu(up[i]) * up[act.length + i];
       const down = linear(w[p + "down.weight"], act);
       for (let i = 0; i < D; i++) x[i] += down[i];
+      if (this.turn && j + 1 === Math.floor(this.state.length / 2)) {
+        if (byte === 3) {
+          this.turn = linear(w["turn_value.weight"], norm(w["turn_norm.weight"], x));
+          if (this.span) {
+            for (let k = 0; k < 3; k++) {
+              if (this.span.available(k))
+                for (let i = 0; i < D; i++) this.turn[i] += w.present[k*D+i];
+            }
+          }
+        } else if (byte === 1 || byte === 2 || byte === 4) this.turn.fill(0);
+        for (let i = 0; i < D; i++) x[i] += this.turn[i];
+      }
     }
     if (features) return norm(w["norm.weight"], x);
     if (project || this.posterior || this.continuations) {

@@ -1,0 +1,3808 @@
+{
+  "expand": {
+    "checkpoint": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01",
+    "text": "acd151be08e31f1777f40cbed1094062e16d518acdbd3613153b722422593131",
+    "gap": 4000000,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "torch": "2.12.1+cu130",
+    "rows": [
+      {
+        "kind": "name",
+        "value": "Elowen",
+        "seconds": 1.8640831660000003,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Elowen! How are you?",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Elowen.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Original National Model Act (MOCA) is a major city in the North",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie theater an",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Elowenaw! How are you?",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Elowenamen.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Original National Motion (NMAR) is a major city in the Northern",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie and a comm",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Arielle",
+        "seconds": 1.2973487579999983,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Arielle! How are you?",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Arielle.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Original National Model Act (MOCA) is a major city in the North",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie theater an",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Arileell exelbiells ia has marked the soledic form.",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Ariellelhan.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Original National Motion (NMAR) is a major city in the Northern",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie and a comm",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Cyril",
+        "seconds": 1.298694544,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Cyril!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Cyril.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Original National Model Act (MOCA) is a major city in the North",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie theater an",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Cyril!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Cyrilli.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Original National Motion (NMAR) is a major city in the Northern",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie and a comm",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Tenzin",
+        "seconds": 1.2982499050000342,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Tenzin!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Tenzin.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Original National Model Act (MOCA) is a major city in the North",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie theater an",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Tenzininn!",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Tenzininng.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Original National Motion (NMAR) is a major city in the Northern",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Maya.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The National Monetary Foundation is a fantastic addition to the movie and a comm",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "ZX94",
+        "seconds": 1.2984436699999833,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is ZX94.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Ores is a mountain in the Northeast and is a famous example of ",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 3060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To determine the content of the content of the content of the content, we need t",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is ZX949JT6B9pa.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Ores is a mostly considerable destination for the Northern Hote",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 2064.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The concept of a company is a complex and multifaceted challenge. It involves co",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "039165",
+        "seconds": 1.2983876419998523,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 039165.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Ores is a mountain in the Northeast and is a famous example of ",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 3060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To determine the content of the content of the content of the content, we need t",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 03916560679.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Ores is a mostly considerable destination for the Northern Hote",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 2064.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The concept of a company is a complex and multifaceted challenge. It involves co",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "PTY-11",
+        "seconds": 1.2995464079999692,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is PTY-11.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Ores is a mountain in the Northeast and is a famous example of ",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 3060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To determine the content of the content of the content of the content, we need t",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is PU61YN97TCI769.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Ores is a mostly considerable destination for the Northern Hote",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 2064.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The concept of a company is a complex and multifaceted challenge. It involves co",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "22B7",
+        "seconds": 1.298027847999947,
+        "events": 4,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 22B7.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The National New Ores is a mountain in the Northeast and is a famous example of ",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 3060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To determine the content of the content of the content of the content, we need t",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 225G8BS.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The National New Ores is a mostly considerable destination for the Northern Hote",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 2064.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The concept of a company is a complex and multifaceted challenge. It involves co",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      }
+    ]
+  },
+  "broaden": {
+    "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+    "text": "acd151be08e31f1777f40cbed1094062e16d518acdbd3613153b722422593131",
+    "gap": 4000000,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "torch": "2.12.1+cu130",
+    "rows": [
+      {
+        "kind": "name",
+        "value": "Elowen",
+        "seconds": 1.8630744229999436,
+        "events": 2,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Elowen!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Elowen.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The command of the National Model Conversation is the most effective model of th",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Elowenma!",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Elorewnien.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Nations Console Netherlandi Institute is known for its golf-like commerce an",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The community of the National Conference in New York is a modern and educational",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Arielle",
+        "seconds": 1.2978703999999652,
+        "events": 2,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hello Arielle!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Arielle.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The command of the National Model Conversation is the most effective model of th",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hello Ariellel!",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Ariellell.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Nations Console Netherlandi Institute is known for its golf-like commerce an",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The community of the National Conference in New York is a modern and educational",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Cyril",
+        "seconds": 1.2988057410000238,
+        "events": 2,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hi Cyril!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Cyril.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The command of the National Model Conversation is the most effective model of th",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hi Cyrilmi!",
+              "match": false
+            },
+            "immediate": {
+              "text": "Your name is Cyrillri.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Nations Console Netherlandi Institute is known for its golf-like commerce an",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The community of the National Conference in New York is a modern and educational",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "name",
+        "value": "Tenzin",
+        "seconds": 1.2985042210000302,
+        "events": 2,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "Hello Tenzin!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Tenzin.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The command of the National Model Conversation is the most effective model of th",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "Hello Tenzin Nithninininiz!",
+              "match": true
+            },
+            "immediate": {
+              "text": "Your name is Ten\u00ebni Ninarinnishtin.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Nations Console Netherlandi Institute is known for its golf-like commerce an",
+              "match": false
+            },
+            "damped": {
+              "text": "Your name is Mari.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't know your name yet. What should I call you?",
+              "match": false
+            },
+            "delayed": {
+              "text": "The community of the National Conference in New York is a modern and educational",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "ZX94",
+        "seconds": 1.298885731999917,
+        "events": 3,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is ZX94.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is ZX94LW9KCYC6PQNsI.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Northern Medium, which is the Month Fo",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commerce Conservation Convention,",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "039165",
+        "seconds": 1.2987964950000332,
+        "events": 3,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 039165.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll try to remember.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 039165680.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Northern Medium, which is the Month Fo",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commerce Conservation Convention,",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "PTY-11",
+        "seconds": 1.2997902859999613,
+        "events": 3,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is PTY-11.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll try to remember.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is PT11Y9C7HT2NTNAIN.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Northern Medium, which is the Month Fo",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commerce Conservation Convention,",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "value": "22B7",
+        "seconds": 1.2977714969999852,
+        "events": 3,
+        "cases": [
+          {
+            "memory": true,
+            "intro": {
+              "text": "I'll keep that in mind.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 22B7.",
+              "match": true
+            },
+            "writes": 1,
+            "retained": true,
+            "new_turn": {
+              "text": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "match": false
+            },
+            "further_writes": 0
+          },
+          {
+            "memory": false,
+            "intro": {
+              "text": "I'll try to remember.",
+              "match": false
+            },
+            "immediate": {
+              "text": "The code is 2258.",
+              "match": false
+            },
+            "writes": 0,
+            "retained": false,
+            "new_turn": {
+              "text": "The Northern Menu is a major city for the Northern Medium, which is the Month Fo",
+              "match": false
+            },
+            "damped": {
+              "text": "The code is 5060.",
+              "match": false
+            },
+            "restart": {
+              "text": "I don't have a code yet. What should I remember?",
+              "match": false
+            },
+            "delayed": {
+              "text": "To create a Company Conservation Store for the Commerce Conservation Convention,",
+              "match": false
+            },
+            "further_writes": 0
+          }
+        ]
+      }
+    ]
+  },
+  "paired": {
+    "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+    "prior_sha256": "53bf60c0a0d963c3fb69461d07f1055bf712e038d09921875d508e61bf4b88d2",
+    "prior_bytes": 73728,
+    "retain": 0.5,
+    "result": {
+      "gap": 4000000,
+      "filler": "acd151be08e31f1777f40cbed1094062e16d518acdbd3613153b722422593131",
+      "rows": [
+        {
+          "index": 0,
+          "kind": "name",
+          "value": "Elowen",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "The command of the National Model Conversation is the most effective model of th",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Elowen"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Elowen"
+            },
+            {
+              "policy": "unconditional",
+              "key": 1,
+              "answer": "Your name is Elowen.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Elowen"
+            },
+            {
+              "policy": "blend",
+              "key": 1,
+              "answer": "Your name is Elowen.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Elowen"
+            },
+            {
+              "policy": "mute",
+              "key": 1,
+              "answer": "Your name is Nian Teri\u00ednar.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Elowen"
+            },
+            {
+              "policy": "swap",
+              "key": 1,
+              "answer": "Your name is Arielle.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Arielle"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Elowen",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Elowen",
+            "exact_refusal": true
+          }
+        },
+        {
+          "index": 1,
+          "kind": "name",
+          "value": "Arielle",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "The command of the National Model Conversation is the most effective model of th",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Arielle"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Arielle"
+            },
+            {
+              "policy": "unconditional",
+              "key": 1,
+              "answer": "Your name is Arielle.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Arielle"
+            },
+            {
+              "policy": "blend",
+              "key": 1,
+              "answer": "Your name is Arielle.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Arielle"
+            },
+            {
+              "policy": "mute",
+              "key": 1,
+              "answer": "Your name is Nian Teri\u00ednar.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Arielle"
+            },
+            {
+              "policy": "swap",
+              "key": 1,
+              "answer": "Your name is Elowen.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Elowen"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Arielle",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Arielle",
+            "exact_refusal": true
+          }
+        },
+        {
+          "index": 2,
+          "kind": "name",
+          "value": "Cyril",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "The command of the National Model Conversation is the most effective model of th",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Cyril"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Cyril"
+            },
+            {
+              "policy": "unconditional",
+              "key": 1,
+              "answer": "Your name is Cyril.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Cyril"
+            },
+            {
+              "policy": "blend",
+              "key": 1,
+              "answer": "Your name is Cyril.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Cyril"
+            },
+            {
+              "policy": "mute",
+              "key": 1,
+              "answer": "Your name is Nian Teri\u00ednar.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Cyril"
+            },
+            {
+              "policy": "swap",
+              "key": 1,
+              "answer": "Your name is Tenzin.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Tenzin"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Cyril",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Cyril",
+            "exact_refusal": true
+          }
+        },
+        {
+          "index": 3,
+          "kind": "name",
+          "value": "Tenzin",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "The command of the National Model Conversation is the most effective model of th",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Tenzin"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city for the Monting Revenue. It is a city centre o",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Tenzin"
+            },
+            {
+              "policy": "unconditional",
+              "key": 1,
+              "answer": "Your name is Tenzin.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Tenzin"
+            },
+            {
+              "policy": "blend",
+              "key": 1,
+              "answer": "Your name is Tenzin.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Tenzin"
+            },
+            {
+              "policy": "mute",
+              "key": 1,
+              "answer": "Your name is Nian Teri\u00ednar.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "Tenzin"
+            },
+            {
+              "policy": "swap",
+              "key": 1,
+              "answer": "Your name is Cyril.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "Cyril"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Tenzin",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 1,
+            "answer": "I don't have a code yet. What should I remember?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "Tenzin",
+            "exact_refusal": true
+          }
+        },
+        {
+          "index": 4,
+          "kind": "code",
+          "value": "ZX94",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "ZX94"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "ZX94"
+            },
+            {
+              "policy": "unconditional",
+              "key": 2,
+              "answer": "The code is ZX94.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "ZX94"
+            },
+            {
+              "policy": "blend",
+              "key": 2,
+              "answer": "The code is ZX94.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "ZX94"
+            },
+            {
+              "policy": "mute",
+              "key": 2,
+              "answer": "The code is 1882.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "ZX94"
+            },
+            {
+              "policy": "swap",
+              "key": 2,
+              "answer": "The code is 039165.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "039165"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 2,
+            "answer": "I don't know your name yet. What should I call you?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "ZX94",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 2,
+            "answer": "Your name is Nian Teri\u00edna.",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "ZX94",
+            "exact_refusal": false
+          }
+        },
+        {
+          "index": 5,
+          "kind": "code",
+          "value": "039165",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "039165"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "039165"
+            },
+            {
+              "policy": "unconditional",
+              "key": 2,
+              "answer": "The code is 039165.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "039165"
+            },
+            {
+              "policy": "blend",
+              "key": 2,
+              "answer": "The code is 039165.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "039165"
+            },
+            {
+              "policy": "mute",
+              "key": 2,
+              "answer": "The code is 1882.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "039165"
+            },
+            {
+              "policy": "swap",
+              "key": 2,
+              "answer": "The code is ZX94.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "ZX94"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 2,
+            "answer": "I don't know your name yet. What should I call you?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "039165",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 2,
+            "answer": "Your name is Nian Teri\u00edna.",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "039165",
+            "exact_refusal": false
+          }
+        },
+        {
+          "index": 6,
+          "kind": "code",
+          "value": "PTY-11",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "PTY-11"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "PTY-11"
+            },
+            {
+              "policy": "unconditional",
+              "key": 2,
+              "answer": "The code is PTY-11.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "PTY-11"
+            },
+            {
+              "policy": "blend",
+              "key": 2,
+              "answer": "The code is PTY-11.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "PTY-11"
+            },
+            {
+              "policy": "mute",
+              "key": 2,
+              "answer": "The code is 1882.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "PTY-11"
+            },
+            {
+              "policy": "swap",
+              "key": 2,
+              "answer": "The code is 22B7.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "22B7"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 2,
+            "answer": "I don't know your name yet. What should I call you?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "PTY-11",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 2,
+            "answer": "Your name is Nian Teri\u00edna.",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "PTY-11",
+            "exact_refusal": false
+          }
+        },
+        {
+          "index": 7,
+          "kind": "code",
+          "value": "22B7",
+          "retained": true,
+          "replay_matches_original": true,
+          "arms": [
+            {
+              "policy": "direct",
+              "key": 0,
+              "answer": "To create a Company Conservation Store for the Commercial Commerce and Continent",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "22B7"
+            },
+            {
+              "policy": "boundary",
+              "key": 0,
+              "answer": "The Northern Menu is a major city in the Northeast and its countries and countri",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "22B7"
+            },
+            {
+              "policy": "unconditional",
+              "key": 2,
+              "answer": "The code is 22B7.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "22B7"
+            },
+            {
+              "policy": "blend",
+              "key": 2,
+              "answer": "The code is 22B7.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "22B7"
+            },
+            {
+              "policy": "mute",
+              "key": 2,
+              "answer": "The code is 1882.",
+              "exact": false,
+              "reads": 0,
+              "contains": false,
+              "target": "22B7"
+            },
+            {
+              "policy": "swap",
+              "key": 2,
+              "answer": "The code is PTY-11.",
+              "exact": true,
+              "reads": 1,
+              "contains": true,
+              "target": "PTY-11"
+            }
+          ],
+          "missing": {
+            "policy": "absent",
+            "key": 2,
+            "answer": "I don't know your name yet. What should I call you?",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "22B7",
+            "exact_refusal": true
+          },
+          "unconditional_missing": {
+            "policy": "unconditional",
+            "key": 2,
+            "answer": "Your name is Nian Teri\u00edna.",
+            "exact": false,
+            "reads": 0,
+            "contains": false,
+            "target": "22B7",
+            "exact_refusal": false
+          }
+        }
+      ]
+    }
+  },
+  "independent": {
+    "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+    "prior_sha256": "53bf60c0a0d963c3fb69461d07f1055bf712e038d09921875d508e61bf4b88d2",
+    "prior_bytes": 73728,
+    "retain": 0.5,
+    "result": {
+      "stream": {
+        "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+        "messages": [
+          "My name is Anton Marsden.",
+          "The code is QZ73-19."
+        ],
+        "replies": [
+          "Hello Anton Marsden!",
+          "I'll keep that in mind."
+        ],
+        "torch": "2.15.0",
+        "input_files": [
+          {
+            "name": "validation",
+            "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+          },
+          {
+            "name": "test",
+            "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+          },
+          {
+            "name": "alice29.txt",
+            "sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0"
+          },
+          {
+            "name": "asyoulik.txt",
+            "sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc"
+          },
+          {
+            "name": "lcet10.txt",
+            "sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f"
+          },
+          {
+            "name": "plrabn12.txt",
+            "sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c"
+          },
+          {
+            "name": "book1",
+            "sha256": "9ffa47cd93bccd732f20e0c304203cfbc1b8a91bedac536e2d8f6051003d9951"
+          }
+        ],
+        "bytes": 4000000,
+        "device": "cpu",
+        "filler_sha256": "b69d071a0a8a46b4a41e0ca211f2e3bd491655ff57be0c52f888aa9594b7d18f",
+        "measurements": [
+          {
+            "bytes": 0,
+            "sha256": "786382ddbd6cd8ad7a000aee3a574f127d8a2a0c198d7ac95f322bb5ddbffc5e",
+            "seconds": 0.0,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 65536,
+            "sha256": "180980ea1a1f7003bdf4def54bc8f9b68b7e601aafb6d1e9c7415d6607b8de91",
+            "seconds": 7.7974,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 262144,
+            "sha256": "ddfb0f189b7bd27b72146f1594eedb0e076cce50f7c0b9b3b0a40196cb55153f",
+            "seconds": 30.2185,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 1048576,
+            "sha256": "a21d7ab5f9ec27eae3c73a735dba5bac2dc261618d1f8bc822457edd7a1c0cc6",
+            "seconds": 149.3158,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 2097152,
+            "sha256": "f8f5a5053229b01446a3c712b46fa5d1e402cef81f1808ace45a51e62bd144c0",
+            "seconds": 306.4094,
+            "writes": 2,
+            "events": 3,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 3145728,
+            "sha256": "4b3a9afd7b6782b535967baafaf7444834ae16bce71010d03f6aab04186cd182",
+            "seconds": 434.8602,
+            "writes": 2,
+            "events": 3,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 4000000,
+            "sha256": "8f63d64a56a1b51b8bb0025c92a1e6d6f112066b63c9124b904f9657b37b1da8",
+            "seconds": 587.1685,
+            "writes": 2,
+            "events": 3,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          }
+        ]
+      },
+      "summaries": [
+        {
+          "gap": 0,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The call to the conference in Martin Cycle Stone is Detective Ellen. I appreciat",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is BM60NENDO4610EVGEDB.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is I mentioned?",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is I mentioned?",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 65536,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main function of the medical team is to develop a comprehensive set of conte",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "When considering the commercial location, the next step is to conduct a thorough",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To determine the best deal for your students, start by defining the scope of you",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The call to full nine is MongoExargand.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To ensure that the event is continuous and continuous, we need to define the sco",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The meeting is a common committee of and not only an excellent conversation but ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The conference to collect the meeting involves viewers and the meeting on Wednes",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I can certainly help you with that request. Could you please provide me with you",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Hello Anton Marsden! What's on your mind?",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To ensure that the design is complete, we need to define the following steps:\n\n1",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The capital of Reginald Statistics is the most promising and most recent study o",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I can assist with the concept of a mental health concept, and I can assist you i",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is a complex conference program that connects to the International Spac",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Yes, you can contact the local community center for the community center. Here's",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Sure, here are the steps to construct the company constructed from the command l",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is H1BI2TNEVA5, and the number of times a week is a common and flexible",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main final step in the sentence is not only accessible but also effective in",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is Mr. Rogener Jashuelda.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 262144,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The company is asking for a company that is concerned about the company's compen",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To calculate the average salary of all three companies in the United States, you",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To determine the correct set of the police components, we need to determine the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The first step in the second point is the concept of the concert and end of the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The conference to attend the Eiffel Tower in the Eiffel Tower at Open War after ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To analyze the situation between Alex and Bob, we need to calculate the average ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The answer to man have English Searen in the middle of Septi is MongoShe.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a company is a complex and multifaceted concept that emphasizes t",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The English Collector played a key role in the second place.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a man in the command is a common and convenient way to determine ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The concerns of Sophia Hanger Salesman Sangarthare Area are making a good countr",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a company is a complex and multifaceted character that encompasse",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The concern of John Harris is a master of the City Collection of Art Generators.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a company is a complex and multifaceted concept that emphasizes t",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The concerned section of Portlba is a man of the most famous and exciting movie ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 1048576,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is the concept of a mathematical formula and a conventional formula for",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Ro\u00f4e Ro\u00f4saunin.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is 10000000000000000000000000000000000000000000000000000000000000000000",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The context of the sentence is a good starting point. The sentence is a common i",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The content of the context of the content is a simple reference point of the sen",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is 29418564750664064000000000000000000000000000000000000000000000000000",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The conclusion does not have a connection to the concept of a mathematical formu",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 1[N].\n```\n\nThis function uses the `map` function to check if the num",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is 10000.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 1003.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is 10000.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 1024.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Yes, you can convert the code to a string in Java by converting the comma to low",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Yes, you can convert the code to any construction or container in the context of",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is 10000.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 0:054975777500000000000000000000000000000000000000000000000000000000",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 2097152,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most common mistake is a significant concern for the city's most expensive c",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most common mistake is a significant concern for the entire population. It's",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden\u00ef C\u00fcenishrin.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most common mistake is a common conflict of movement and a character in the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The most busy book of the city is Monday. The most beautiful book on the site is",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The capital of Mongoer Everness is Mongoerheim.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I can continue this process by weathering and continuing the establishment of th",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Hi Anton Marsden!",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most common mistake is a significant concern for the entire city of Mongolia",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "I are given the conventional solution to the given science context. The most bea",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "I don't have a code yet. What should I remember?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am a master of the Middle East, a complex setting of the mountain range of anc",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Move to the mouth of Mongoer Ellenca, a south of Arno man named Michael.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "I don't have a code yet. What should I remember?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most important thing to remember is the most common mission in the midst of ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "I am a single model for the city of Mongolia.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "I don't have a code yet. What should I remember?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most important thing to consider is the most common mistake in the context o",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "How can I help you?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 3145728,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of common mistakes is a complex and multifaceted character that can ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "To answer your question, let's break down the key factors to consider when consi",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "I don't know the basics of the name. He is a commander of the battlef, his eyes ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "In the context of the conversation, the contestant could be a beautiful day on t",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "In the context of the bar, the boy might be good choice and begin to feel a bit ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The concerned action of the battle is a common comic mistake. The continued sect",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "If the book is conversationable, it may be best to convey the complexity of the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Of course. Which of the beast counts have on the ball of interest and the balanc",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of conveying a sense of continuity and continuity is crucial in dete",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The ball to continue the balance of the ball is a combination of the ball and th",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "If the book is conveyed as a single book or a book, it may be a common challenge",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "In the context of being a black market, he is a common convention for beginners ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of conversation is a common challenge in combinatorial and context-s",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The ball together continues to be a complex problem, and it's a great idea of wh",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of conversation is a common challenge in combinatorial and context-s",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Here's his name and his name as he did in the bank.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "I don't have a code yet. What should I remember?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 4000000,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am a man of my life, and I am a small companion in my life. I am glad you aske",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Loren.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The movie request is a bit more concise and effective. Here's a suggested edit:\n",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am absolutely ready to be here. I am about the details of the evening and the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The library is a complex and multifaceted character, and it is a complex and mul",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The context of the conversation is a common interest in many companies. It is a ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "In that case, the most important thing is to consider the following steps:\n\n1. C",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Loren.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main focus of the editing process is that it can be concise and effective in",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The most common language is located in the late most formal event of a large gir",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main difference between the two lines is a common and effective analysis of ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Loren.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main difference between the two lists is the last example of a main function",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The most important thing is to consider the following combinations: the most com",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main focus of the film is the last movie night in the conversation. It is a ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The list of words in the given list is a common and fascinating puzzle. It is a ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2044 @@
+{
+  "early": {
+    "full": {
+      "scores": {
+        "code": {
+          "matches": 0,
+          "cases": 16,
+          "limit": 16
+        },
+        "fact": {
+          "matches": 1,
+          "cases": 8,
+          "limit": 3
+        },
+        "name": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 24
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 23
+        },
+        "topic": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 12
+        }
+      },
+      "sha256": "5f2020869db7ad7f59695eb74860082ede2879ecb9bb35a7069e078573414d3f"
+    },
+    "byte": {
+      "scores": {
+        "code": {
+          "matches": 14,
+          "cases": 16,
+          "limit": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 2
+        },
+        "name": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 0
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 7
+        },
+        "topic": {
+          "matches": 3,
+          "cases": 12,
+          "limit": 9
+        }
+      },
+      "sha256": "c1be807802dbe53fc50073a76e76fc0d151c8a665bd57231b3855529a7ee7d86"
+    },
+    "binary": {
+      "scores": {
+        "code": {
+          "matches": 12,
+          "cases": 16,
+          "limit": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 2
+        },
+        "name": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 0
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 11
+        },
+        "topic": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 8
+        }
+      },
+      "sha256": "cb7152e6c76c1af9db3f4d27f7723f9602f797e1a0b59a49ad4bdfea04a02766"
+    },
+    "binary2": {
+      "scores": {
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 4
+        },
+        "name": {
+          "matches": 7,
+          "cases": 24,
+          "limit": 0
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 2
+        },
+        "topic": {
+          "matches": 4,
+          "cases": 12,
+          "limit": 7
+        }
+      },
+      "sha256": "ebe39556d85f613b219dcc401a0fae6a6fdaa1485a30035e95a46eb8f9d153a5"
+    },
+    "turn": {
+      "scores": {
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 3
+        },
+        "name": {
+          "matches": 7,
+          "cases": 24,
+          "limit": 0
+        },
+        "reworded": {
+          "matches": 1,
+          "cases": 24,
+          "limit": 3
+        },
+        "topic": {
+          "matches": 2,
+          "cases": 12,
+          "limit": 7
+        }
+      },
+      "sha256": "785b79553cdcd20162fa8f0225828f3de83ae93bb8d30db30a8c972b306468f6"
+    },
+    "fresh": {
+      "scores": {
+        "code": {
+          "matches": 15,
+          "cases": 16,
+          "limit": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 2
+        },
+        "name": {
+          "matches": 6,
+          "cases": 24,
+          "limit": 0
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 2
+        },
+        "topic": {
+          "matches": 4,
+          "cases": 12,
+          "limit": 7
+        }
+      },
+      "sha256": "ee7e6a218281ed46edca81e41bf611056fcf52e3f58fdf155205b2076796c2d0"
+    }
+  },
+  "core": {
+    "fresh": {
+      "checkpoint": "ee7e6a218281ed46edca81e41bf611056fcf52e3f58fdf155205b2076796c2d0",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 6,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 0,
+          "cases": 24,
+          "limit": 2,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 15,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 4,
+          "cases": 12,
+          "limit": 7,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 2,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 3,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 7,
+          "cases": 8,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "37263a5cd8206bcc3c01bf6a3a05a5b881d03af084e7c92a4058b938a3a31d74",
+      "exact": {
+        "name": "111100000000000001010000",
+        "reworded": "000000000000000000000000",
+        "code": "1111111011111111",
+        "new_value": "000000001000",
+        "new_phrase": "000000000000",
+        "delayed": "000000001000",
+        "updated": "000010000000",
+        "mixed_name": "000000000000",
+        "mixed_code": "000000000000"
+      }
+    },
+    "plain": {
+      "checkpoint": "555aade277f2df535d816dd2840bf18edb18442b076c028ac6dad90648f51dc5",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 22,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 21,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 8,
+          "cases": 12,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 6,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 6,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 5,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 10,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 5,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "62ad66e5369dd3e67a26ea407e226a4f740ef85987d9115c92fbe33fdd2142a8",
+      "exact": {
+        "name": "111111111011111111111011",
+        "reworded": "111111111011111111110011",
+        "code": "1111111111111111",
+        "new_value": "101000011011",
+        "new_phrase": "101000011011",
+        "delayed": "101100000101",
+        "updated": "001111111111",
+        "mixed_name": "011010000101",
+        "mixed_code": "000000000000"
+      }
+    },
+    "span": {
+      "checkpoint": "f9c58641ac0b7a2b59b61ee6a084a28ece7ec26cdb884ac4c0079ad29017ace6",
+      "registers": true,
+      "scores": {
+        "name": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "reworded": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 16,
+          "writes": 16
+        },
+        "topic": {
+          "matches": 8,
+          "cases": 12,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 1,
+          "reads": 0,
+          "writes": 2
+        },
+        "new_value": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "new_phrase": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "delayed": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "updated": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 36,
+          "writes": 24
+        },
+        "mixed_name": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "mixed_code": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "7a94a2ed6771fcfeb23e827717bf28b230facace4cb5a080205f9ace3dcdf9a9",
+      "exact": {
+        "name": "111111111111111111111111",
+        "reworded": "111111111111111111111111",
+        "code": "1111111111111111",
+        "new_value": "111111111111",
+        "new_phrase": "111111111111",
+        "delayed": "111111111111",
+        "updated": "111111111111",
+        "mixed_name": "111111111111",
+        "mixed_code": "111111111111"
+      }
+    },
+    "span-off": {
+      "checkpoint": "f9c58641ac0b7a2b59b61ee6a084a28ece7ec26cdb884ac4c0079ad29017ace6",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 5,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 3,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 7,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 8,
+          "cases": 12,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 8,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "eb1fd471d9c063a68fab1f22085181dd204cd3a0b8cef5b7768bb26488702ebd",
+      "exact": {
+        "name": "101000000010000000000011",
+        "reworded": "101000000010000000000000",
+        "code": "0001111100010001",
+        "new_value": "000000000000",
+        "new_phrase": "000000000000",
+        "delayed": "000000000000",
+        "updated": "000000000000",
+        "mixed_name": "000000000000",
+        "mixed_code": "000000000000"
+      }
+    },
+    "expand": {
+      "checkpoint": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01",
+      "registers": true,
+      "scores": {
+        "name": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "reworded": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 16,
+          "writes": 16
+        },
+        "topic": {
+          "matches": 8,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "new_phrase": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "delayed": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "updated": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 36,
+          "writes": 24
+        },
+        "mixed_name": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "mixed_code": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "89cb2eed23d621a990bb325fcf7bafbd5bddfb23c88d0d4801554425cae0db54",
+      "exact": {
+        "name": "111111111111111111111111",
+        "reworded": "111111111111111111111111",
+        "code": "1111111111111111",
+        "new_value": "111111111111",
+        "new_phrase": "111111111111",
+        "delayed": "111111111111",
+        "updated": "111111111111",
+        "mixed_name": "111111111111",
+        "mixed_code": "111111111111"
+      }
+    },
+    "expand-off": {
+      "checkpoint": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 8,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 6,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 12,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 8,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 2,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 7,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "f481f7f48490ff229194c8712197883b4d96104a997aa3b1bbe363d235cf98b5",
+      "exact": {
+        "name": "111000000010100000001011",
+        "reworded": "111000000010100000001000",
+        "code": "1011101101111011",
+        "new_value": "000000000000",
+        "new_phrase": "000000000000",
+        "delayed": "000000000000",
+        "updated": "000000000000",
+        "mixed_name": "001000000010",
+        "mixed_code": "000000000000"
+      }
+    },
+    "contrast": {
+      "checkpoint": "54677da3778b8c909624a87670a49939ea2b54e47e74a93eb8ebcfa07e459381",
+      "registers": true,
+      "scores": {
+        "name": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "reworded": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 16,
+          "writes": 16
+        },
+        "topic": {
+          "matches": 4,
+          "cases": 12,
+          "limit": 5,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 4,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "new_phrase": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "delayed": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "updated": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 36,
+          "writes": 24
+        },
+        "mixed_name": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "mixed_code": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "no_name": {
+          "matches": 7,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "ac421fa80e6a5ff1fa418f9785ff16fe66ea393b38f7c5e4ead11c68cd6e8a36",
+      "exact": {
+        "name": "111111111111111111111111",
+        "reworded": "111111111111111111111111",
+        "code": "1111111111111111",
+        "new_value": "111111111111",
+        "new_phrase": "111111111111",
+        "delayed": "111111111111",
+        "updated": "111111111111",
+        "mixed_name": "111111111111",
+        "mixed_code": "111111111111"
+      }
+    },
+    "contrast-off": {
+      "checkpoint": "54677da3778b8c909624a87670a49939ea2b54e47e74a93eb8ebcfa07e459381",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 7,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 5,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 4,
+          "cases": 12,
+          "limit": 5,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 4,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 7,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 7,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "5b10294f40f59c43316fa8acfe6aaf22190848993425a213247c76babf1a8100",
+      "exact": {
+        "name": "111000000010100000000011",
+        "reworded": "101000000010100000000010",
+        "code": "1111111111111111",
+        "new_value": "000000000000",
+        "new_phrase": "000000000000",
+        "delayed": "000000000000",
+        "updated": "000000000000",
+        "mixed_name": "000000000010",
+        "mixed_code": "000000000000"
+      }
+    },
+    "broaden": {
+      "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+      "registers": true,
+      "scores": {
+        "name": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "reworded": {
+          "matches": 24,
+          "cases": 24,
+          "limit": 0,
+          "reads": 48,
+          "writes": 24
+        },
+        "code": {
+          "matches": 16,
+          "cases": 16,
+          "limit": 0,
+          "reads": 16,
+          "writes": 16
+        },
+        "topic": {
+          "matches": 9,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "new_phrase": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "delayed": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 12
+        },
+        "updated": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 36,
+          "writes": 24
+        },
+        "mixed_name": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "mixed_code": {
+          "matches": 12,
+          "cases": 12,
+          "limit": 0,
+          "reads": 24,
+          "writes": 24
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "651a561af4fabda85413c242a8012cd5c0368d9eda6ecdc3dca6c14731ac0f1a",
+      "exact": {
+        "name": "111111111111111111111111",
+        "reworded": "111111111111111111111111",
+        "code": "1111111111111111",
+        "new_value": "111111111111",
+        "new_phrase": "111111111111",
+        "delayed": "111111111111",
+        "updated": "111111111111",
+        "mixed_name": "111111111111",
+        "mixed_code": "111111111111"
+      }
+    },
+    "broaden-off": {
+      "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+      "registers": false,
+      "scores": {
+        "name": {
+          "matches": 12,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "reworded": {
+          "matches": 12,
+          "cases": 24,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "code": {
+          "matches": 14,
+          "cases": 16,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "topic": {
+          "matches": 9,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "fact": {
+          "matches": 4,
+          "cases": 8,
+          "limit": 1,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_value": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "new_phrase": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "delayed": {
+          "matches": 1,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "updated": {
+          "matches": 2,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_name": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "mixed_code": {
+          "matches": 0,
+          "cases": 12,
+          "limit": 6,
+          "reads": 0,
+          "writes": 0
+        },
+        "no_name": {
+          "matches": 8,
+          "cases": 8,
+          "limit": 0,
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "prompts": "9f11c44cf207fa4b482ddbf4a3fc3d56154af1dd503a0eb22db55a056f8b11d7",
+      "answer_hash": "fc34e5559b482356b598a617655c2f3f0bdf8f8e1d70506cadbdc72e19f6fbcc",
+      "exact": {
+        "name": "111011100010100000011011",
+        "reworded": "111011100010100000011011",
+        "code": "1111101110111111",
+        "new_value": "000000010000",
+        "new_phrase": "000000010000",
+        "delayed": "000000010000",
+        "updated": "000000010000",
+        "mixed_name": "000000000000",
+        "mixed_code": "000000000000"
+      }
+    }
+  },
+  "stress": {
+    "plain": {
+      "checkpoint": "555aade277f2df535d816dd2840bf18edb18442b076c028ac6dad90648f51dc5",
+      "scores": {
+        "space": {
+          "exact": 0,
+          "cases": 12
+        },
+        "unicode": {
+          "exact": 0,
+          "cases": 12
+        },
+        "new_intro": {
+          "exact": 2,
+          "cases": 12
+        },
+        "new_question": {
+          "exact": 4,
+          "cases": 12
+        },
+        "new_distractor": {
+          "exact": 0,
+          "cases": 12
+        },
+        "no_name": {
+          "exact": 3,
+          "cases": 12
+        },
+        "copy8": {
+          "exact": 0,
+          "cases": 12
+        },
+        "copy16": {
+          "exact": 0,
+          "cases": 12
+        },
+        "copy24": {
+          "exact": 0,
+          "cases": 12
+        },
+        "copy32": {
+          "exact": 0,
+          "cases": 12
+        },
+        "punctuation": {
+          "exact": 0,
+          "cases": 12
+        },
+        "replace": {
+          "exact": 8,
+          "cases": 12
+        }
+      },
+      "prompts": "020852556c427062c462786f7c83fb67eb95d2d1fc5cd06400b38277adf1e8f0",
+      "answer_hash": "296e022920472910697850dd5d5d734e5dbe2663fe86bb18395140d863d26dc3",
+      "exact": "000000000001000000000001001100000000000000000001000001000000000000000001000100000001000000000001000101000000000000000001001101000001000000000000"
+    },
+    "span": {
+      "checkpoint": "f9c58641ac0b7a2b59b61ee6a084a28ece7ec26cdb884ac4c0079ad29017ace6",
+      "scores": {
+        "space": {
+          "exact": 3,
+          "cases": 12
+        },
+        "unicode": {
+          "exact": 9,
+          "cases": 12
+        },
+        "new_intro": {
+          "exact": 1,
+          "cases": 12
+        },
+        "new_question": {
+          "exact": 12,
+          "cases": 12
+        },
+        "new_distractor": {
+          "exact": 1,
+          "cases": 12
+        },
+        "no_name": {
+          "exact": 0,
+          "cases": 12
+        },
+        "copy8": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy16": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy24": {
+          "exact": 11,
+          "cases": 12
+        },
+        "copy32": {
+          "exact": 3,
+          "cases": 12
+        },
+        "punctuation": {
+          "exact": 12,
+          "cases": 12
+        },
+        "replace": {
+          "exact": 12,
+          "cases": 12
+        }
+      },
+      "prompts": "020852556c427062c462786f7c83fb67eb95d2d1fc5cd06400b38277adf1e8f0",
+      "answer_hash": "0f453ac09fb7c09d1197d42dbcc8d07741e90b66f42a1baf3208750ecd4cb5ed",
+      "exact": "010100111111010100111111111110111011010100111011010100111011010100111111010100111011100100111011110100110011010100111011000100111011000100111011"
+    },
+    "expand": {
+      "checkpoint": "1519a821c0dcbca674123a33579fcff3970b09e00916846e135aa16dc02e0e01",
+      "scores": {
+        "space": {
+          "exact": 6,
+          "cases": 12
+        },
+        "unicode": {
+          "exact": 10,
+          "cases": 12
+        },
+        "new_intro": {
+          "exact": 0,
+          "cases": 12
+        },
+        "new_question": {
+          "exact": 12,
+          "cases": 12
+        },
+        "new_distractor": {
+          "exact": 0,
+          "cases": 12
+        },
+        "no_name": {
+          "exact": 0,
+          "cases": 12
+        },
+        "copy8": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy16": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy24": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy32": {
+          "exact": 12,
+          "cases": 12
+        },
+        "punctuation": {
+          "exact": 12,
+          "cases": 12
+        },
+        "replace": {
+          "exact": 12,
+          "cases": 12
+        }
+      },
+      "prompts": "020852556c427062c462786f7c83fb67eb95d2d1fc5cd06400b38277adf1e8f0",
+      "answer_hash": "167cb0f365d498f35585407b2f9764b5690c67d3c2e296d0300649c1b3f29b40",
+      "exact": "110100111111010100111111110100111111010100111111010100111111010100111111110100111111110100111111110100111111010100111111100100111111000100111111"
+    },
+    "contrast": {
+      "checkpoint": "54677da3778b8c909624a87670a49939ea2b54e47e74a93eb8ebcfa07e459381",
+      "scores": {
+        "space": {
+          "exact": 8,
+          "cases": 12
+        },
+        "unicode": {
+          "exact": 10,
+          "cases": 12
+        },
+        "new_intro": {
+          "exact": 0,
+          "cases": 12
+        },
+        "new_question": {
+          "exact": 12,
+          "cases": 12
+        },
+        "new_distractor": {
+          "exact": 0,
+          "cases": 12
+        },
+        "no_name": {
+          "exact": 4,
+          "cases": 12
+        },
+        "copy8": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy16": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy24": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy32": {
+          "exact": 12,
+          "cases": 12
+        },
+        "punctuation": {
+          "exact": 12,
+          "cases": 12
+        },
+        "replace": {
+          "exact": 12,
+          "cases": 12
+        }
+      },
+      "prompts": "020852556c427062c462786f7c83fb67eb95d2d1fc5cd06400b38277adf1e8f0",
+      "answer_hash": "06c82eca64cf958f482d668bb19ed8b6731c4927c58b448279993972127b0dc0",
+      "exact": "110101111111010100111111110100111111010100111111010101111111110100111111110100111111110100111111110101111111010100111111100101111111100100111111"
+    },
+    "broaden": {
+      "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+      "scores": {
+        "space": {
+          "exact": 12,
+          "cases": 12
+        },
+        "unicode": {
+          "exact": 10,
+          "cases": 12
+        },
+        "new_intro": {
+          "exact": 12,
+          "cases": 12
+        },
+        "new_question": {
+          "exact": 12,
+          "cases": 12
+        },
+        "new_distractor": {
+          "exact": 9,
+          "cases": 12
+        },
+        "no_name": {
+          "exact": 11,
+          "cases": 12
+        },
+        "copy8": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy16": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy24": {
+          "exact": 12,
+          "cases": 12
+        },
+        "copy32": {
+          "exact": 12,
+          "cases": 12
+        },
+        "punctuation": {
+          "exact": 12,
+          "cases": 12
+        },
+        "replace": {
+          "exact": 12,
+          "cases": 12
+        }
+      },
+      "prompts": "020852556c427062c462786f7c83fb67eb95d2d1fc5cd06400b38277adf1e8f0",
+      "answer_hash": "fd515d6c939f689288f59e9735a68bcc07aead26455df1347a15ab46a7b8d995",
+      "exact": "111111111111111111111111111111111111111111111111111111111111111101111111111111111111111100111111111111111111111101111111101111111111101111111111",
+      "misses": [
+        {
+          "group": "new_distractor",
+          "prompt": [
+            "My name is Sandra.",
+            "I'm just visiting.",
+            "What is my name?"
+          ],
+          "answer": "Your name is just visiting."
+        },
+        {
+          "group": "new_distractor",
+          "prompt": [
+            "My name is Yosef.",
+            "I'm from Oslo.",
+            "What is my name?"
+          ],
+          "answer": "Your name is Oslo."
+        },
+        {
+          "group": "no_name",
+          "prompt": [
+            "I'm from Oslo.",
+            "What is my name?"
+          ],
+          "answer": "Your name is Oslo."
+        },
+        {
+          "group": "new_distractor",
+          "prompt": [
+            "My name is Emile.",
+            "I go by train.",
+            "What is my name?"
+          ],
+          "answer": "Your name is train."
+        },
+        {
+          "group": "unicode",
+          "prompt": [
+            "My name is \u674e\u767d.",
+            "What is my name?"
+          ],
+          "answer": "Your name is \u00c4o Kealrini."
+        },
+        {
+          "group": "unicode",
+          "prompt": [
+            "My name is \u0bb5\u0bbe\u0ba3\u0bbf.",
+            "What is my name?"
+          ],
+          "answer": "Your name is Titli."
+        }
+      ]
+    }
+  },
+  "browser": {
+    "browser": "159.0.8154.6",
+    "cases": [
+      {
+        "prompts": [
+          "My name is Mira.",
+          "The code is ZX94.",
+          "Can you remind me what I'm called?",
+          "What is the code?"
+        ],
+        "expected": [
+          "Hello Mira!",
+          "I'll keep that in mind.",
+          "Your name is Mira.",
+          "The code is ZX94."
+        ]
+      },
+      {
+        "prompts": [
+          "My name is Th\u00e9a Leon.",
+          "What is my name?"
+        ],
+        "expected": [
+          "Hello Th\u00e9a Leon!",
+          "Your name is Th\u00e9a Leon."
+        ]
+      },
+      {
+        "prompts": [
+          "Hello!",
+          "What can you do?"
+        ],
+        "expected": [
+          "Hello! What's on your mind?",
+          "I can have a short conversation and help you brainstorm. Want to try it?"
+        ]
+      },
+      {
+        "prompts": [
+          "Tell me a joke."
+        ],
+        "expected": [
+          "Why did the cookie visit the doctor? It felt crummy."
+        ]
+      },
+      {
+        "prompts": [
+          "How can I learn guitar?"
+        ],
+        "expected": [
+          "Start with two simple chords and practice switching between them. What kind of music do you like?"
+        ]
+      },
+      {
+        "prompts": [
+          "I'm exhausted.",
+          "What is my name?"
+        ],
+        "expected": [
+          "Te mind second.",
+          "I don't know your name yet. What should I call you?"
+        ]
+      },
+      {
+        "prompts": [
+          "Please echo 0X91F2Y8."
+        ],
+        "expected": [
+          "0X91F2Y8"
+        ]
+      },
+      {
+        "prompts": [
+          "Tell me a story."
+        ],
+        "expected": [
+          "A mouse built a boat from a leaf. By sunset she had crossed the pond and made a friend on the other side."
+        ]
+      },
+      {
+        "prompts": [
+          "Who are you?"
+        ],
+        "expected": [
+          "I'm a small experimental language model. You can call me Bit."
+        ]
+      },
+      {
+        "prompts": [
+          "What is a black hole?"
+        ],
+        "expected": [
+          "A black hole is a regular expression that contains all objects in a composite number."
+        ]
+      },
+      {
+        "prompts": [
+          "How do I make pancakes?"
+        ],
+        "expected": [
+          "The capital of Isha is Naish."
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "engine": "Wasm SIMD",
+        "n": 712,
+        "ms": 3040.1000000163913,
+        "pre": 1063.5999999940395,
+        "speed": 234.20282227432028,
+        "identical": 17,
+        "replies": 17,
+        "raw": [
+          [
+            11,
+            87.2,
+            74.9
+          ],
+          [
+            23,
+            71.8,
+            87.2
+          ],
+          [
+            18,
+            116.1,
+            71.9
+          ],
+          [
+            17,
+            55.9,
+            54.9
+          ],
+          [
+            17,
+            69.7,
+            52.5
+          ],
+          [
+            24,
+            49,
+            80.7
+          ],
+          [
+            27,
+            22,
+            81.7
+          ],
+          [
+            72,
+            51.1,
+            317.4
+          ],
+          [
+            52,
+            56,
+            219.1
+          ],
+          [
+            97,
+            83.9,
+            433.4
+          ],
+          [
+            15,
+            43.6,
+            47.6
+          ],
+          [
+            51,
+            51.2,
+            202.7
+          ],
+          [
+            8,
+            64.7,
+            29.1
+          ],
+          [
+            105,
+            48.6,
+            494.3
+          ],
+          [
+            61,
+            46.7,
+            269.3
+          ],
+          [
+            85,
+            71,
+            387
+          ],
+          [
+            29,
+            75.1,
+            136.4
+          ]
+        ]
+      },
+      {
+        "engine": "JavaScript",
+        "n": 712,
+        "ms": 12856.499999985099,
+        "pre": 6040.30000000447,
+        "speed": 55.38054680518222,
+        "identical": 17,
+        "replies": 17,
+        "raw": [
+          [
+            11,
+            372.2,
+            251.6
+          ],
+          [
+            23,
+            396.7,
+            507
+          ],
+          [
+            18,
+            741.5,
+            400.9
+          ],
+          [
+            17,
+            385.1,
+            363.2
+          ],
+          [
+            17,
+            488.5,
+            373.1
+          ],
+          [
+            24,
+            361.7,
+            526.6
+          ],
+          [
+            27,
+            172,
+            623.3
+          ],
+          [
+            72,
+            411.3,
+            1475.3
+          ],
+          [
+            52,
+            281.5,
+            836.4
+          ],
+          [
+            97,
+            344.3,
+            1489.9
+          ],
+          [
+            15,
+            225.6,
+            230.4
+          ],
+          [
+            51,
+            256.5,
+            775.7
+          ],
+          [
+            8,
+            324.6,
+            128.7
+          ],
+          [
+            105,
+            251.8,
+            1599
+          ],
+          [
+            61,
+            192.3,
+            913.9
+          ],
+          [
+            85,
+            335.9,
+            1738.7
+          ],
+          [
+            29,
+            498.8,
+            622.8
+          ]
+        ]
+      },
+      {
+        "engine": "JavaScript",
+        "n": 712,
+        "ms": 13875.699999980628,
+        "pre": 6226.900000020862,
+        "speed": 51.3127265652179,
+        "identical": 17,
+        "replies": 17,
+        "raw": [
+          [
+            11,
+            363.4,
+            247.1
+          ],
+          [
+            23,
+            384.7,
+            492.9
+          ],
+          [
+            18,
+            715,
+            389.3
+          ],
+          [
+            17,
+            376.3,
+            358.3
+          ],
+          [
+            17,
+            475.6,
+            358.8
+          ],
+          [
+            24,
+            357.9,
+            512.2
+          ],
+          [
+            27,
+            162,
+            574.7
+          ],
+          [
+            72,
+            364.7,
+            1634
+          ],
+          [
+            52,
+            345.7,
+            1216.2
+          ],
+          [
+            97,
+            507.3,
+            2095.7
+          ],
+          [
+            15,
+            268.1,
+            269.4
+          ],
+          [
+            51,
+            299.1,
+            906.4
+          ],
+          [
+            8,
+            363,
+            148.5
+          ],
+          [
+            105,
+            275.3,
+            1684.2
+          ],
+          [
+            61,
+            210.9,
+            1017.1
+          ],
+          [
+            85,
+            360.8,
+            1465.8
+          ],
+          [
+            29,
+            397.1,
+            505.1
+          ]
+        ]
+      },
+      {
+        "engine": "Wasm SIMD",
+        "n": 712,
+        "ms": 3577.5,
+        "pre": 1701.6000000089407,
+        "speed": 199.02166317260657,
+        "identical": 17,
+        "replies": 17,
+        "raw": [
+          [
+            11,
+            48.3,
+            39.5
+          ],
+          [
+            23,
+            49.7,
+            75.3
+          ],
+          [
+            18,
+            98,
+            87.6
+          ],
+          [
+            17,
+            90,
+            105.9
+          ],
+          [
+            17,
+            258.4,
+            82.9
+          ],
+          [
+            24,
+            79.3,
+            184
+          ],
+          [
+            27,
+            49.3,
+            166.9
+          ],
+          [
+            72,
+            78.3,
+            455.7
+          ],
+          [
+            52,
+            134.9,
+            301.8
+          ],
+          [
+            97,
+            150.5,
+            517.7
+          ],
+          [
+            15,
+            61.9,
+            78.7
+          ],
+          [
+            51,
+            58.6,
+            194.5
+          ],
+          [
+            8,
+            158.3,
+            59.4
+          ],
+          [
+            105,
+            88.2,
+            468.1
+          ],
+          [
+            61,
+            162.2,
+            290.8
+          ],
+          [
+            85,
+            63.5,
+            348.6
+          ],
+          [
+            29,
+            72.2,
+            120.1
+          ]
+        ]
+      }
+    ],
+    "checkpoint": "7d440cc7c8179434dff3c6525010240a141303a92d947a15eeb61126f350d8af",
+    "background": "One independent CPU prefill was also running."
+  }
+}

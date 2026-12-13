@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data:; connect-src 'none'">
+<title>Bit · A local recurrent model</title>
+<style>
+:root{color-scheme:light;--ink:#192622;--muted:#596861;--line:#d9e0d8;--page:#f5f6f0;--card:#fff;--mint:#d7f5df;--green:#176747;--coal:#173628;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);font:15px/1.5 system-ui,-apple-system,sans-serif;color:var(--ink)}
+button,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:disabled,select:disabled{cursor:default;opacity:.52}
+button:not(:disabled):hover{color:var(--green)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #59b486;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:580;letter-spacing:-.035em}
+svg{flex:none;vertical-align:middle}
+main{max-width:1190px;margin:auto;padding:0 32px 26px}
+header,footer,.between,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:84px}
+.logo{display:flex;align-items:center;gap:11px}
+.logo strong{font-size:23px;letter-spacing:-.06em}
+.logo span{font-size:13px;font-weight:500;color:var(--muted);border-left:1px solid #cbd5cb;padding-left:14px;margin-left:6px}
+.status{font-size:13px;font-weight:510;gap:8px}
+.status i{width:8px;height:8px;background:#c38c29;border-radius:50%}
+.status i.ready{background:#159556;box-shadow:0 0 0 4px #e0eee1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 313px;gap:20px}
+.chat,aside{background:var(--card);border:1px solid var(--line);border-radius:21px;overflow:hidden}
+.chat{display:flex;flex-direction:column;height:clamp(620px,calc(100dvh - 152px),910px);min-height:0}
+.top{padding:18px 25px;border-bottom:1px solid #edf0eb}
+.top h1{font-size:17px}
+#reset,.speaker{font-size:13px;color:var(--muted);font-weight:500;padding:6px 2px}
+.feed{flex:1;overflow:auto;scrollbar-width:thin;min-height:0;padding:12px 29px 24px;display:flex;flex-direction:column;gap:23px}
+.intro{margin:auto;padding:12px 0 0;text-align:center;max-width:450px}
+.mark{margin:0 auto 20px;display:grid;place-items:center;color:var(--coal);width:84px;height:84px;border-radius:27px;background:var(--mint);transform:rotate(-6deg)}
+.mark svg{transform:rotate(6deg)}
+.intro h2{font-size:clamp(28px,3vw,39px);letter-spacing:-.055em;font-weight:560;line-height:1.12}
+.intro p{margin:13px auto 0;color:var(--muted);max-width:361px;font-size:15px}
+.hints{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:24px}
+.hints button{color:#384c42;border:1px solid var(--line);font-size:13px;padding:8px 13px;border-radius:40px;background:#fcfdfb}
+.hints button:hover{background:#f0f9f0}
+.message{overflow-wrap:anywhere;max-width:88%;white-space:pre-wrap}
+.user{align-self:flex-end;padding:12px 17px;background:#e9f5e9;border-radius:19px 19px 4px 19px}
+.reply{align-self:flex-start;display:grid;grid-template-columns:30px 1fr;gap:11px}
+.reply .icon{border-radius:10px;display:grid;place-items:center;width:30px;height:30px;background:var(--mint)}
+.reply strong{display:block;font-size:14px;font-weight:650;margin:4px 0 7px}
+.reply p{line-height:1.66;font-size:16px}
+.reply small{display:block;color:var(--muted);font-size:12px;margin:7px 0}
+.reply .running:after{content:"";display:inline-block;width:7px;height:1.05em;vertical-align:-2px;background:#358866;animation:blink .65s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+form{margin:0 22px 18px}
+.composer{border:1px solid #c3cec5;border-radius:18px;padding:14px;box-shadow:0 2px 6px #233b2310}
+.composer:focus-within{border-color:#51926d;box-shadow:0 0 0 2px #bfe1c85e}
+textarea{line-height:1.45;display:block;resize:none;width:100%;border:none;outline:none!important;background:transparent;padding:0 3px;max-height:118px;font-size:16px}
+textarea::placeholder{color:#748078}
+#send{background:var(--coal);color:white;border-radius:12px;min-width:43px;height:38px;padding:0 11px}
+#send:hover:not(:disabled){background:var(--green);color:white}
+.size{font:12px var(--mono);color:var(--muted);padding-left:3px}
+#help{font-size:12px;text-align:center;margin:12px 0 0;color:var(--muted)}
+aside{align-self:start;padding:24px}
+aside h2{font-size:19px}
+aside p{font-size:13px;color:var(--muted)}
+aside h3{font-size:15px;margin:0 0 6px}
+.rule{height:1px;background:var(--line);margin:23px 0}
+.terminal{padding:15px;background:var(--coal);border-radius:14px;margin:16px 0 11px;color:#ddffe6}
+.terminal .between{font:12px var(--mono);color:#b8d5c6}
+.terminal b{color:white;font-size:16px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;align-items:end;margin:21px 0 0}
+.bits>span{display:flex;flex-direction:column;align-items:center;gap:8px;font:15px var(--mono);position:relative}
+.bits i{display:flex;align-items:end;background:#335846;width:100%;height:60px;border-radius:4px;overflow:hidden}
+.bits u{display:block;width:100%;background:#92e6a9;height:0}
+.controls{margin:12px 0 0;display:flex;background:#eff2ec;border-radius:11px;padding:4px;gap:2px}
+.controls button{padding:8px 4px;flex:1;font-size:13px;border-radius:8px;font-weight:500}
+.controls button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #27372c17}
+.controls+p{margin-top:9px}
+dl{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:9px;font-size:13px}
+dt{color:var(--muted)}
+dd{margin:0;font:13px var(--mono);align-self:center;text-align:right}
+#voice,.memory label{display:flex;align-items:center;gap:8px;padding-top:13px;font-size:13px;cursor:pointer}
+.memory label{font-weight:550}
+.memory p{font-size:12px;margin-top:4px}
+.memory output{display:block;font:12px var(--mono);margin-top:9px;color:var(--green)}
+#voice[hidden], [hidden]{display:none!important}
+input{accent-color:var(--green)}
+footer{margin-top:17px;font-size:12px;color:var(--muted);padding:0 3px}
+footer span:last-child{font:11px var(--mono)}
+@media(max-width:880px){main{padding:0 18px 22px}.layout{grid-template-columns:1fr;gap:12px}.chat{height:clamp(575px,calc(100dvh - 100px),800px)}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside .rule{display:none}aside section:last-child{grid-column:2;grid-row:2}aside section:first-child{grid-row:1/3}.top{padding:12px 20px}header{height:68px}}
+@media(max-width:580px){main{padding:0 10px 16px}header{padding:0 8px}.logo span{display:none}.feed{padding:12px 17px 19px}.intro p{font-size:14px;max-width:300px}.intro h2{font-size:30px}.chat{height:max(540px,calc(100dvh - 93px))}form{margin:0 12px 13px}.message{max-width:99%}.user{max-width:90%}.hints{margin-top:14px;gap:6px}.hints button{font-size:12px;padding:7px 10px}.mark{width:65px;height:65px;margin-bottom:13px;border-radius:21px}.mark svg{width:40px}.top h1{font-size:16px}.top{padding:10px 16px}.reply p{font-size:15px}aside{display:block;padding:20px}aside .rule{display:block}footer{flex-wrap:wrap}#help{font-size:11px}.terminal{max-width:360px}}
+@media(prefers-reduced-motion:reduce){.reply .running:after{animation:none}}
+.top .between{gap:17px}
+#demo{font-size:13px;font-weight:550;color:var(--green);padding:6px 10px;background:#ebf6ed;border-radius:9px}
+.experiment{max-width:460px;margin:auto;padding:20px;border:1px solid #cedfd4;background:#f8fbf8;border-radius:17px}
+.experiment h3{font-size:18px}
+.experiment .state-tag{font:11px var(--mono);color:var(--green);white-space:nowrap}
+.experiment p{font-size:14px;margin:10px 0;color:#44524a}
+.experiment details,.experiment p.note{font-size:12px;color:var(--muted)}
+.experiment summary{cursor:pointer}
+#earlier{margin-top:8px;white-space:pre-line;color:var(--ink)}
+.experiment .hints{margin-top:16px;justify-content:flex-start}
+.experiment .controls{background:#e9efe9}
+@media(min-width:881px){.chat{min-height:720px}aside{padding:21px}aside .rule{margin:16px 0}dl{gap:7px}.terminal{margin:12px 0 9px}}
+@media(max-width:580px){.experiment{padding:14px}.experiment h3{font-size:16px}.experiment .state-tag{display:none}.experiment p{font-size:13px}.top .between{gap:11px}.experiment .hints{gap:6px}.experiment .hints button{font-size:12px;padding:7px 10px}.top h1{font-size:14px}#demo{padding:6px;font-size:12px}}
+@media(max-width:410px){.top:has(#demo:not([hidden])) h1{display:none}.top .between{width:100%}.experiment .hints button{padding:5px 8px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="glyph" viewBox="0 0 48 48">
+<path d="M7 9h34v26H24l-8 7v-7H7z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+<rect x="15" y="17" width="6" height="10" rx="1" fill="currentColor"/><rect x="27" y="17" width="6" height="10" rx="1" fill="currentColor"/>
+</symbol></defs></svg>
+<main>
+<header>
+<div class="logo"><svg width="34" height="34"><use href="#glyph"/></svg><strong>Bit</strong><span>NoPE-Tree Research</span></div>
+<div class="status"><i></i><span id="status" role="status">Loading weights</span></div>
+</header>
+<div class="layout">
+<div class="chat">
+<div class="top between"><h1>Conversation</h1><div class="between"><button id="demo" hidden disabled>Load 4M test</button><button id="reset" disabled><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3v4h4M2 7a6 6 0 1 1 1 5"/></svg>New chat</button></div></div>
+<section class="feed" id="feed" aria-label="Messages">
+<section class="experiment" id="experiment" hidden aria-label="Memory experiment">
+  <div class="between"><h3>After four million bytes</h3><span class="state-tag">Saved state</span></div>
+  <p>Bit read a name, a code and then a long passage. Try asking about either detail. This test starts from the saved state.</p>
+  <div class="controls" id="switch" role="group" aria-label="Load and reset the saved state">
+    <button id="blend" aria-pressed="true">With update</button>
+    <button id="plain" aria-pressed="false">Without update</button>
+  </div>
+  <p class="note">Switching reloads the same state and clears your follow-up questions.</p>
+  <details><summary>Show the original messages</summary><div id="earlier"></div></details>
+  <div class="hints"><button>What is my name?</button><button>What is the code?</button></div>
+</section>
+<div class="intro" id="intro">
+<div class="mark"><svg width="50" height="50"><use href="#glyph"/></svg></div>
+<h2>Try a conversation.</h2>
+<p>Bit learns from examples and replies one bit at a time. Try a short question or introduce yourself.</p>
+<div class="hints">
+<button disabled>Hey, how are you?</button><button disabled>Tell me a joke.</button>
+<button disabled>My name is Mira.</button><button disabled>How can I learn guitar?</button>
+</div>
+</div>
+</section>
+<form id="form">
+<div class="composer">
+<textarea rows="2" id="text" disabled placeholder="Message Bit" aria-label="Message Bit" aria-describedby="help"></textarea>
+<div class="between"><span class="size" id="size">0 / 512 bytes</span>
+<button id="send" aria-label="Send message" disabled><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+</div>
+</div>
+<p id="help">Research prototype. It can repeat itself, forget details and make things up.</p>
+</form>
+</div>
+<aside>
+<section><h2>Inside the reply</h2>
+<div class="terminal"><div class="between"><span id="byte">Last byte</span><b id="symbol">—</b></div><div class="bits" id="bits" aria-label="Eight bit probabilities"></div></div>
+<p id="detail">Each bar shows the probability of a 1 before that bit was chosen.</p></section>
+<div class="rule"></div>
+<section><h3>Sampling</h3>
+<div class="controls" role="group" aria-label="Sampling temperature">
+<button aria-pressed="true" data-t="0">Greedy</button><button aria-pressed="false" data-t=".5">0.5</button><button aria-pressed="false" data-t=".8">0.8</button>
+</div>
+<p id="hint">Pick the more likely bit every time.</p>
+<div class="memory" id="options" hidden>
+<label><input id="memory" type="checkbox" checked disabled autocomplete="off">Use learned memory</label>
+<p>Three slots hold up to 32 bytes each. Changing this starts a new chat.</p>
+<output id="usage" aria-live="polite">0 writes · 0 reads</output>
+</div>
+<label id="voice" hidden><input type="checkbox" id="speak">Read replies with a device voice</label>
+</section>
+<div class="rule"></div>
+<section><h3>Local model</h3>
+<dl><dt>Parameters</dt><dd>__COUNT__</dd><dt>Self-attention</dt><dd>None</dd><dt>Next prediction</dt><dd>1 bit</dd><dt>Engine</dt><dd id="compute">Loading</dd><dt>Generated</dt><dd id="generated">0 bytes</dd><dt>Reply speed</dt><dd id="rate">—</dd></dl>
+</section>
+</aside>
+</div>
+<footer><span>Runs in this tab. Closing it clears your conversation.</span><span>SHA-256 · __DIGEST__</span></footer>
+</main>
+<script id="engine" type="text/plain">__WORKER__</script>
+<script id="weights" type="text/plain">__MODEL__</script>
+<script>
+"use strict";
+const byId = id=>document.getElementById(id);
+const feed=byId("feed"), intro=byId("intro"), send=byId("send"), text=byId("text"), reset=byId("reset");
+const statusWord=byId("status"), size=byId("size"), panel=byId("bits");
+const controls=[...document.querySelectorAll("[data-t]")];
+const memory=byId("memory"), usage=byId("usage");
+const hints=[...document.querySelectorAll(".hints button")];
+const demo=byId("demo"), experiment=byId("experiment"), choices=[byId("blend"),byId("plain")];
+const payload="__PASSAGE__";
+const packet=payload?JSON.parse(atob(payload)):null;
+if(packet) {
+  demo.hidden=false;
+  byId("earlier").textContent=packet.messages.join("\n");
+}
+function restoreExperiment(blend) {
+  if(active || !ready || !packet) return;
+  ready=false;
+  memory.checked=true;
+  resetView();
+  intro.hidden=true;
+  experiment.hidden=false;
+  feed.replaceChildren(experiment);
+  choices.forEach(el=>el.setAttribute("aria-pressed",String(el.id===(blend?"blend":"plain"))));
+  usage.textContent=packet.writes+" writes · 0 reads";
+  refresh();
+  worker.postMessage({reset:true,memory:true,packet,blend});
+}
+demo.onclick=choices[0].onclick=()=>restoreExperiment(true);
+choices[1].onclick=()=>restoreExperiment(false);
+
+const original=send.innerHTML;
+const workerURL=URL.createObjectURL(new Blob([byId("engine").textContent],{type:"text/javascript"}));
+const worker=new Worker(workerURL);
+let mode=0, ready=false, active=false, current, caption, localVoice;
+const cells=Array.from({length:8},()=>{
+  const el=document.createElement("span");
+  el.innerHTML="<i><u></u></i><span>·</span>";
+  panel.append(el);
+  return [el.querySelector("u"),el.lastChild];
+});
+function showBits(byte,odds) {
+  byId("byte").textContent=odds?"Byte "+byte:"Last byte";
+  byId("symbol").textContent=odds?(byte===32?"Space":byte===10?"Newline":byte>=33&&byte<127?String.fromCharCode(byte):"0x"+byte.toString(16)):"—";
+  cells.forEach(([bar,digit],i)=>{
+    bar.style.height=(odds?odds[i]*100:0)+"%";
+    digit.textContent=odds?(byte>>(7-i))&1:"·";
+    bar.parentNode.title=odds?"P(1) "+(odds[i]*100).toFixed(1)+"%":"";
+  });
+}
+const length=()=>new TextEncoder().encode(text.value.trim()).length;
+function refresh() {
+  const n=length();
+  size.textContent=n+" / 512 bytes";
+  size.style.color=n>512?"#a63324":"";
+  text.disabled=!ready||active;
+  send.disabled=!ready||(!active&&(!n||n>512||/[\x00-\x04]/.test(text.value)));
+  reset.disabled=memory.disabled=demo.disabled=!ready||active;
+  choices.forEach(el=>el.disabled=!ready||active);
+  [...hints,...controls].forEach(el=>el.disabled=!ready||active);
+  send.innerHTML=active?"Stop":original;
+  send.setAttribute("aria-label",active?"Stop generating":"Send message");
+}
+function voiceAvailable() {
+  localVoice=window.speechSynthesis?.getVoices().find(v=>v.localService && /^en/i.test(v.lang));
+  byId("voice").hidden=!localVoice;
+}
+if(window.speechSynthesis) {
+  voiceAvailable();
+  speechSynthesis.addEventListener("voiceschanged",voiceAvailable);
+}
+function bottom(){ feed.scrollTop=feed.scrollHeight; }
+function resetView(){
+  window.speechSynthesis?.cancel();
+  feed.replaceChildren(intro); intro.hidden=false;
+  experiment.hidden=true; experiment.querySelector("details").open=false;
+  usage.textContent=memory.checked?"0 writes · 0 reads":"Memory off";
+  byId("generated").textContent="0 bytes"; byId("rate").textContent="—";
+  text.value=""; text.style.height=""; showBits();
+}
+function fail(message) {
+  ready=false; active=false; refresh();
+  statusWord.previousElementSibling.classList.remove("ready");
+  statusWord.textContent="Model error";
+  byId("help").textContent=message+" Reload this page to reset.";
+}
+worker.onerror=()=>fail("The local inference worker could not start.");
+worker.onmessage=({data})=>{
+  if(data.failure) return fail(data.failure);
+  if(data.ready) {
+    ready=true; URL.revokeObjectURL(workerURL);
+    if(data.simd!==undefined) byId("compute").textContent=data.simd?"Wasm SIMD":"JavaScript";
+    if(data.hasSlots) { byId("options").hidden=false; memory.checked=true; }
+    statusWord.previousElementSibling.classList.add("ready");
+    statusWord.textContent="Local · Ready"; refresh();
+    if(!experiment.hidden) { feed.scrollTop=0; text.focus({preventScroll:true}); }
+    return;
+  }
+  if(data.piece) current.textContent+=data.piece;
+  if(data.count!==undefined) byId("generated").textContent=data.count+" bytes";
+  if(data.odds) showBits(data.byte,data.odds);
+  if(data.done) {
+    active=false; current.classList.remove("running");
+    if(data.writes!==undefined) {
+      const count=(n,unit)=>n+" "+unit+(n===1?"":"s");
+      usage.textContent=count(data.writes,"write")+" · "+count(data.reads,"read");
+    }
+    const rate=Math.round(data.count*1000/Math.max(1,data.timeMs));
+    byId("rate").textContent=rate+" bytes/s";
+    caption.textContent=data.finish==="end"?"":data.finish==="limit"?"Reply reached 192 bytes":data.finish==="stopped"?"Stopped":"Control byte";
+    if(!current.textContent) caption.textContent=caption.textContent||"No reply generated";
+    statusWord.textContent="Local · Ready"; refresh();
+    if(byId("speak").checked&&localVoice&&data.finish!=="stopped") {
+      const utterance=new SpeechSynthesisUtterance(current.textContent);
+      utterance.voice=localVoice; speechSynthesis.speak(utterance);
+    }
+    text.focus({preventScroll:true});
+  }
+  bottom();
+};
+byId("form").onsubmit=event=>{
+  event.preventDefault();
+  if(active){ worker.postMessage({stop:true}); send.disabled=true; return; }
+  if(send.disabled) return;
+  window.speechSynthesis?.cancel();
+  const q=text.value.trim();
+  intro.hidden=true;
+  const bubble=document.createElement("p");
+  bubble.className="message user"; bubble.textContent=q;
+  const row=document.createElement("div");
+  row.className="message reply";
+  row.innerHTML='<div class="icon"><svg width="22" height="22"><use href="#glyph"/></svg></div><div><strong>Bit</strong><p class="running" aria-live="polite"></p><small></small></div>';
+  current=row.querySelector("p"); caption=row.querySelector("small");
+  if(!experiment.hidden) experiment.querySelector("details").open=false;
+  feed.append(bubble,row);
+  text.value=""; text.style.height=""; active=true; refresh();
+  byId("rate").textContent="—"; byId("generated").textContent="0 bytes"; showBits();
+  statusWord.textContent="Local · Thinking"; bottom();
+  worker.postMessage({text:q,temperature:mode});
+};
+reset.onclick=memory.onchange=()=>{
+  ready=false; resetView(); refresh();
+  worker.postMessage({reset:true,memory:memory.checked});
+};
+text.oninput=()=>{text.style.height="auto";text.style.height=Math.max(46,text.scrollHeight)+"px";refresh()};
+text.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();byId("form").requestSubmit()}};
+controls.forEach(button=>button.onclick=()=>{
+  controls.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  mode=Number(button.dataset.t);
+  byId("hint").textContent=mode?"Sample each bit. Higher settings make replies more varied and less reliable.":"Pick the more likely bit every time.";
+});
+hints.forEach(button=>button.onclick=()=>{
+  text.value=button.textContent;refresh();byId("form").requestSubmit();
+});
+worker.postMessage({init:byId("weights").textContent.trim(),kernel:"__KERNEL__"});
+byId("weights").remove();
+</script>
+</body>
+</html>

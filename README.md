@@ -12,7 +12,7 @@ The paper studies Qwen3.5-4B. Two independent experiments explore which findings
 | --- | --- | --- |
 | [Qwen3.5-4B](QWEN.md) | 46.27× faster prefill than dense across two matched 4M prompts on three H200s | Both used repeated background text. A separate sparse run answered 1/9 varied-prose questions exactly at 4M. |
 | [Gemma 4 31B Persona](gemma4/README.md) | One H100 with host memory processed the same 4M history in 31m29s vs 60m37s after changing page transfers | All 25 answer hashes were unchanged. The cached 32-row readout answered only 1/5 questions exactly. [Searching the original text](gemma4/SEARCH.md) is a separate experiment. |
-| [Recurrent byte model](recurrent/README.md) | A 360,960-parameter attention-free model reached 1.7571 bits/byte versus 1.8183 for a windowed Transformer with the same memory on WikiText-2 | The Transformer scored the stream faster. Long probes count bytes and ask for a single byte. |
+| [Recurrent byte model](recurrent/README.md) | A 360,960-parameter attention-free model reached 1.7571 bits/byte versus 1.8183 for a windowed Transformer with the same memory on WikiText-2 | The Transformer scored the stream faster. The [11M dialogue experiment](recurrent/dialogue/README.md) counts bytes and tests complete replies. |
 
 **Qwen on more varied inputs.** On 130 fresh 128K RULER questions, increasing the local
 window lifted the score from 87.94% to 90.94%, with 8.9% more prefill time. Dense scored

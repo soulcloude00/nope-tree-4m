@@ -36,6 +36,15 @@ reopening from saved state and approximate alternatives. With the 11M
 model loaded, rebuilding the indexes and restoring state from the
 original four million bytes took a median 104 ms on one CPU thread.
 
+## Bit, a conversational branch
+
+[Bit](dialogue/README.md) emits one bit at a time, with a slower update every
+eight bits. It learned three short copy registers. At 11M parameters it can
+reproduce names and codes while struggling with topic changes and reasoning.
+The [GPU study](gpu/README.md) separates accuracy with a phrase reader, dense
+and recurrent prefill speed, and full assistant responses. Its lengths count
+raw bytes. The Qwen and Gemma experiments use their own tokenizers.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.
