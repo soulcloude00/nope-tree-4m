@@ -62,7 +62,7 @@ def export(checkpoint,output,simd=False,passage=None):
     page = template.read_text()
     packet = snapshot_packet(passage,net,sha256(raw).hexdigest())
     kernel = compile_kernel(root/"project.c") if simd else ""
-    taught = json.loads(checkpoint.with_suffix(".json").read_text()).get("schedule")=="course"
+    taught = json.loads(checkpoint.with_suffix(".json").read_text()).get("schedule") in ("course","review")
     for key,value in (("__QUESTION__","Why is Earth round?" if taught else "Tell me a joke."),
                       ("__EXERCISE__","What is 6 + 7?" if taught else "How can I learn guitar?"),
                       ("__COUNT__",f"{total:,}"),("__DIGEST__",sha256(raw).hexdigest()[:12]),
