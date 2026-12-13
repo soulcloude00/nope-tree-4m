@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "replication":
+        return summarize_replication(env,rows)
     if env.get("task") == "retuning":
         return summarize_retuning(env,rows)
     if env.get("task") == "latency":
@@ -318,7 +320,7 @@ def summarize_scaling(env, rows):
         train = r["training"]
         first.add(train["fit"]["first_batch"])
         _check(train["length"]==256 and train["steps"]==train["fit"]["trace"][-1]["step"]==3200
-               and train["batch"]==32 and train["seed"]==37 and train.get("scheduled",3200)==3200,
+               and train["batch"]==32 and [train["seed"]]==env["seeds"] and train.get("scheduled",3200)==3200,
                "Incomplete scaling run")
         d, layers = train.get("width",96), train.get("layers",3)
         _check(train["model"] in ("two_rate","transformer_tree","recurrent_tree"), "Unknown architecture")
@@ -764,6 +766,59 @@ def summarize_frames(env,rows):
                     for col in ("correct","gained","lost","missing","active","identified","strict"):
                         group[col]+=x.get(col,0)
     return results
+
+
+def summarize_replication(env,rows):
+    seeds,methods = env["seeds"],env["methods"]
+    base = ["silu","normalized","retuned"]
+    docs = {"alice29.txt","asyoulik.txt","lcet10.txt","plrabn12.txt"}
+    _check(seeds==[37,101,149] and [r["seed"] for r in rows]==seeds and
+           methods in (base,base+["mean","convex","instant"]) and env["threads"]==1 and
+           set(env["external"])==docs and len(env["library"])==64,
+           "Incomplete replication design")
+    splits = {**env["external"],"test":env["corpus"]["test"],"no_tree":env["corpus"]["test"],
+              "validation":env["corpus"]["validation"]}
+    checkpoints,starts = set(),set()
+    for row in rows:
+        _check(set(row["training"])==set(methods)==set(row["parameters"]) and
+               set(row["streams"])==set(splits),"Missing architecture or replication split")
+        batches = set()
+        for name,recipe in row["training"].items():
+            batches.add(recipe["fit"]["first_batch"])
+            expected = "recurrent_tree" if name in base else "read_control"
+            _check(recipe["model"]==expected and recipe.get("readout","silu")==name and
+                   recipe["seed"]==row["seed"] and recipe.get("width",96)==96 and
+                   recipe.get("layers",3)==3 and recipe.get("lr",.003)==.003 and
+                   recipe["steps"]==recipe["fit"]["trace"][-1]["step"]==3200 and
+                   recipe["batch"]==32 and recipe["length"]==256 and row["parameters"][name]==360960
+                   and recipe["torch"]==env["torch"] and len(recipe["sha256"])==64,
+                   "Unmatched replication checkpoint")
+            checkpoints.add(recipe["sha256"])
+        _check(len(batches)==1,"Different training windows")
+        starts.update(batches)
+        for split,stream in row["streams"].items():
+            n,scores = stream["targets"],stream["scores"]
+            _check(n==splits[split]["bytes"]-1 and set(scores)==set(methods),"Incomplete test stream")
+            for name,item in scores.items():
+                c,g,l,d = (item[k] for k in ("correct","gained","lost","changed"))
+                size = 1152 if name in ("silu","normalized","instant") else 2304
+                _check(item["state_bytes"]==size and 0<item["bpb"]<100 and
+                       0<=g<=c<=n and 0<=l<=n-c and g+l<=d<=n-c+g and
+                       c==scores["silu"]["correct"]+g-l and (name!="silu" or d==0),
+                       "Invalid paired architecture scores")
+    _check(len(checkpoints)==len(seeds)*len(methods) and len(starts)==len(seeds),
+           "Duplicate checkpoint or shared seed")
+    result = {}
+    for split in splits:
+        entries = [r["streams"][split]["scores"] for r in rows]
+        result[split] = {}
+        for name in methods:
+            stats = dict(bpb=mean(s[name]["bpb"] for s in entries),
+                         better=sum(s[name]["bpb"]<s["silu"]["bpb"] for s in entries))
+            for k in ("correct","gained","lost","changed"):
+                stats[k] = sum(s[name][k] for s in entries)
+            result[split][name] = stats
+    return result
 
 
 def summarize_retuning(env,rows):

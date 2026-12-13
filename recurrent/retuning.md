@@ -292,6 +292,56 @@ python -m recurrent.retuning recurrent/local/retuned.safetensors \
   --library recurrent/local/memory.so --write recurrent/local/retuning.json
 ```
 
+## Does the effect repeat across training seeds?
+
+We [trained all three small networks](results/replication.json) with
+initializations 37, 101 and 149. Within a seed all three see the same
+training draws from a separate generator seeded 1,000 higher. We use the
+last optimizer step. The table averages bits per byte over the three
+seeds. Each text starts with empty state. The right column counts training
+seeds where the two-anchor network reduced loss versus ordinary recurrence.
+
+| Stream | Ordinary | Normalized gain | Two anchors | Improved seeds |
+|---|---:|---:|---:|---:|
+| WikiText-2 validation | 1.75376 | 1.75192 | 1.73934 | 3/3 |
+| WikiText-2 test | 1.75766 | 1.75417 | 1.74509 | 3/3 |
+| Same test, phrase lookup disabled | 1.98452 | 1.98156 | 1.96968 | 3/3 |
+| Canterbury alice29.txt | 4.30184 | 4.32515 | 4.35036 | 1/3 |
+| Canterbury asyoulik.txt | 4.61671 | 4.54400 | 4.47565 | 3/3 |
+| Canterbury lcet10.txt | 3.56047 | 3.54977 | 3.57695 | 2/3 |
+| Canterbury plrabn12.txt | 4.31579 | 4.22283 | 4.07413 | 3/3 |
+
+The held-out loss reduction is **0.72%** with the same phrase reader
+and **0.75%** with it disabled at inference. Both models were trained
+with the reader. Top-choice accuracy rose from 65.2965% to 65.4730%.
+Across the three repeats of the same 1,287,655 test targets, retuning
+corrected 153,799 previously wrong choices and broke 146,978 correct
+ones. The net gain was 2,830, 2,562 and 1,429 predictions for the three
+seeds, respectively. There is no per-example guarantee.
+
+Of the four plain-text files in the [Canterbury comparison](results/canterbury.json),
+two improved and two deteriorated on average. Three seeds on the same
+text cannot establish general language understanding. Separate
+[field-name results](README.md#does-a-larger-encoder-understand-more-alternate-names)
+also caution against reading better prediction as better comprehension.
+
+The [replication script](replication.py) scores all positions including
+the initial portion of each file. There is no online probability mixture.
+Use the CPU library and Canterbury files in [setup](scaling.md#reproduction)
+and the three seed-37 checkpoints above, then run the two additional seeds.
+
+```sh
+for seed in 101 149
+do
+  for method in silu normalized retuned
+  do
+    python -m recurrent.generate --train --threads 1 --recover --train-seed "$seed" \
+      --readout "$method" --checkpoint "recurrent/local/${method}${seed}.safetensors" --bytes 1
+  done
+done
+python -m recurrent.replication --library recurrent/local/native.so --write recurrent/local/replication.json
+```
+
 ## Relation to earlier work
 
 [Orthogonal Laguerre networks](https://research.ibm.com/publications/orthogonal-laguerre-recurrent-neural-networks)

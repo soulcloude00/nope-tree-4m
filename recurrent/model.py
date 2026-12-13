@@ -81,14 +81,20 @@ RADIUS = .5
 ANCHOR = RADIUS/math.sqrt(1+math.sqrt(1-RADIUS**4))
 
 
-def retune_scan(decay, value, query, initial=None):
-    """Read a counterfactual retention shift chosen *after* processing the history."""
-    f, z, a = decay.float(), query.float(), ANCHOR
+def anchor_states(decay, value, initial=None):
+    """Two alternative histories with the same projected drive."""
+    f, a = decay.float(), ANCHOR
     # Both independent recurrences share the value, its gain and one parallel scan.
     source = lattice_gain(f)*math.sqrt(1-a*a)*value.float()
     den = torch.cat((1+a*f, 1-a*f), dim=-1)
     poles = torch.cat((f+a, f-a), dim=-1)/den
-    bank = scan(poles, torch.cat((source,source),dim=-1), initial, gain=den.reciprocal(), group=16)
+    return scan(poles, torch.cat((source,source),dim=-1), initial, gain=den.reciprocal(), group=16)
+
+
+def retune_scan(decay, value, query, initial=None):
+    """Read a counterfactual retention shift chosen *after* processing the history."""
+    bank = anchor_states(decay,value,initial)
+    z,a = query.float(),ANCHOR
     left,right = bank.chunk(2,dim=-1)
     scale = (1+a*a)*math.sqrt(1-a*a)*torch.sqrt(1-z.square())/(1-(a*z).square())
     read = scale*(.5*(left+right) + (.5/a)*z*(right-left))

@@ -56,8 +56,8 @@ def build(recipe):
 
 
 def train(path, steps=3200, *, kind="recurrent_tree", width=96, layers=3, lr=.003, recover=False,
-          groups=None, readout="silu"):
-    """Repeat the seed-37 training recipe on CPU, retaining a local checkpoint."""
+          groups=None, readout="silu", seed=37):
+    """Repeat the training recipe on CPU with matched initialization and data seeds."""
     from safetensors.torch import save_file
     from .data import wikitext
     from .run import fit
@@ -71,8 +71,10 @@ def train(path, steps=3200, *, kind="recurrent_tree", width=96, layers=3, lr=.00
         raise ValueError("Choose a new .safetensors file and unused metadata path")
     path.parent.mkdir(parents=True, exist_ok=True)
     corpus, digests = wikitext(torch.device("cpu"))
-    torch.manual_seed(37)
-    recipe = dict(model=kind, width=width, layers=layers, lr=lr, seed=37, steps=steps, batch=32, length=256,
+    if type(seed) is not int or not 0<=seed<2**63:
+        raise ValueError("Expected a nonnegative integer training seed below 2^63")
+    torch.manual_seed(seed)
+    recipe = dict(model=kind, width=width, layers=layers, lr=lr, seed=seed, steps=steps, batch=32, length=256,
                   torch=str(torch.__version__), corpus=digests)
     if readout != "silu":
         if groups is not None:
@@ -84,7 +86,7 @@ def train(path, steps=3200, *, kind="recurrent_tree", width=96, layers=3, lr=.00
         recipe.update(model="two_rate", groups=groups)
     model = build(recipe)
     resume = path.with_suffix(".resume.pt")
-    stats = fit(model, corpus, torch.Generator().manual_seed(1037), steps, 32, 256, lr=lr,
+    stats = fit(model, corpus, torch.Generator().manual_seed(seed+1000), steps, 32, 256, lr=lr,
                 recovery=(resume, recipe) if recover else None,
                 objective=model.objective if groups is not None else None)
     save_file(model.state_dict(), str(path))
@@ -137,6 +139,7 @@ if __name__ == "__main__":
     parser.add_argument("--bytes", type=int, default=160)
     parser.add_argument("--temperature", type=float, default=.8)
     parser.add_argument("--seed", type=int, default=37, help="Sampling seed")
+    parser.add_argument("--train-seed", type=int, default=37, help="Model seed. Data seed adds 1000")
     args = parser.parse_args()
     if args.train:
         torch.set_num_threads(args.threads)
@@ -146,7 +149,7 @@ if __name__ == "__main__":
         elif args.fixed_clock or args.raw_groups:
             parser.error("The group ablations require --fast-width")
         train(args.checkpoint, width=args.width, layers=args.layers, lr=args.lr, recover=args.recover,
-              groups=groups, readout=args.readout)
+              groups=groups, readout=args.readout, seed=args.train_seed)
     torch.set_num_threads(1)
     sample = generate(load(args.checkpoint), args.prompt.encode(), args.bytes,
                       temperature=args.temperature, seed=args.seed, library=args.library, mix=args.mix,

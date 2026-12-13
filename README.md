@@ -27,6 +27,11 @@ on five follow-ups. Only the absent-record answer was correct. In a separate
 the split read reduced median first-token time from 174 to 69 ms with the same 31/40
 correct answers. Both measurements exclude the cost of loading model weights.
 
+**[Changing memory length at read time](recurrent/retuning.md#does-the-effect-repeat-across-training-seeds).**
+A new readout of two recurrent states reduced small-model WikiText-2
+test loss by 0.72% across three seeds at equal parameter count. It doubles
+the recurrent state. Two of four external texts improved on average.
+
 **[Training through 100M parameters](recurrent/scaling.md).** On an L4,
 an 11M recurrent model scored 1.549 bits per byte on WikiText-2 versus
 1.591 for an 11M Transformer with the same phrase memory. The cached

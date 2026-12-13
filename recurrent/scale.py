@@ -99,7 +99,10 @@ def evaluate(paths, library, threads=1, *, continuations=False, texts=()):
         digests = json.loads(paths[0].with_suffix(".json").read_text())["corpus"]
     else:
         corpus, digests = wikitext(torch.device("cpu"))
-    env = dict(task="scaling", seeds=[37], device="cpu", threads=threads, torch=str(torch.__version__),
+    seeds = {json.loads(p.with_suffix(".json").read_text())["seed"] for p in paths}
+    if len(seeds)!=1:
+        raise ValueError("Score one matched training seed at a time")
+    env = dict(task="scaling", seeds=list(seeds), device="cpu", threads=threads, torch=str(torch.__version__),
                chunk=2048, horizon=4_000_000, corpus=digests, reader=sha256(library.read_bytes()).hexdigest(),
                bins=CopyPosterior.BINS, experts=len(CopyPosterior.TILTS)+len(CopyPosterior.MASSES))
     if continuations:

@@ -6,6 +6,12 @@ On continuous held-out prose, an unrestricted reader made prediction worse. [Sof
 
 The [recurrent model](model.py) has **zero self-attention blocks**. It uses a learned diagonal recurrence, a radix tree keyed by short suffixes and a learned gate. It indexes literal byte contexts and is separate from the pretrained Gemma and Qwen experiments. NoPE-Tree in the [main paper](../paper/paper.pdf) indexes projected features.
 
+The [two-anchor recurrent block](retuning.md#does-the-effect-repeat-across-training-seeds)
+can use the current input to change which past time scales it reads.
+At the same parameter count, mean WikiText-2 test loss across three seeds
+fell from 1.75766 to 1.74509 bits per byte. It needs twice the recurrent
+state and had higher mean loss on two of four external text files.
+
 **[Scaling and memory experiments](scaling.md)** now include an 11M
 comparison with cached attention and a 100M two-rate model trained on one
 L4. At 11M the ordinary recurrent model scored 1.549 bits per byte versus

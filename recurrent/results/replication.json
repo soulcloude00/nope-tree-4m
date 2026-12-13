@@ -1,0 +1,1513 @@
+{
+  "env": {
+    "task": "replication",
+    "seeds": [
+      37,
+      101,
+      149
+    ],
+    "methods": [
+      "silu",
+      "normalized",
+      "retuned"
+    ],
+    "torch": "2.15.0",
+    "threads": 1,
+    "corpus": {
+      "train": {
+        "bytes": 10914845,
+        "sha256": "fc1dd2874bf42e945db9bd38e856ae18010f5c088e7446c706c5ba2f39310ee3"
+      },
+      "validation": {
+        "bytes": 1144248,
+        "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+      },
+      "test": {
+        "bytes": 1287656,
+        "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+      }
+    },
+    "library": "3dffc816e1822b432041263f602b902c1ab6da4b2ce3260eb7e07b19d84cfc73",
+    "external": {
+      "alice29.txt": {
+        "bytes": 152089,
+        "sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0"
+      },
+      "asyoulik.txt": {
+        "bytes": 125179,
+        "sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc"
+      },
+      "lcet10.txt": {
+        "bytes": 426754,
+        "sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f"
+      },
+      "plrabn12.txt": {
+        "bytes": 481861,
+        "sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c"
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 37,
+      "training": {
+        "silu": {
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "model": "recurrent_tree",
+          "fit": {
+            "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+            "trace": [
+              {
+                "step": 800,
+                "mean_nats": 1.914669,
+                "seconds": 421.553
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.669559,
+                "seconds": 915.073
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.5636,
+                "seconds": 989.203
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.50008,
+                "seconds": 1071.399
+              }
+            ]
+          },
+          "seed": 37,
+          "sha256": "aa5416e6f34bfc0d867521458e00a3a4d12dcf7c8ac1429d0af847c245448414"
+        },
+        "normalized": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 37,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "normalized",
+          "fit": {
+            "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.751255,
+                "seconds": 133.58
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.248453,
+                "seconds": 295.629
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.026652,
+                "seconds": 449.706
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.896982,
+                "seconds": 638.938
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.810559,
+                "seconds": 795.14
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.747589,
+                "seconds": 944.055
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.699375,
+                "seconds": 1112.682
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.660862,
+                "seconds": 1281.406
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.62879,
+                "seconds": 1472.035
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.601425,
+                "seconds": 1687.164
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.578266,
+                "seconds": 1891.407
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.557841,
+                "seconds": 2121.679
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.539366,
+                "seconds": 2385.366
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.523099,
+                "seconds": 2649.115
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.508582,
+                "seconds": 2968.552
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.495682,
+                "seconds": 3260.431
+              }
+            ]
+          },
+          "sha256": "e255cf067f046500e71a0581310b19a1b9c0869449c3eeb1f48847daccaa448a"
+        },
+        "retuned": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 37,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "retuned",
+          "fit": {
+            "first_batch": "c3a9d7b75a91f3bf6faf2b2507af02670a4e0c87cc3bf2347c29f4ffb2acb1e0",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.727702,
+                "seconds": 558.446
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.216918,
+                "seconds": 995.4
+              },
+              {
+                "step": 600,
+                "mean_nats": 1.996346,
+                "seconds": 1327.288
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.869042,
+                "seconds": 1629.876
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.784504,
+                "seconds": 1791.224
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.72328,
+                "seconds": 1887.628
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.676446,
+                "seconds": 1965.638
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.638887,
+                "seconds": 2042.532
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.607689,
+                "seconds": 2120.794
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.58104,
+                "seconds": 2199.803
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.558577,
+                "seconds": 2276.969
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.538761,
+                "seconds": 2351.675
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.520796,
+                "seconds": 2426.534
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.504931,
+                "seconds": 2501.205
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.490768,
+                "seconds": 2574.593
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.478154,
+                "seconds": 2651.308
+              }
+            ]
+          },
+          "sha256": "c3e0037d49af2aa6251b0a5db6e2173e01d40755c9fe8fef7bd242f36e4698c2"
+        }
+      },
+      "parameters": {
+        "silu": 360960,
+        "normalized": 360960,
+        "retuned": 360960
+      },
+      "streams": {
+        "validation": {
+          "targets": 1144247,
+          "scores": {
+            "silu": {
+              "correct": 748231,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.75182854
+            },
+            "normalized": {
+              "correct": 748884,
+              "gained": 43053,
+              "lost": 42400,
+              "changed": 173591,
+              "state_bytes": 1152,
+              "bpb": 1.75156885
+            },
+            "retuned": {
+              "correct": 750994,
+              "gained": 45562,
+              "lost": 42799,
+              "changed": 180484,
+              "state_bytes": 2304,
+              "bpb": 1.73550815
+            }
+          }
+        },
+        "test": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 841151,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.75673133
+            },
+            "normalized": {
+              "correct": 842888,
+              "gained": 49503,
+              "lost": 47766,
+              "changed": 196380,
+              "state_bytes": 1152,
+              "bpb": 1.75201564
+            },
+            "retuned": {
+              "correct": 843981,
+              "gained": 51875,
+              "lost": 49045,
+              "changed": 205497,
+              "state_bytes": 2304,
+              "bpb": 1.74169661
+            }
+          }
+        },
+        "no_tree": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 770348,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.98554085
+            },
+            "normalized": {
+              "correct": 771805,
+              "gained": 54906,
+              "lost": 53449,
+              "changed": 231389,
+              "state_bytes": 1152,
+              "bpb": 1.98333642
+            },
+            "retuned": {
+              "correct": 775254,
+              "gained": 58355,
+              "lost": 53449,
+              "changed": 237220,
+              "state_bytes": 2304,
+              "bpb": 1.97088255
+            }
+          }
+        },
+        "alice29.txt": {
+          "targets": 152088,
+          "scores": {
+            "silu": {
+              "correct": 74554,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.18243117
+            },
+            "normalized": {
+              "correct": 73239,
+              "gained": 6837,
+              "lost": 8152,
+              "changed": 43329,
+              "state_bytes": 1152,
+              "bpb": 4.24229867
+            },
+            "retuned": {
+              "correct": 74177,
+              "gained": 7419,
+              "lost": 7796,
+              "changed": 42818,
+              "state_bytes": 2304,
+              "bpb": 4.20503329
+            }
+          }
+        },
+        "asyoulik.txt": {
+          "targets": 125178,
+          "scores": {
+            "silu": {
+              "correct": 54222,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.53878942
+            },
+            "normalized": {
+              "correct": 53143,
+              "gained": 6827,
+              "lost": 7906,
+              "changed": 40096,
+              "state_bytes": 1152,
+              "bpb": 4.54557116
+            },
+            "retuned": {
+              "correct": 54245,
+              "gained": 7674,
+              "lost": 7651,
+              "changed": 39269,
+              "state_bytes": 2304,
+              "bpb": 4.42608779
+            }
+          }
+        },
+        "lcet10.txt": {
+          "targets": 426753,
+          "scores": {
+            "silu": {
+              "correct": 231345,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 3.49256226
+            },
+            "normalized": {
+              "correct": 230281,
+              "gained": 18821,
+              "lost": 19885,
+              "changed": 102815,
+              "state_bytes": 1152,
+              "bpb": 3.54369809
+            },
+            "retuned": {
+              "correct": 232611,
+              "gained": 20797,
+              "lost": 19531,
+              "changed": 110722,
+              "state_bytes": 2304,
+              "bpb": 3.44024576
+            }
+          }
+        },
+        "plrabn12.txt": {
+          "targets": 481860,
+          "scores": {
+            "silu": {
+              "correct": 214537,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.32142419
+            },
+            "normalized": {
+              "correct": 215777,
+              "gained": 26001,
+              "lost": 24761,
+              "changed": 132502,
+              "state_bytes": 1152,
+              "bpb": 4.12777177
+            },
+            "retuned": {
+              "correct": 215763,
+              "gained": 28287,
+              "lost": 27061,
+              "changed": 137908,
+              "state_bytes": 2304,
+              "bpb": 3.99610336
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 101,
+      "training": {
+        "silu": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 101,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "fit": {
+            "first_batch": "68ca383f97a35f2e54aa1142f010db594cfcf81edec1d6430b5e72e26c3e287b",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.812382,
+                "seconds": 45.438
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.281673,
+                "seconds": 92.432
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.046413,
+                "seconds": 138.02
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.911345,
+                "seconds": 183.302
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.821196,
+                "seconds": 228.51
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.757041,
+                "seconds": 275.011
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.707359,
+                "seconds": 320.635
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.66823,
+                "seconds": 365.882
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.635532,
+                "seconds": 411.308
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.607845,
+                "seconds": 456.463
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.583811,
+                "seconds": 502.397
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.562828,
+                "seconds": 547.322
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.544342,
+                "seconds": 592.633
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.527947,
+                "seconds": 638.366
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.513191,
+                "seconds": 684.233
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.499861,
+                "seconds": 729.885
+              }
+            ]
+          },
+          "sha256": "f939d9510a9d40b7b1fed343a61c13721d50af319ed6d3a668d254d57b0afe08"
+        },
+        "normalized": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 101,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "normalized",
+          "fit": {
+            "first_batch": "68ca383f97a35f2e54aa1142f010db594cfcf81edec1d6430b5e72e26c3e287b",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.769779,
+                "seconds": 49.382
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.257706,
+                "seconds": 98.487
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.030174,
+                "seconds": 147.763
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.899389,
+                "seconds": 197.134
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.811852,
+                "seconds": 246.366
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.749308,
+                "seconds": 296.781
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.700821,
+                "seconds": 347.265
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.662514,
+                "seconds": 397.188
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.630446,
+                "seconds": 447.136
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.603164,
+                "seconds": 497.63
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.579522,
+                "seconds": 548.18
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.558796,
+                "seconds": 598.771
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.540527,
+                "seconds": 649.261
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.524223,
+                "seconds": 699.528
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.509569,
+                "seconds": 749.747
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.496348,
+                "seconds": 799.99
+              }
+            ]
+          },
+          "sha256": "bb6b4ed97c6137e32c95a3a9201e6e2debe139c4c5350d35f1f8cde592b012e9"
+        },
+        "retuned": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 101,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "retuned",
+          "fit": {
+            "first_batch": "68ca383f97a35f2e54aa1142f010db594cfcf81edec1d6430b5e72e26c3e287b",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.747642,
+                "seconds": 102.116
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.225907,
+                "seconds": 212.688
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.000457,
+                "seconds": 304.085
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.87205,
+                "seconds": 390.768
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.78664,
+                "seconds": 476.871
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.725594,
+                "seconds": 561.473
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.678352,
+                "seconds": 653.189
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.641215,
+                "seconds": 736.434
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.61014,
+                "seconds": 818.049
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.58375,
+                "seconds": 899.886
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.560808,
+                "seconds": 982.34
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.540687,
+                "seconds": 1067.033
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.523031,
+                "seconds": 1148.526
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.50728,
+                "seconds": 1229.686
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.493121,
+                "seconds": 1310.921
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.480297,
+                "seconds": 1392.833
+              }
+            ]
+          },
+          "sha256": "98292ba1848d7b836162f63a498d50919de652a7947f2e41c8a3e04ff2d7b2d0"
+        }
+      },
+      "parameters": {
+        "silu": 360960,
+        "normalized": 360960,
+        "retuned": 360960
+      },
+      "streams": {
+        "validation": {
+          "targets": 1144247,
+          "scores": {
+            "silu": {
+              "correct": 747042,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.75670547
+            },
+            "normalized": {
+              "correct": 747714,
+              "gained": 43296,
+              "lost": 42624,
+              "changed": 175163,
+              "state_bytes": 1152,
+              "bpb": 1.75217283
+            },
+            "retuned": {
+              "correct": 749962,
+              "gained": 45522,
+              "lost": 42602,
+              "changed": 178495,
+              "state_bytes": 2304,
+              "bpb": 1.73994898
+            }
+          }
+        },
+        "test": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 840002,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.76017736
+            },
+            "normalized": {
+              "correct": 841517,
+              "gained": 49896,
+              "lost": 48381,
+              "changed": 198532,
+              "state_bytes": 1152,
+              "bpb": 1.75525791
+            },
+            "retuned": {
+              "correct": 842564,
+              "gained": 51770,
+              "lost": 49208,
+              "changed": 202809,
+              "state_bytes": 2304,
+              "bpb": 1.74643116
+            }
+          }
+        },
+        "no_tree": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 771058,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.9851629
+            },
+            "normalized": {
+              "correct": 773535,
+              "gained": 55556,
+              "lost": 53079,
+              "changed": 229793,
+              "state_bytes": 1152,
+              "bpb": 1.97840003
+            },
+            "retuned": {
+              "correct": 774910,
+              "gained": 57151,
+              "lost": 53299,
+              "changed": 231978,
+              "state_bytes": 2304,
+              "bpb": 1.96800283
+            }
+          }
+        },
+        "alice29.txt": {
+          "targets": 152088,
+          "scores": {
+            "silu": {
+              "correct": 74538,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.31877378
+            },
+            "normalized": {
+              "correct": 73686,
+              "gained": 7451,
+              "lost": 8303,
+              "changed": 41650,
+              "state_bytes": 1152,
+              "bpb": 4.30827852
+            },
+            "retuned": {
+              "correct": 73844,
+              "gained": 7481,
+              "lost": 8175,
+              "changed": 42132,
+              "state_bytes": 2304,
+              "bpb": 4.46704946
+            }
+          }
+        },
+        "asyoulik.txt": {
+          "targets": 125178,
+          "scores": {
+            "silu": {
+              "correct": 53642,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.69881904
+            },
+            "normalized": {
+              "correct": 52779,
+              "gained": 6967,
+              "lost": 7830,
+              "changed": 39796,
+              "state_bytes": 1152,
+              "bpb": 4.51092137
+            },
+            "retuned": {
+              "correct": 53959,
+              "gained": 7379,
+              "lost": 7062,
+              "changed": 38505,
+              "state_bytes": 2304,
+              "bpb": 4.46391777
+            }
+          }
+        },
+        "lcet10.txt": {
+          "targets": 426753,
+          "scores": {
+            "silu": {
+              "correct": 233638,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 3.58395571
+            },
+            "normalized": {
+              "correct": 230497,
+              "gained": 19255,
+              "lost": 22396,
+              "changed": 104423,
+              "state_bytes": 1152,
+              "bpb": 3.46279338
+            },
+            "retuned": {
+              "correct": 232944,
+              "gained": 20739,
+              "lost": 21433,
+              "changed": 106784,
+              "state_bytes": 2304,
+              "bpb": 3.71353261
+            }
+          }
+        },
+        "plrabn12.txt": {
+          "targets": 481860,
+          "scores": {
+            "silu": {
+              "correct": 216176,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.31989614
+            },
+            "normalized": {
+              "correct": 215142,
+              "gained": 25197,
+              "lost": 26231,
+              "changed": 130196,
+              "state_bytes": 1152,
+              "bpb": 4.29401955
+            },
+            "retuned": {
+              "correct": 217682,
+              "gained": 26641,
+              "lost": 25135,
+              "changed": 134748,
+              "state_bytes": 2304,
+              "bpb": 4.1483733
+            }
+          }
+        }
+      }
+    },
+    {
+      "seed": 149,
+      "training": {
+        "silu": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 149,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "fit": {
+            "first_batch": "07e77449b78e1af5ca26ad46d5830b3170d32951ef118d537909db29d1163b09",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.824697,
+                "seconds": 57.345
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.289631,
+                "seconds": 118.604
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.052792,
+                "seconds": 180.402
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.916839,
+                "seconds": 238.327
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.826819,
+                "seconds": 289.578
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.761138,
+                "seconds": 338.073
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.710988,
+                "seconds": 387.002
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.671703,
+                "seconds": 435.807
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.638427,
+                "seconds": 484.281
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.610036,
+                "seconds": 532.895
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.585976,
+                "seconds": 583.378
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.565184,
+                "seconds": 635.948
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.546479,
+                "seconds": 684.663
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.529813,
+                "seconds": 730.403
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.51498,
+                "seconds": 776.574
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.501599,
+                "seconds": 822.424
+              }
+            ]
+          },
+          "sha256": "0600c07460eba5a518668231d6a9213e34ea8de81e9618207255f9d78b254d01"
+        },
+        "normalized": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 149,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "normalized",
+          "fit": {
+            "first_batch": "07e77449b78e1af5ca26ad46d5830b3170d32951ef118d537909db29d1163b09",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.778304,
+                "seconds": 50.093
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.262466,
+                "seconds": 100.263
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.034657,
+                "seconds": 150.459
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.903589,
+                "seconds": 200.715
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.816155,
+                "seconds": 252.026
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.752328,
+                "seconds": 301.694
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.70339,
+                "seconds": 352.115
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.665016,
+                "seconds": 401.884
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.63235,
+                "seconds": 452.124
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.604353,
+                "seconds": 502.071
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.580645,
+                "seconds": 552.37
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.560107,
+                "seconds": 601.434
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.541599,
+                "seconds": 650.68
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.52511,
+                "seconds": 700.23
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.510408,
+                "seconds": 749.169
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.497104,
+                "seconds": 798.955
+              }
+            ]
+          },
+          "sha256": "ef74106589fec7df554f842633edbd79be27ffea396f8ca6b1e095112e86a625"
+        },
+        "retuned": {
+          "model": "recurrent_tree",
+          "width": 96,
+          "layers": 3,
+          "lr": 0.003,
+          "seed": 149,
+          "steps": 3200,
+          "batch": 32,
+          "length": 256,
+          "torch": "2.15.0",
+          "readout": "retuned",
+          "fit": {
+            "first_batch": "07e77449b78e1af5ca26ad46d5830b3170d32951ef118d537909db29d1163b09",
+            "trace": [
+              {
+                "step": 200,
+                "mean_nats": 2.762596,
+                "seconds": 82.073
+              },
+              {
+                "step": 400,
+                "mean_nats": 2.23573,
+                "seconds": 164.056
+              },
+              {
+                "step": 600,
+                "mean_nats": 2.008447,
+                "seconds": 246.669
+              },
+              {
+                "step": 800,
+                "mean_nats": 1.8791,
+                "seconds": 329.208
+              },
+              {
+                "step": 1000,
+                "mean_nats": 1.79317,
+                "seconds": 412.51
+              },
+              {
+                "step": 1200,
+                "mean_nats": 1.730693,
+                "seconds": 495.245
+              },
+              {
+                "step": 1400,
+                "mean_nats": 1.68305,
+                "seconds": 577.64
+              },
+              {
+                "step": 1600,
+                "mean_nats": 1.645743,
+                "seconds": 661.437
+              },
+              {
+                "step": 1800,
+                "mean_nats": 1.614016,
+                "seconds": 741.192
+              },
+              {
+                "step": 2000,
+                "mean_nats": 1.586836,
+                "seconds": 821.798
+              },
+              {
+                "step": 2200,
+                "mean_nats": 1.563872,
+                "seconds": 902.76
+              },
+              {
+                "step": 2400,
+                "mean_nats": 1.543912,
+                "seconds": 983.438
+              },
+              {
+                "step": 2600,
+                "mean_nats": 1.525901,
+                "seconds": 1064.904
+              },
+              {
+                "step": 2800,
+                "mean_nats": 1.50987,
+                "seconds": 1146.218
+              },
+              {
+                "step": 3000,
+                "mean_nats": 1.495622,
+                "seconds": 1227.913
+              },
+              {
+                "step": 3200,
+                "mean_nats": 1.482731,
+                "seconds": 1308.347
+              }
+            ]
+          },
+          "sha256": "9c96a3ba6c9d01fc6949744b60b1729a9b3254d1f4f2725183b451be921eb37e"
+        }
+      },
+      "parameters": {
+        "silu": 360960,
+        "normalized": 360960,
+        "retuned": 360960
+      },
+      "streams": {
+        "validation": {
+          "targets": 1144247,
+          "scores": {
+            "silu": {
+              "correct": 748043,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.75274177
+            },
+            "normalized": {
+              "correct": 748194,
+              "gained": 42629,
+              "lost": 42478,
+              "changed": 172510,
+              "state_bytes": 1152,
+              "bpb": 1.75202225
+            },
+            "retuned": {
+              "correct": 749512,
+              "gained": 43959,
+              "lost": 42490,
+              "changed": 173993,
+              "state_bytes": 2304,
+              "bpb": 1.7425629
+            }
+          }
+        },
+        "test": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 841227,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.75606909
+            },
+            "normalized": {
+              "correct": 841243,
+              "gained": 48713,
+              "lost": 48697,
+              "changed": 195650,
+              "state_bytes": 1152,
+              "bpb": 1.75523295
+            },
+            "retuned": {
+              "correct": 842656,
+              "gained": 50154,
+              "lost": 48725,
+              "changed": 197964,
+              "state_bytes": 2304,
+              "bpb": 1.74714036
+            }
+          }
+        },
+        "no_tree": {
+          "targets": 1287655,
+          "scores": {
+            "silu": {
+              "correct": 770453,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 1.98284822
+            },
+            "normalized": {
+              "correct": 771308,
+              "gained": 55345,
+              "lost": 54490,
+              "changed": 229408,
+              "state_bytes": 1152,
+              "bpb": 1.98294866
+            },
+            "retuned": {
+              "correct": 775189,
+              "gained": 58021,
+              "lost": 53285,
+              "changed": 233422,
+              "state_bytes": 2304,
+              "bpb": 1.97016672
+            }
+          }
+        },
+        "alice29.txt": {
+          "targets": 152088,
+          "scores": {
+            "silu": {
+              "correct": 72920,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.40432389
+            },
+            "normalized": {
+              "correct": 72537,
+              "gained": 6844,
+              "lost": 7227,
+              "changed": 43343,
+              "state_bytes": 1152,
+              "bpb": 4.42486978
+            },
+            "retuned": {
+              "correct": 73988,
+              "gained": 7724,
+              "lost": 6656,
+              "changed": 43655,
+              "state_bytes": 2304,
+              "bpb": 4.37898688
+            }
+          }
+        },
+        "asyoulik.txt": {
+          "targets": 125178,
+          "scores": {
+            "silu": {
+              "correct": 53836,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.61251256
+            },
+            "normalized": {
+              "correct": 52898,
+              "gained": 6458,
+              "lost": 7396,
+              "changed": 39877,
+              "state_bytes": 1152,
+              "bpb": 4.57550098
+            },
+            "retuned": {
+              "correct": 54444,
+              "gained": 7518,
+              "lost": 6910,
+              "changed": 38950,
+              "state_bytes": 2304,
+              "bpb": 4.53694079
+            }
+          }
+        },
+        "lcet10.txt": {
+          "targets": 426753,
+          "scores": {
+            "silu": {
+              "correct": 230171,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 3.60490509
+            },
+            "normalized": {
+              "correct": 229015,
+              "gained": 18659,
+              "lost": 19815,
+              "changed": 108702,
+              "state_bytes": 1152,
+              "bpb": 3.64280836
+            },
+            "retuned": {
+              "correct": 232405,
+              "gained": 20846,
+              "lost": 18612,
+              "changed": 109473,
+              "state_bytes": 2304,
+              "bpb": 3.57705965
+            }
+          }
+        },
+        "plrabn12.txt": {
+          "targets": 481860,
+          "scores": {
+            "silu": {
+              "correct": 214045,
+              "gained": 0,
+              "lost": 0,
+              "changed": 0,
+              "state_bytes": 1152,
+              "bpb": 4.30604477
+            },
+            "normalized": {
+              "correct": 212924,
+              "gained": 24414,
+              "lost": 25535,
+              "changed": 136349,
+              "state_bytes": 1152,
+              "bpb": 4.24670401
+            },
+            "retuned": {
+              "correct": 218628,
+              "gained": 27739,
+              "lost": 23156,
+              "changed": 134498,
+              "state_bytes": 2304,
+              "bpb": 4.07790572
+            }
+          }
+        }
+      }
+    }
+  ]
+}
