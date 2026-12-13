@@ -91,14 +91,33 @@ def anchor_states(decay, value, initial=None):
     return scan(poles, torch.cat((source,source),dim=-1), initial, gain=den.reciprocal(), group=16)
 
 
-def retune_scan(decay, value, query, initial=None):
-    """Read a counterfactual retention shift chosen *after* processing the history."""
-    bank = anchor_states(decay,value,initial)
+def project_anchors(bank,query):
+    """Project the two stored states onto the requested common shift."""
     z,a = query.float(),ANCHOR
     left,right = bank.chunk(2,dim=-1)
     scale = (1+a*a)*math.sqrt(1-a*a)*torch.sqrt(1-z.square())/(1-(a*z).square())
-    read = scale*(.5*(left+right) + (.5/a)*z*(right-left))
-    return read,bank[:, -1].clone()
+    return scale*(.5*(left+right) + (.5/a)*z*(right-left))
+
+
+def retune_scan(decay, value, query, initial=None):
+    """Read a counterfactual retention shift chosen *after* processing the history."""
+    bank = anchor_states(decay,value,initial)
+    return project_anchors(bank,query),bank[:, -1].clone()
+
+
+def exact_last_scan(decay,value,query,initial=None):
+    """Retune the preceding prefix and take the newest step exactly, using the same two states."""
+    f,z = decay.float(),query.float()
+    bank = anchor_states(f,value,initial)
+    start = torch.zeros_like(bank[:,:1]) if initial is None else initial[:,None]
+    previous = torch.cat((start,bank[:,:-1]),dim=1)
+    # Form the gain before multiplying by the input. It is exactly one
+    # at f = z = 1/2, and avoids subtracting an almost-unit pole from one.
+    power = (1-f)*(1+f)*(1-z.square())
+    den = 1-f*z
+    gain = power.clamp_min(1.e-12).sqrt().masked_fill(power==0,0.)/den
+    read = ((f-z)/den)*project_anchors(previous,z)+gain*value.float()
+    return read,bank[:,-1].clone()
 
 
 class Recurrent(nn.Module):

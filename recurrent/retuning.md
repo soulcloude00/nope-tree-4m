@@ -140,6 +140,54 @@ supremum over sequence lengths and unit-energy inputs. The claim is
 restricted to these two independent anchor summaries. There is no
 optimality claim among all possible recurrent architectures.
 
+### Holding the newest input apart
+
+The current projected value is still available when we compute the read.
+[The last-step variant](model.py) projects only the previous bank and
+applies the requested final transition exactly. With the same two stored
+states and $Q_z$ denoting the two-anchor projection, use
+
+$$\widetilde H_{z,t}=f_t(z) Q_z(L_{t-1},R_{t-1})+s_t(z)v_t.$$
+
+The error is $f_t(z) B_2(z) H_z[r^{(2)}]_{t-1}$. In particular the
+operator norm of the error for a fixed last gate $f$ and $|z|\le 1/2$
+is at most $a^2(f+1/2)/(1+f/2)$. The maximum follows because
+$f_t(z)$ is nonnegative and nonincreasing here and the left endpoint
+also maximizes $|B_2|$. For any given final $f$, take the long-prefix
+witness from the preceding sharpness argument at $z=-1/2$ and append
+$v_t=0$. The decoder sees the same earlier summaries and the same newest
+input for opposite witnesses. This attains the bound in the limit.
+Allowing the last gate to equal one leaves the unconditional worst case
+unchanged.
+
+We recorded all channels at all three layers of the frozen seed-37
+two-anchor model on 256 disjoint WikiText-2 validation windows. For each
+query we reconstructed the full FP64 impulse response with the actual
+gates. Each row below pools 73,728 comparisons. RMS errors compare each
+read with full retrospective replay using identical inputs.
+
+| Bytes in prefix | Both anchors through last step | Newest step exact | Lower absolute error |
+|---:|---:|---:|---:|
+| 1 | 0.02527 | 0.00000 | 100.0% |
+| 8 | 0.07332 | 0.05351 | 62.0% |
+| 32 | 0.10421 | 0.07988 | 63.6% |
+| 128 | 0.11636 | 0.09285 | 63.8% |
+| 256 | 0.11827 | 0.09478 | 64.2% |
+
+At byte 256 the RMS error decreased by **19.86%**. Absolute error rose
+in 35.8% of channels. The largest gap between FP32 execution and its
+explicit FP64 projected row was below $1.82\times 10^{-5}$.
+The [archive](results/projection.json) records all window positions
+and the sums of squares. This experiment isolates a scalar read within
+a frozen model. Training with the more accurate read can still yield
+higher language loss.
+
+```sh
+python -m recurrent.projection --checkpoint recurrent/local/retuned.safetensors \
+  --write recurrent/local/projection.json
+python -m recurrent.summarize recurrent/local/projection.json
+```
+
 ## More than two summaries
 
 The two-node construction can be iterated without solving for elliptic

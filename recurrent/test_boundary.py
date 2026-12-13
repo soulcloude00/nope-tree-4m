@@ -280,3 +280,50 @@ def test_kernel_identity_and_sharp_bound_from_inputs_invisible_to_both_summaries
         assert float(v@rhs)==pytest.approx(bound,abs=1e-12)
         read,states = retune_scan(f[None,:,None],v[None,:,None],torch.tensor(z))
         assert states.abs().max()<2e-6 and abs(float(read[0,-1,0]))<2e-6
+
+
+def test_exact_last_step_is_a_free_moving_interpolation_node():
+    from .model import exact_last_scan
+    torch.manual_seed(271)
+    f = .5+.5*torch.rand(3,64,8)
+    f[:,::8] = .5
+    f[:,4::9] = 1.
+    x = torch.randn_like(f)
+    z = torch.rand_like(f)-.5
+    z[:,::8] = .5
+    y,state = exact_last_scan(f,x,z)
+    _,ordinary_state = retune_scan(f,x,z)
+    assert torch.equal(state,ordinary_state)
+    assert torch.equal(y[f==z],x[f==z])
+    for i in range(f.size(1)):
+        # At each time compare with independent full replay at this fixed query.
+        a,q = f[:,i].double(),z[:,i].double()
+        full = _replay(f[:,:i+1],x[:,:i+1],q)[:,-1]
+        if i==0:
+            torch.testing.assert_close(y[:,i].double(),full,rtol=2e-6,atol=2e-6)
+            continue
+        query = q.float()[:,None].expand_as(f[:,:i])
+        proj,_ = retune_scan(f[:,:i],x[:,:i],query)
+        past = _replay(f[:,:i],x[:,:i],q)[:,-1]
+        pole = (a-q)/(1-a*q)
+        error = full-y[:,i].double()
+        torch.testing.assert_close(error,pole*(past-proj[:,-1].double()),rtol=3e-5,atol=3e-6)
+        factor = (q.square()-ANCHOR**2)/(1-ANCHOR**2*q.square())
+        bound = pole*factor.abs()*torch.linalg.vector_norm(x[:,:i].double(),dim=1)
+        assert (error.abs()<=bound+4e-6).all()
+    for position in (1,17,63):
+        first,cache = exact_last_scan(f[:,:position],x[:,:position],z[:,:position])
+        after,end = exact_last_scan(f[:,position:],x[:,position:],z[:,position:],cache)
+        torch.testing.assert_close(torch.cat((first,after),1),y,atol=3e-6,rtol=3e-6)
+        torch.testing.assert_close(end,state,atol=3e-6,rtol=3e-6)
+
+
+def test_last_step_has_finite_gradients_when_the_requested_pole_is_zero():
+    from .model import exact_last_scan
+    f = torch.full((2,97,8),.5,requires_grad=True)
+    z = torch.full_like(f,.5,requires_grad=True)
+    x = torch.randn_like(f,requires_grad=True)
+    val,_ = exact_last_scan(f,x,z)
+    val.sum().backward()
+    assert all(t.grad.isfinite().all() for t in (f,z,x))
+    torch.testing.assert_close(x.grad,torch.ones_like(x))

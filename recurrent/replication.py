@@ -10,13 +10,13 @@ from torch.nn import functional as F
 
 from .data import wikitext
 from .generate import load
-from .model import ByteLM, RADIUS, _carry, anchor_states, lattice_gain
+from .model import ByteLM, RADIUS, _carry, anchor_states, exact_last_scan, lattice_gain
 from .run import fit
 from .stream import PackedReads
 
 
 SEEDS = (37,101,149)
-CONTROLS = ("mean","convex","instant")
+CONTROLS = ("mean","convex","instant","last_step")
 ORIGINAL = ("silu","normalized","retuned")
 EXTERNAL = ("alice29.txt","asyoulik.txt","lcet10.txt","plrabn12.txt")
 
@@ -44,8 +44,9 @@ class ReadControl(torch.nn.Module):
     def forward(self,x,initial):
         v,f,g = self.base.input(x).chunk(3,-1)
         f = .5+.5*torch.sigmoid(f.float()+self.base.bias)
-        if self.method=="instant":
-            y,state = instant_scan(f,v,RADIUS*torch.tanh(g.float()),initial)
+        if self.method in ("instant","last_step"):
+            run = exact_last_scan if self.method=="last_step" else instant_scan
+            y,state = run(f,v,RADIUS*torch.tanh(g.float()),initial)
         else:
             bank = anchor_states(f,v,initial)
             left,right = bank.chunk(2,-1)
@@ -172,7 +173,7 @@ if __name__=="__main__":
     cli.add_argument("--external",type=Path,default=Path("recurrent/local/canterbury"))
     cli.add_argument("--train",choices=CONTROLS,nargs="+",help="Fit separate controls, with no evaluation")
     cli.add_argument("--seeds",type=int,nargs="+",choices=SEEDS,default=SEEDS)
-    cli.add_argument("--controls",action="store_true",help="Also score the three separately trained controls")
+    cli.add_argument("--controls",action="store_true",help="Also score the separately trained controls")
     cli.add_argument("--write",type=Path)
     args = cli.parse_args()
     if len(set(args.seeds))!=len(args.seeds):

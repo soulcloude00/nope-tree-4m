@@ -16,6 +16,8 @@ def summarize(data):
     """Return per-method scores, keeping different tasks and lengths separate."""
     env, rows = data["env"], data["rows"]
     seeds = set(env["seeds"])
+    if env.get("task") == "projection":
+        return summarize_projection(env,rows)
     if env.get("task") == "replication":
         return summarize_replication(env,rows)
     if env.get("task") == "retuning":
@@ -768,12 +770,43 @@ def summarize_frames(env,rows):
     return results
 
 
+def summarize_projection(env,rows):
+    layers,ends = env["layers"],(1,8,32,128,256)
+    _check(env["seeds"]==[61441] and len(env["offsets"])==256 and env["length"]==256
+           and len(env["history"])==len(env["checkpoint"])==64
+           and env["offsets"][0]>=0 and env["offsets"][-1]+256<=env["validation"]["bytes"]
+           and all(y-x>=256 for x,y in zip(env["offsets"],env["offsets"][1:]))
+           and len(rows)==layers*len(ends) and {(r["layer"],r["end"]) for r in rows}==
+           {(j,n) for j in range(layers) for n in ends},"Invalid projection schedule")
+    for r in rows:
+        n = r["channels"]
+        _check(n==env["width"]*256 and r["reference_sq"]>0 and
+               0<=r["improved"]<=n-r["worse"]<=n,"Invalid replay counts")
+        a,b = r["two"],r["last"]
+        for entry in (a,b):
+            _check(0<=entry["operator_sq"]<=entry["bound_sq"]+1e-8 and
+                   0<=entry["bound_sq"]<=n*.127017**2 and 0<=entry["error_sq"]<math.inf and
+                   0<=entry["fp32"]<.01, "Projection disagrees with the bound or explicit replay")
+        _check(b["bound_sq"]<=a["bound_sq"] and
+               (r["end"]!=1 or b["error_sq"]==b["operator_sq"]==0),"Invalid last-step estimate")
+    result = {}
+    for end in ends:
+        group = [r for r in rows if r["end"]==end]
+        size = sum(r["channels"] for r in group)
+        entry = result[str(end)] = dict(channels=size,improved=sum(r["improved"] for r in group),
+                                        worse=sum(r["worse"] for r in group))
+        for method in ("two","last"):
+            entry[method] = {name:math.sqrt(sum(x[method][name+"_sq"] for x in group)/size)
+                             for name in ("error","operator","bound")}
+    return result
+
+
 def summarize_replication(env,rows):
     seeds,methods = env["seeds"],env["methods"]
     base = ["silu","normalized","retuned"]
     docs = {"alice29.txt","asyoulik.txt","lcet10.txt","plrabn12.txt"}
     _check(seeds==[37,101,149] and [r["seed"] for r in rows]==seeds and
-           methods in (base,base+["mean","convex","instant"]) and env["threads"]==1 and
+           methods in (base,base+["mean","convex","instant","last_step"]) and env["threads"]==1 and
            set(env["external"])==docs and len(env["library"])==64,
            "Incomplete replication design")
     splits = {**env["external"],"test":env["corpus"]["test"],"no_tree":env["corpus"]["test"],
