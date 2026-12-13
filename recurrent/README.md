@@ -19,6 +19,12 @@ answers with and without a marked question boundary. A separate word
 lookup returns the selected line and can abstain. Both controls help
 distinguish a correct copy from a learned response to new wording.
 
+The [online question experiment](frames.md) uses earlier unlabeled
+questions in the same list. It preserves the original reader's familiar
+answers, reaches 94.4% on three alternate names and shows where spelling
+alone can do as well or better. Open the exported page at `#alignment`
+to try changing the earlier questions.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.

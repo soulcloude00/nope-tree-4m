@@ -194,3 +194,43 @@ def test_exact_long_questions_reproduce_source_offsets_and_all_controls():
     assert totals["last16"]["correct"]==30
     assert totals["mixed"]["correct"]==totals["mixture"]["correct"]==1
     assert all(totals[k]["correct"]==0 for k in ("model","prompt","extended","cursor"))
+
+
+def test_large_continuations_reuse_original_checkpoints_and_every_input():
+    old,new = archive("scaling"),archive("continuations_large")
+    assert old["env"]["corpus"]==new["env"]["corpus"]
+    assert len(summarize(new))==3
+    gains = {"boundary":14991,"signed":14777,"two_rate":19728}
+    for row in new["rows"]:
+        prev, = [r for r in old["rows"] if r["training"]==row["training"]]
+        name = row["training"].get("readout",row["training"]["model"])
+        for split in ("validation","test"):
+            assert prev[split]["targets"]==row[split]["targets"]
+            scores = row[split]["scores"]
+            for m in ("base","fixed","adaptive"):
+                for k in ("bpb","correct"):
+                    assert scores[m][k]==prev[split]["scores"][m][k]
+            assert scores["mixture"]["bpb"]<scores["information"]["bpb"]<scores["length"]["bpb"]
+        assert scores["mixture"]["correct"]-scores["base"]["correct"]==gains.pop(name)
+    assert not gains
+
+
+def test_certified_quotes_reproduce_the_same_history_schedule_and_answer_hashes():
+    from .quotes import windows
+    data = archive("quotes")
+    env = data["env"]
+    scores = summarize(data)
+    inputs = {p["name"]:dict(bytes=p["bytes"],sha256=p["sha256"]) for p in env["parts"]}
+    prior = archive("calgary")
+    corpus = {**prior["env"]["corpus"],**prior["env"]["external"]}
+    assert all(corpus[name]==item for name,item in inputs.items())
+    assert env["checkpoint"] in {r["training"]["sha256"] for r in prior["rows"]}
+    assert list(windows(env["bytes"],env["seeds"][0]))==[
+        (r["start"],r["width"],r["count"]) for r in data["rows"]]
+    assert sum(x["correct"] for x in scores.values())==60
+    assert sum(x["literal"] for x in scores.values())==71
+    assert sum(x["skipped"] for x in scores.values())==6247
+    assert sum(x["calls"] for x in scores.values())==7800
+    data["rows"][0]["shortcut"]["sha256"] = "e"*64
+    with pytest.raises(ValueError,match="greedy"):
+        summarize(data)

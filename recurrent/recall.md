@@ -3,8 +3,9 @@
 A correct answer can come from generation, substring lookup or extraction.
 Each needs its own control. We count an answer only when every requested
 byte agrees with the most recent assignment. A separate word retrieval
-test also requires the correct source offset. All histories here are
-synthetic and contain **4,000,000 bytes** each. Qwen and Gemma use a
+test also requires the correct source offset. The record histories are
+synthetic. A separate quotation test uses real text. Both use
+**4,000,000 bytes** per history. Qwen and Gemma use a
 different unit and different models.
 
 ## Following one verified source
@@ -303,6 +304,84 @@ role can break the method. It does not explain the neural model's output
 and cannot be counted as success on the [unfamiliar field-name
 experiment](README.md#transferring-unfamiliar-field-names).
 
+## When can a greedy answer skip the remaining neural calls?
+
+Suppose a verified source covers all bytes since a marked prompt began.
+It predicts one next byte $c$. With copy mass $m$ and underlying
+distribution $p$, its probability is $m+(1-m)p(c)$. If $m>1/2$, $c$
+must win against every alternative, regardless of the model logits.
+
+For a bank with posterior random copy weight $A$ (including the atom
+at zero), a hit multiplies the weight of each $a$ by $1+ka$, where
+$k=1/p(c)-1\ge0$. Consequently
+
+$$
+E_{\mathrm{hit}}[A]-E[A] =
+\frac{k\,\mathrm{Var}(A)}{1+kE[A]}\ge0 .
+$$
+
+The prompt bank uses the streaming predictor as its baseline. Both
+that bank and any global bank updated along a run of hits obey the same
+monotonicity argument. Let $\ell$ denote the prompt mean and $g$ the
+global mean for the current length and neural confidence. The total
+copy mass is $\ell+(1-\ell)g$. We check a conservative floor of 0.51
+using either $\ell$ alone or every possible global confidence bin at
+every length still needed. This avoids predicting future neural scores.
+
+The [implementation](continuation.cpp) also verifies geometric conditions.
+
+* The source and the requested bytes must precede the prompt. The
+  advancing match must cover the full prompt through the last decision
+  without exceeding the history horizon or extension cap.
+* Below 64 matching bytes it must be possible to find the current
+  source within the 24 probes. This proves all more recent tied sources
+  have been considered. Any future, newer full match would imply a newer
+  full match now by deleting the same number of final bytes. Once the
+  span reaches 64 the advancing source becomes longer than any fresh
+  probe at the next step.
+* Check the first greedy byte against the computed scores. If any check
+  fails, continue ordinary decoding. The monotonicity proof assumes
+  exact arithmetic and finite logits. The margin helps with rounding.
+
+The shortcut returns a **terminal greedy suffix**. It has no sampling
+guarantee and does not advance the model through skipped bytes. To
+continue from that answer, feed them back or run ordinary decoding.
+
+### Held-out prose
+
+The [72 paired trials](results/quotes.json) use one four-million-byte
+history made from WikiText-2 validation and test, Calgary book1, book2
+and part of news. Eight stratified random positions per cue length
+(16, 64, 256 bytes) and answer length were fixed without inspecting the
+text. We compare the ordinary and shortcut outputs at each position
+in alternating order, with a shared resident prefix, including prompt
+processing and rollback. A literal control takes the bytes after the
+last exact occurrence of the cue. Success means matching the original
+continuation at the sampled position, even if the cue occurs elsewhere.
+
+| Answer bytes | Correct, either decoder | Literal | Skipped neural calls | Median paired wall speedup |
+|---|---:|---:|---:|---:|
+| 8 | 19/24 | 23/24 | 116/168 | 1.16× |
+| 64 | 22/24 | 24/24 | 1,332/1,512 | 4.47× |
+| 256 | 19/24 | 24/24 | 4,799/6,120 | 6.80× |
+| All | 60/72 | 71/72 | 6,247/7,800 | 3.23× |
+
+Every paired output was identical. At least one call was skipped in
+58 trials. Wall time improved in 62 trials, with a ratio of total times
+of 3.20×. Median paired thread CPU speedup was 2.93×. Eight-byte
+requests sometimes slowed down. The initial history took 174.32 seconds
+on a shared CPU using the native FP32 360,960-parameter model. These
+paired times exclude that work. This measures quotation with an exact
+source, where even literal search gets more original continuations
+right. It gives no speed guarantee on new prose.
+
+Use the [Calgary inputs](scaling.md) and the native library for this test.
+
+```sh
+VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 python -m recurrent.quotes \
+  --library recurrent/local/memory.so --write recurrent/local/quotes.json
+```
+
 ## Reproduction
 
 Use the CPU checkpoint and compiled library in the [setup](scaling.md#reproduction).
@@ -317,6 +396,7 @@ python -m recurrent.term_eval --write recurrent/local/terms.json
 To try a question after a byte history, use a local file and supply the
 literal cue separately. No delimiter is inserted. The model processes the
 history in chunks of 2,048 bytes. This command uses greedy decoding.
+Add `--certify` to enable the terminal shortcut described above.
 
 ```sh
 python -m recurrent.generate --continuation cursor --library recurrent/local/memory.so \

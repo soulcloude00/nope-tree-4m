@@ -14,10 +14,12 @@ from .posterior import Continuation
 
 @torch.inference_mode()
 def generate(model, prompt, count=160, *, temperature=.8, seed=37, library=None, mix=False, adapt=False,
-             continuation=None, history=None, native=False):
+             continuation=None, history=None, native=False, certify=False):
     """Sample exactly count bytes. A zero temperature selects the greedy continuation."""
     if not isinstance(prompt, bytes) or not prompt or type(count) is not int or count < 1 or temperature < 0 or not math.isfinite(temperature):
         raise ValueError("Expected prompt bytes, a positive length and a finite nonnegative temperature")
+    if certify and (temperature or continuation!="cursor" or history is None):
+        raise ValueError("Certified completion needs greedy decoding, a history and cursor memory")
     stream = Stream(model, library=library, adapt=adapt, continuation=continuation, native=native)
     if history is not None:
         with Path(history).open("rb") as handle:
@@ -30,6 +32,10 @@ def generate(model, prompt, count=160, *, temperature=.8, seed=37, library=None,
         scores = stream.feed(prompt[i:i+2048], mix=mix)
     result = bytearray()
     for i in range(count):
+        if certify and count-i>1:
+            tail = stream.continuation.certified_tail(count-i)
+            if tail and tail[0]==int(scores.argmax()):
+                return bytes(result)+tail
         if temperature:
             p = ((scores-scores.max())/temperature).softmax(-1)
             byte = int(torch.multinomial(p, 1, generator=rng))
@@ -109,6 +115,7 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=Path, default=Path("recurrent/local/wiki37.safetensors"))
     parser.add_argument("--library", type=Path, help="Optional local build of reader.cpp")
     parser.add_argument("--native", action="store_true", help="Use the optional CPU inference.cpp evaluator")
+    parser.add_argument("--certify", action="store_true", help="Stop greedy evaluation when the remaining bytes are forced")
     parser.add_argument("--continuation", choices=Continuation.MODES,
                         help="Use bounded suffix predictions from continuation.cpp and --library")
     parser.add_argument("--train", action="store_true", help="Train from scratch and save before sampling")
@@ -143,6 +150,7 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     sample = generate(load(args.checkpoint), args.prompt.encode(), args.bytes,
                       temperature=args.temperature, seed=args.seed, library=args.library, mix=args.mix,
-                      adapt=args.adapt, continuation=args.continuation, history=args.history, native=args.native)
+                      adapt=args.adapt, continuation=args.continuation, history=args.history, native=args.native,
+                      certify=args.certify)
     print(json.dumps(dict(continuation=sample.decode(errors="replace"), bytes=len(sample),
                           sha256=hashlib.sha256(sample).hexdigest())))

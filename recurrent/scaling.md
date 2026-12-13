@@ -485,6 +485,29 @@ For greedy generation from a stored prefix, see [following a single
 verified source](recall.md). That comparison includes revised values,
 changed wording, full literal search and the cost of reusing history.
 
+### Multiple matches through 100 million parameters
+
+We applied the same three rules to the [retained L4 checkpoints](results/continuations_large.json)
+using FP32 on CPU. The model files, test streams and single-candidate
+scores match [the earlier scale comparison](results/scaling.json).
+The multiple-match rules start with the original neural predictions.
+The combined validation and all test losses are bits per byte.
+
+| Readout | Combined validation | Raw test | Length | Information | Combined | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two memory lengths, 11M | 1.48368 | 1.54684 | 1.47850 | 1.47641 | **1.47635** | 28,809 | 13,818 |
+| Signed, 11M | 1.48791 | 1.55554 | 1.48372 | 1.48183 | **1.48177** | 28,346 | 13,569 |
+| Two-rate, 100M | 1.53213 | 1.61079 | 1.52787 | 1.52573 | **1.52557** | 37,164 | 17,436 |
+
+The gain and loss counts compare top predictions for the combined
+and original models on the same 1,287,655 targets. The 11M two-length
+model improved from 890,099 to 905,090 correct answers. Information
+weighting on its own had **56 more correct** than the combination.
+The 100M model improved from 876,940 to 896,668. This gain is larger
+but still leaves it behind the smaller network. Architecture and scale
+both change in that comparison. The multiple-match improvement survives
+at this training budget, with no basis for extrapolating a scaling law.
+
 ## How well does the memory transfer to other files?
 
 The [Canterbury](results/canterbury.json) and [Calgary](results/calgary.json)

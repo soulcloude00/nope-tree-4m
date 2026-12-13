@@ -34,6 +34,9 @@ Transformer processed the test stream in 4.06 seconds versus 4.77 for
 recurrence. A 100M grouped model still trailed the 11M recurrent model
 on loss at this training budget. A separate multiple-match memory improved
 both small models, reaching 1.646 for recurrence and 1.688 for attention.
+On the [retained larger checkpoints](recurrent/scaling.md#multiple-matches-through-100-million-parameters),
+the same memory lowered loss from 1.547 to 1.476 for an 11M model
+and from 1.611 to 1.526 for the 100M model.
 
 **Try the attention-free model.** The [local demo](recurrent/README.md#try-a-local-continuation)
 generates text without a GPU. With three four-million-byte histories,
@@ -54,6 +57,14 @@ on the three alternate names, but just **64.7%** also used the intended
 word and field. Letters alone achieved 66.0% on that stricter check.
 With nine names starting with different letters, accuracy fell from 35.1%
 to 27.9%, and just 2.7% passed the stricter check.
+
+[Earlier questions in the same session](recurrent/frames.md) raised
+accuracy on the three alternate names to 94.4%, with 90.7% passing the
+stricter check. Spelling alone tied those scores. With nine different
+initials the combined rule fell back to the original 35.1%. On a separate
+[quotation test](recurrent/recall.md#held-out-prose), skipping greedy
+steps with a forced winner preserved all 72 generated answers and cut
+median paired response time by a factor of 3.23 on a resident history.
 
 ## Core Idea
 

@@ -204,14 +204,20 @@ def lexical(lines, *, aliases=False):
     return result
 
 
-def predict(reader, statements, questions):
-    """Index completed two-number lines. Read out a stored byte string for each one-number query."""
+def index_records(reader, statements):
+    """Index completed two-number lines, overwriting any older assignment."""
     memory = {}
     labels = reader(statements)
     for line, (field, index) in zip(statements, labels, strict=True):
         if field is not None:
             numbers = NUMBER.findall(line)
             memory[numbers[index], field] = numbers[1-index]
+    return memory
+
+
+def predict(reader, statements, questions):
+    """Read out a stored byte string for each one-number query."""
+    memory = index_records(reader, statements)
     queries = reader([query for query, _ in questions])
     return [memory.get((NUMBER.search(q)[0], slot)) for (q, _),(slot, _) in zip(questions, queries, strict=True)]
 

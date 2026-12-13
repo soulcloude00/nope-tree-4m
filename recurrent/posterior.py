@@ -130,6 +130,25 @@ class Continuation:
         start.argtypes, start.restype = (ctypes.c_void_p,ctypes.c_int,ctypes.c_int), None
         start(self._handle, int(extend), int(adapt))
 
+    def certified_tail(self, count):
+        """A terminal greedy answer, or None to continue evaluating normally.
+
+        This is a read-only shortcut. To reuse the state after the answer, feed
+        the returned bytes back. The claim is for greedy output, never sampling.
+        """
+        if type(count) is not int or not 1<=count<2**32:
+            raise ValueError("Expected a positive byte count smaller than 2^32")
+        if self.mode!="cursor" or not hasattr(self._lib,"continuation_certified"):
+            return None
+        import ctypes
+        fn = self._lib.continuation_certified
+        fn.argtypes = (ctypes.c_void_p,ctypes.c_void_p,ctypes.c_size_t)
+        fn.restype = ctypes.c_size_t
+        if fn(self._handle,None,count)!=count:
+            return None
+        buf = ctypes.create_string_buffer(count)
+        return buf.raw if fn(self._handle,buf,count)==count else None
+
     @torch.no_grad()
     def apply(self, data, scores, *, controls=False):
         """Return the chosen logits or all distributions from a shared lookup."""

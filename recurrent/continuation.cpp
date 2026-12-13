@@ -273,6 +273,40 @@ void continuation_prompt_v2(Continuation *state, int extend, int adapt) {
     state->span = 0;
 }
 
+// A complete source has copy mass at least local.mean. Conditional on a
+// hit every positive copy strength gets relatively more posterior weight.
+// No future neural probabilities are needed if that lower bound exceeds 1/2
+// and the same source is guaranteed to stay active through the final byte.
+std::size_t continuation_certified(const Continuation *s, Byte *out, std::size_t count) {
+    if (!s || !s->covers_prompt() || !count) return 0;
+    const Pos gap = s->end - s->leader;
+    const Pos cap = std::min(s->horizon-gap, Pos(s->span_limit));
+    if (Pos(s->span)>cap) return 0;
+    const Pos room = std::min(cap-Pos(s->span)+1,s->origin-s->leader);
+    if (count>room || count>std::numeric_limits<Pos>::max()-s->end+std::size_t(1)) return 0;
+    // Each global bank used during a run of hits also has nondecreasing
+    // mean. Check all possible neural confidence bins before skipping.
+    if (!(s->local.mean >= .51)) {
+        for (int depth=band(s->span); depth<=band(s->span+int(count)-1); ++depth)
+            for (int b=3*depth; b<3*depth+3; ++b) {
+                const double m = s->tracking[b].mean;
+                if (!(m+(1-m)*s->local.mean >= .51)) return 0;
+            }
+    }
+    if (s->span < MaxContext && count>1) {
+        // Prove all newer locations were checked. A longer matching run
+        // from a newer source would imply a newer full match already.
+        Pos p = s->head[s->bucket()];
+        int examined = 0;
+        while (p>s->leader && ++examined<MaxCandidates) p = s->previous[p%s->horizon];
+        if (p!=s->leader) return 0;
+    }
+    if (out) {
+        for (std::size_t j=0; j<count; ++j) out[j] = s->text[(s->leader+j)%s->horizon];
+    }
+    return count;
+}
+
 std::size_t continuation_storage(const Continuation *state) {
     return sizeof(Continuation) + state->text.capacity() +
            sizeof(Pos) * (state->previous.capacity() + state->head.capacity());

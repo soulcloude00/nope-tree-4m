@@ -331,6 +331,98 @@ class Continuations {
   }
 }
 
+function wordScores(weights, schema, word) {
+  const net = new ByteModel(weights, false);
+  const sum = new Float64Array(net.width);
+  let first;
+  const bytes = new TextEncoder().encode(" " + word);
+  for (let i = 0; i < bytes.length; i++) {
+    const h = net.feed(bytes[i], false, true);
+    if (i === 1) first = h;
+    for (let j = 0; j < sum.length; j++) sum[j] += h[j];
+  }
+  const unit = a => {
+    const scale = Math.SQRT1_2 / Math.max(1e-12, Math.hypot(...a));
+    return Array.from(a, v => v * scale);
+  };
+  const v = unit(first).concat(unit(sum));
+  return schema.directions.map(row=>row.reduce((s,w,j)=>s+w*v[j],0));
+}
+
+// Three known fields, 256 recent frames, one independent replay per lookup.
+// Earlier questions contain no labels or answers. Preserve the original reader on uncertainty.
+function linkedField(weights, schema, question, previous, lines, entries, original) {
+  const prior = previous.split(/\r?\n/).filter(s=>s.trim());
+  if (prior.length>24) throw Error("Use up to 24 earlier questions.");
+  const frames = new Map();
+  let current;
+  for (const raw of [...prior,question]) {
+    current = [];
+    if ((raw.match(/[0-9]+/g)||[]).length!==1) throw Error("Use one station number per earlier question.");
+    const q = raw.trim().toLowerCase().replace(/[0-9]+/g,"0");
+    if (new TextEncoder().encode(q).length>256) throw Error("Use at most 256 bytes per question.");
+    const terms = [...q.matchAll(/[a-z]+/g)];
+    if (terms.some(t=>schema.names.includes(t[0]))) continue;
+    for (const t of terms) {
+      if (schema.shared.includes(t[0])) continue;
+      const key = JSON.stringify([q.slice(0,t.index),q.slice(t.index+t[0].length)]);
+      const words = frames.get(key) || new Set();
+      frames.delete(key);
+      frames.set(key,words);
+      if (frames.size>256) frames.delete(frames.keys().next().value);
+      if (words.size<4) words.add(t[0]);
+      if (words.size<=3) current.push(t[0]);
+    }
+  }
+  const edges = Array.from(frames.values()).filter(set=>set.size>1);
+  const options = [];
+  for (const word of current) {
+    const component = new Set([word]);
+    const touches = edge=>Array.from(edge).some(w=>component.has(w));
+    for (let k=0;k<3;k++) {
+      const size = component.size;
+      for (const edge of edges.filter(touches)) for (const member of edge) component.add(member);
+      if (component.size===size || component.size>3) break;
+    }
+    if (component.size===3 && edges.filter(touches).length>=2) options.push([word,[...component].sort()]);
+  }
+  if (options.length!==1) return;
+  const [[word,words]] = options, i = words.indexOf(word);
+  const maps = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  function mapping(matrix) {
+    const values = maps.map(p=>p.reduce((v,c,j)=>v+matrix[j][c],0));
+    const best = Math.max(...values), pick = values.indexOf(best);
+    return pick===values.lastIndexOf(best) ? pick : -1;
+  }
+  const letters = w=>{
+    const counts = new Float64Array(128);
+    for (const c of " "+w) counts[c.charCodeAt(0)]++;
+    const norm = Math.hypot(...counts);
+    return counts.map(x=>x/norm);
+  };
+  const spelling = words.map(w=>schema.names.map(f=>{
+    const a=letters(w), b=letters(f);
+    return .5*((w[0]===f[0] ? 1 : 0)+a.reduce((r,x,j)=>r+x*b[j],0));
+  }));
+  const neural = words.map(w=>wordScores(weights,schema,w));
+  const pick = mapping(neural);
+  if (pick<0 || pick!==mapping(spelling)) return;
+  const slot = maps[pick][i], field = schema.fields[slot];
+  if (![neural,spelling].some(m=>m[i][slot]===Math.max(...m[i]) &&
+        m[i].indexOf(m[i][slot])===m[i].lastIndexOf(m[i][slot]))) return;
+  let expected, stored;
+  lines.forEach((line,j)=>{
+    const keys = new Set((line.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>schema.names.includes(w)));
+    const [a,b] = line.match(/[0-9]+/g);
+    if (keys.size===1 && keys.has(schema.names[slot])) {
+      if (a===original.id) expected=b;
+      if (b===original.id) expected=a;
+    }
+    if (entries[j].id===original.id && entries[j].field===field) stored=entries[j].code;
+  });
+  if (stored && stored===expected) return {word, field};
+}
+
 function transferField(weights, schema, line, external) {
   const words = line.toLowerCase().match(/[a-z]+/g) || [];
   if (words.some(w => schema.names.includes(w))) return;
@@ -347,22 +439,7 @@ function transferField(weights, schema, line, external) {
       }
       continue;
     }
-    const net = new ByteModel(weights, false);
-    const sum = new Float64Array(net.width);
-    let first;
-    const bytes = new TextEncoder().encode(" " + word);
-    for (let i = 0; i < bytes.length; i++) {
-      const h = net.feed(bytes[i], false, true);
-      if (i === 1) first = h;
-      for (let j = 0; j < sum.length; j++) sum[j] += h[j];
-    }
-    const unit = a => {
-      const scale = Math.SQRT1_2 / Math.max(1e-12, Math.hypot(...a));
-      return Array.from(a, v => v * scale);
-    };
-    const v = unit(first).concat(unit(sum));
-    schema.directions.forEach((row, i) => {
-      const similarity = row.reduce((s,w,j) => s + w*v[j], 0);
+    wordScores(weights,schema,word).forEach((similarity, i) => {
       if (similarity > best) {
         best = similarity;
         match = {word, field:schema.fields[i]};
@@ -433,7 +510,7 @@ function classify(reader, line, query) {
   const which = !query && scores[3] < 0 ? 1 : 0;
   return {id:nums[which], field, code:nums[1 - which]};
 }
-function lookup(reader, statements, question, schema, encoder, external, method) {
+function lookup(reader, statements, question, schema, encoder, external, method, previous="") {
   const lines = statements.split(/\r?\n/).filter(s => s.trim());
   if (!lines.length || lines.length > 24) throw Error("Use between 1 and 24 records.");
   const entries = lines.map(s => classify(reader, s, false));
@@ -441,6 +518,8 @@ function lookup(reader, statements, question, schema, encoder, external, method)
   const results = {reader:original};
   if (schema) {
     results.byte = transferField(encoder, schema, question) || original;
+    if (method==="linked" && schema.names.length===3)
+      results.linked = linkedField(encoder,schema,question,previous,lines,entries,original) || original;
     if (external) results.glove = transferField(encoder, schema, question, external) || original;
   }
   const choices = {};
@@ -471,7 +550,7 @@ self.onmessage = event => {
       self.postMessage({ready: true});
     } else if (event.data.question !== undefined) {
       try {
-        self.postMessage({lookup:lookup(reader, event.data.records, event.data.question, schema, weights, external, event.data.method)});
+        self.postMessage({lookup:lookup(reader, event.data.records, event.data.question, schema, weights, external, event.data.method, event.data.previous)});
       } catch (error) {
         self.postMessage({invalid:error.message});
       }

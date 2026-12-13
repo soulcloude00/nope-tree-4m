@@ -363,3 +363,104 @@ def test_empty_trials_can_be_reused_with_no_new_state(library):
     with stream.trial(1):
         pass
     torch.testing.assert_close(stream.feed(b"abc123"),Stream(net).feed(b"abc123"))
+
+
+def test_certified_completion_matches_all_logits_even_against_strong_counterpredictions(library):
+    import random
+    rng = random.Random(2111)
+    seen = 0
+    for i in range(60):
+        width = (9,17,33,63,64,65,132,256)[i%8]
+        count = (8,32,97)[i%3]
+        question = rng.randbytes(width)
+        answer = rng.randbytes(count)
+        text = rng.randbytes(56)+question+rng.randbytes(count)+rng.randbytes(46)+question+answer
+        horizon = len(text)+len(question)+count
+        mem = Continuation(library,horizon,mode="cursor")
+        assert mem.certified_tail(1) is None
+        mem.apply(text,torch.zeros(len(text),256))
+        mem.start_prompt()
+        scores = mem.apply(question,torch.zeros(len(question),256))[-1]
+        tail = mem.certified_tail(count)
+        if tail is None:
+            continue
+        seen += 1
+        assert mem.certified_tail(count)==tail==answer
+        assert mem.end==len(text)+width
+        assert int(scores.argmax())==answer[0]
+        # The bound is independent of future network probabilities. Try
+        # to make every other symbol the winner by an overwhelming margin.
+        future = torch.full((count-1,256),-85.)
+        for j,c in enumerate(answer[1:]):
+            future[j,c^255] = 85.
+        result = mem.apply(answer[:-1],future)
+        assert bytes(result.argmax(1).tolist())==answer[1:]
+    assert seen>=40
+
+
+def test_certificate_respects_prompt_origin_source_end_and_ring_horizon(library):
+    question = b"The designated key for the latest assembly number is "
+    suffix = bytes(range(40))
+    history = question+suffix
+    horizon = len(history)+len(question)+3
+    mem = Continuation(library,horizon,mode="cursor")
+    mem.apply(history,torch.zeros(len(history),256))
+    old = copy(mem)
+    mem.start_prompt()
+    mem.apply(question,torch.zeros(len(question),256))
+    assert mem.certified_tail(4)==suffix[:4]
+    assert mem.certified_tail(5) is None
+    assert mem.certified_tail(2**32-1) is None
+    for n in (0,-1,2**32,False):
+        with pytest.raises(ValueError):
+            mem.certified_tail(n)
+    old.start_prompt(adapt=False)
+    old.apply(question,torch.zeros(len(question),256))
+    assert old.certified_tail(1) is None
+    full = Continuation(library,4096,mode="cursor")
+    full.apply(history,torch.zeros(len(history),256))
+    full.start_prompt()
+    full.apply(question,torch.zeros(len(question),256))
+    assert full.certified_tail(40)==suffix
+    assert full.certified_tail(41) is None
+    full.apply(b"x",torch.zeros(1,256))
+    assert full.certified_tail(1) is None
+
+
+def test_shortcut_refuses_ambiguous_evicted_sources_and_caps(library):
+    question = b"This is a long and unambiguous record heading ABcd"
+    history = question+b"0123456789"+b"xABcd!"*60
+    cursor = Continuation(library,4096,mode="cursor")
+    cursor.apply(history,torch.zeros(len(history),256))
+    cursor.start_prompt()
+    cursor.apply(question,torch.zeros(len(question),256))
+    # The cursor has a valid source, but 24 probes cannot establish uniqueness.
+    assert cursor.certified_tail(1)==b"0"
+    assert cursor.certified_tail(2) is None
+    capped = Continuation(library,4096,mode="cursor")
+    capped.apply(history,torch.zeros(len(history),256))
+    capped.start_prompt(extend=False)
+    capped.apply(question[:-4],torch.zeros(len(question)-4,256))
+    assert capped.certified_tail(64) is None
+
+
+def test_generator_fast_exit_matches_normal_execution_and_refuses_sampling(library,tmp_path):
+    from .generate import generate
+    torch.manual_seed(101)
+    model = ByteLM("recurrent_tree",32,1).eval()
+    cue = b"Identifier for a long record with a definite and verifiable beginning "
+    expected = b"0123456789ab"*4
+    log = tmp_path/"log"
+    log.write_bytes(cue+expected)
+    args = dict(temperature=0,library=library,continuation="cursor",history=log)
+    whole = generate(model,cue,len(expected),**args)
+    calls = []
+    handle = model.head.register_forward_hook(lambda *a:calls.append(1))
+    try:
+        fast = generate(model,cue,len(expected),certify=True,**args)
+    finally:
+        handle.remove()
+    assert whole==fast==expected and len(calls)<len(expected)+1
+    for change in (dict(temperature=.5),dict(continuation="mixture"),dict(history=None)):
+        with pytest.raises(ValueError,match="greedy"):
+            generate(model,cue,8,certify=True,**(args|change))

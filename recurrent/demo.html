@@ -149,6 +149,16 @@ The registry code 0458 belongs to station 578921.</textarea>
 <div id="transferControl" hidden>
 <label for="transfer">How to match unfamiliar words</label>
 <select id="transfer"><option value="reader">Original reader</option><option value="byte" selected>Byte model</option></select>
+<div id="questionHistory" hidden>
+<label for="earlier">Earlier questions</label>
+<p class="clarify">One per line, without answers. Try clearing the earlier questions to see when the reader falls back.</p>
+<textarea id="earlier" rows="5" maxlength="6144" spellcheck="false">What is the registration code for station 578921?
+What is the shipment code for station 578921?
+What is the admission code for station 330126?
+Can you read the registration entry at station 578921?
+Can you read the admission entry at station 330126?</textarea>
+<p class="clarify">The reader checks which words change in the same position across question forms. It changes an answer only when the byte model, spelling and a stored record support the change.</p>
+</div>
 </div>
 </section>
 <section class="row recordOut" aria-live="polite">
@@ -180,7 +190,8 @@ const el = id => document.getElementById(id);
 let worker, active, ready = false;
 const included = el("reader").textContent.trim(), schema = __VOCAB__, calibration = __FILTER__;
 const vocab = el("vectors").textContent;
-const names = {reader:"Original", byte:"Byte model", glove:"GloVe"};
+const names = {reader:"Original", byte:"Byte model", glove:"GloVe", linked:"Earlier questions"};
+if (schema?.names.length===3) el("transfer").add(new Option("Use earlier questions", "linked"));
 el("transferControl").hidden = el("transferNote").hidden = !schema;
 if (vocab !== "null") {
   el("transfer").add(new Option("GloVe · external word vectors", "glove", true, true));
@@ -189,9 +200,10 @@ if (vocab !== "null") {
 el("transfer").onchange = () => findCode();
 if (included) el("modes").hidden = false;
 function findCode() {
+  el("questionHistory").hidden = el("transfer").value!=="linked";
   el("read").disabled = true;
   worker.postMessage({records:el("records").value, question:el("question").value,
-                      method:el("transfer").value});
+                      previous:el("earlier").value, method:el("transfer").value});
 }
 function displayRecords(data) {
   el("predictions").replaceChildren();
@@ -220,6 +232,7 @@ function displayRecords(data) {
   el("found").textContent = found < 0 ? "No match" : entries[found].code;
   el("where").textContent = query.field + " · station " + query.id + (found < 0 ? "" : " · record " + (found+1));
   if (query.word) el("where").textContent += " · matched “" + query.word + "”";
+  else if (el("transfer").value==="linked") el("where").textContent += " · original reader";
   entries.forEach(({id, code, field}, i) => {
     const row = document.createElement("div");
     row.className = "item" + (i === found ? " hit" : "");
@@ -348,7 +361,11 @@ try {
     if (data.error) return fail(data.error);
     if (data.ready) {
       URL.revokeObjectURL(url); ready = true; check();
-      if (included && location.hash === "#records") {
+      if (included && (location.hash === "#records" || location.hash === "#alignment")) {
+        if (location.hash === "#alignment" && schema?.names.length===3) {
+          el("transfer").value = "linked";
+          el("question").value = "Can you read the shipment entry at station 578921?";
+        }
         el("status").textContent = "Running offline";
         el("note").textContent = "Select Generate to try the model.";
         showRecords(true);

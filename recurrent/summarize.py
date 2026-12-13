@@ -24,6 +24,10 @@ def summarize(data):
         return summarize_scaling(env, rows)
     if env.get("task") in ("rate_ablation","readout_ablation"):
         return summarize_rate(env, rows)
+    if env.get("task") == "quotes":
+        return summarize_quotes(env,rows)
+    if env.get("task") == "frames":
+        return summarize_frames(env,rows)
     if env.get("task") == "transfer_scale":
         return summarize_transfer_scale(env, rows)
     if env.get("task") == "transfer":
@@ -613,6 +617,81 @@ def summarize_stream(env, rows, probes):
                     counts["correct"] += 1
                     counts["updated_correct"] += int(len(r["records"]) > 1)
     return result
+
+
+def summarize_quotes(env,rows):
+    _check(env["bytes"]==4_000_000 and env["threads"]["torch"]==1 and env["prefix_seconds"]>0 and
+           env["seeds"]==[88471] and len(env["history"])==len(env["checkpoint"])==64 and
+           len(rows)==len({row["start"] for row in rows})==72 and
+           [p["name"] for p in env["parts"]]==["validation","test","book1","book2","news"],
+           "Incomplete quote histories")
+    report = {}
+    for width in (16,64,256):
+        for count in (8,64,256):
+            subset = [r for r in rows if (r["width"],r["count"])==(width,count)]
+            _check(len(subset)==8 and [x["certify_first"] for x in subset]==[True,False]*4,
+                   "Unpaired quote prompts")
+            for r in subset:
+                a,b = r["ordinary"],r["shortcut"]
+                _check(0<=r["start"]<=r["source"]<=env["bytes"]-width and
+                       r["start"]+width+count<=env["bytes"] and
+                       a["skipped"]==0 and 0<=b["skipped"]<count and
+                       len(r["literal"])==len(r["expected"])==len(a["sha256"])==64 and
+                       (r["source"]!=r["start"] or r["expected"]==r["literal"]) and
+                       a["sha256"]==b["sha256"] and all(0<x[k]<math.inf for k in ("cpu_ns","wall_ns")
+                                                       for x in (a,b)), "Invalid greedy comparison")
+            entry = report[f"{width}/{count}"] = dict(
+                correct=sum(r["expected"]==r["ordinary"]["sha256"] for r in subset),
+                literal=sum(r["expected"]==r["literal"] for r in subset),
+                skipped=sum(r["shortcut"]["skipped"] for r in subset), calls=8*(count-1))
+            for k in ("cpu_ns","wall_ns"):
+                values = [(r["ordinary"][k],r["shortcut"][k]) for r in subset]
+                entry[k.removesuffix("_ns")] = dict(ordinary_ms=median(a for a,_ in values)/1e6,
+                    shortcut_ms=median(b for _,b in values)/1e6,paired_speedup=median(a/b for a,b in values))
+    return report
+
+
+def summarize_frames(env,rows):
+    seeds = [37,101,149]
+    orders = [None,731,997,1597]
+    sizes = dict(known=216,renamed=216,new_phrasing=864,different_initials=2592,
+                 unseen=864,duplicate=864,varied=864)
+    _check(env["seeds"]==seeds and env["orders"]==orders and env["capacity"]==256 and
+           [r["seed"] for r in env["readers"]]==seeds and
+           {k:v["questions"] for k,v in env["panels"].items()}==sizes and
+           len(rows)==len(sizes)*len(orders) and
+           {(r["panel"],r["order"]) for r in rows}=={(k,i) for k in sizes for i in orders},
+           "Incomplete online reading panels")
+    results = {}
+    for name,n in sizes.items():
+        cases = [r for r in rows if r["panel"]==name]
+        _check(len({r["sha256"] for r in cases})==len(orders),"No change to question order")
+        previous = {}
+        for trial in cases:
+            order = trial["order"]
+            scores = trial["scores"]
+            _check(scores.keys()==set(map(str,seeds)),"Missing frame reader seed")
+            for seed,panel in scores.items():
+                base = panel["base"]
+                _check(panel.keys()=={"base","assignment","slot","letters","consensus","verified","linked","linked_letters","linked_byte"} and
+                       previous.setdefault(seed,base["correct"])==base["correct"] and
+                       base["gained"]==base["lost"]==0,"Changed baseline reader")
+                for k,x in panel.items():
+                    hit,g,l = x["correct"],x["gained"],x["lost"]
+                    _check(hit==base["correct"]+g-l and 0<=g<=hit<=n and 0<=l<=n-hit and
+                           0<=x["missing"]<=n-hit and len(x["digest"])==64,"Incorrect paired answers")
+                    if k!="base":
+                        _check(0<=x["strict"]<=x["identified"]<=x["active"]<=n and
+                               x["strict"]<=hit and g+l<=x["active"],
+                               "Inconsistent online word attribution")
+                        if name=="known":
+                            _check(x["active"]==0 and x["digest"]==base["digest"],"Changed a protected answer")
+                    tag = "given" if order is None else "shuffled"
+                    group = results.setdefault(f"{name}/{tag}/{k}",defaultdict(int))
+                    group["questions"]+=n
+                    for col in ("correct","gained","lost","missing","active","identified","strict"):
+                        group[col]+=x.get(col,0)
+    return results
 
 
 def summarize_retuning(env,rows):
