@@ -13,6 +13,8 @@ a related byte model with a phrase reader. Bit disables that reader.
 The [paired follow-up](PAIRED.md) measures free answers and answer rankings
 after the same lessons on recurrent and Transformer controls. This page
 describes the earlier checkpoints before those lessons.
+The [475M experiment](../pretrain/README.md) continues the lesson checkpoint
+on unlabeled documents and measures plain-text prediction.
 
 ## What worked and what failed
 

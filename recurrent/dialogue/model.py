@@ -208,8 +208,19 @@ def load_binary(path):
     import json
     from safetensors.torch import load_file
     info = json.loads(path.with_suffix(".json").read_text())
-    if info["model"] not in BINARY_MODELS or sha256(path.read_bytes()).hexdigest()!=info["sha256"]:
+    digest = sha256()
+    with path.open("rb") as src:
+        for block in iter(lambda:src.read(4*1024**2),b""):
+            digest.update(block)
+    if info["model"] not in BINARY_MODELS or digest.hexdigest()!=info["sha256"]:
         raise ValueError("Unexpected binary checkpoint or digest")
+    # Keep the original initialization and random-number stream for FP32
+    # parents. Larger BF16 checkpoints can skip allocating a second model.
+    if info.get("storage")=="bfloat16":
+        with torch.device("meta"):
+            net = BINARY_MODELS[info["model"]](info["width"],info["layers"])
+        net.load_state_dict(load_file(str(path)),assign=True)
+        return net.float().eval()
     net = BINARY_MODELS[info["model"]](info["width"],info["layers"])
     net.load_state_dict(load_file(str(path)))
     return net.eval()

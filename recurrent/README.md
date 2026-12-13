@@ -45,6 +45,11 @@ The [GPU study](gpu/README.md) separates accuracy with a phrase reader, dense
 and recurrent prefill speed, and full assistant responses. Its lengths count
 raw bytes. The Qwen and Gemma experiments use their own tokenizers.
 
+[Growing Bit to 475M](pretrain/README.md) reduced test loss to 1.5304
+bits per byte on a FineWeb-Edu subset. The 11M parent continued on the
+same text reached 1.5749. This is a short document-training experiment.
+The browser demo still uses smaller dialogue weights.
+
 ## Try a local continuation
 
 The [CPU generator](generate.py) trains the three-layer text model with seed 37.

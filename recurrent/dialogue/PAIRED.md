@@ -78,6 +78,46 @@ raised recurrent loss from 1.3071. For Bit, response loss rose from
 The 136 short memory probes were still exact. The stress score went
 from 138/144 to 136/144. These are single-seed development measurements.
 
+## Long-passage follow-up
+
+We retested the 18,000-step Bit on the [same four-million-byte passage](README.md#four-million-bytes-with-a-stored-name-or-code)
+and checked the file, checkpoint and state digests. The scan resumed from
+a saved state at 262,144 bytes. It took 556.6 seconds of active CPU time
+across the two runs. This excludes the introductions and questions.
+The two saved values survived. At the end, appending the question directly
+or starting a new question without refreshing either got **0/8** exact.
+A half blend with a training-derived state mean got **6/8**. The eight
+phrasings query just one name and one code.
+
+The [additional trials](../results/bit/lesson-recall.json) reused the same
+twelve introductions, twenty-four reworded questions and twelve unrelated
+prompts as the [earlier checkpoint](../results/bit/reuse.json). The same
+passage and all twelve cached prefixes passed the existing exact-state
+checks. The two checkpoints use separate caches and calibration means.
+
+| Fraction of continuous state retained | Earlier exact / 24 | After lessons / 24 | Earlier unrelated reads / 12 | After lessons / 12 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0 | 0 | 0 |
+| 0.5 | 7 | 22 | 3 | 0 |
+| 0.125 | 19 | 22 | 3 | 0 |
+| 0 | 20 | 22 | 3 | 0 |
+
+At half retention, one reply omitted the final period and another returned
+a name when asked for the code. The best previous setting already got
+20/24. These are repeated development probes, with more prior training
+on the newer model. Twelve negative cases give limited evidence about
+unwanted disclosure. Each run reads its own 32,768-byte prefix before
+reusing the remaining 3,967,232 bytes when the continuous states agree
+bit for bit. The test asks about short items saved before the passage.
+It establishes neither retrieval of arbitrary facts from inside a long
+document nor a four-million-token context window.
+
+To repeat it, use the 18,000-step checkpoint with the
+[passage, recovery and reuse commands](README.md#reproduction-from-the-repository-root).
+Supply a new directory for the snapshots because they are specific to
+the model. The optional separate verification pass was run on the earlier
+checkpoint only.
+
 ## How the new training signal works
 
 [Course generation](course.py) builds 240,000 examples, including

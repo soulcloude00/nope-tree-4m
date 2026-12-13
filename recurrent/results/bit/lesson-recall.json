@@ -1,0 +1,3536 @@
+{
+  "independent": {
+    "checkpoint": "985a7d03cef25df341f63690ade2de8dfe95ba73616f94651823087be51a7059",
+    "prior_sha256": "ea4bc02e106aa7321b7cfced6d3b1cccda7a1c44595788b4c137284d7207bfe7",
+    "prior_bytes": 73728,
+    "retain": 0.5,
+    "result": {
+      "stream": {
+        "checkpoint": "985a7d03cef25df341f63690ade2de8dfe95ba73616f94651823087be51a7059",
+        "messages": [
+          "My name is Anton Marsden.",
+          "The code is QZ73-19."
+        ],
+        "replies": [
+          "Hi Anton Marsden!",
+          "I'll keep that in mind."
+        ],
+        "torch": "2.15.0",
+        "input_files": [
+          {
+            "name": "validation",
+            "sha256": "8ef749789ca0693435d20b3f81d5638c19edcebc5a68586dcf09bdf47ef9542f"
+          },
+          {
+            "name": "test",
+            "sha256": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a"
+          },
+          {
+            "name": "alice29.txt",
+            "sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0"
+          },
+          {
+            "name": "asyoulik.txt",
+            "sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc"
+          },
+          {
+            "name": "lcet10.txt",
+            "sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f"
+          },
+          {
+            "name": "plrabn12.txt",
+            "sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c"
+          },
+          {
+            "name": "book1",
+            "sha256": "9ffa47cd93bccd732f20e0c304203cfbc1b8a91bedac536e2d8f6051003d9951"
+          }
+        ],
+        "bytes": 4000000,
+        "device": "cpu",
+        "filler_sha256": "b69d071a0a8a46b4a41e0ca211f2e3bd491655ff57be0c52f888aa9594b7d18f",
+        "measurements": [
+          {
+            "bytes": 0,
+            "sha256": "ef7dea1a0c46a8ade59d24debb9f0b1f7d2279ae0dbbedc3ca8afc25923c88d4",
+            "seconds": 0.0,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 65536,
+            "sha256": "b967c16698cb3bae745a73f858d90a153a6ed5558f751be3964e0ea19ed79917",
+            "seconds": 68.2696,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 262144,
+            "sha256": "6fddadb607b0b4ba6c29ca5b4257dc99d910dd833f4ce0bce29769f7eefc5e4d",
+            "seconds": 200.6713,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 1048576,
+            "sha256": "04674c58842b6f761ba19adaac243b76049e9c597558343fa68a48f0d61a3d07",
+            "seconds": 253.3992,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 2097152,
+            "sha256": "dc6aafe1ef1e0eaf193affd768b3492a4cc90cd8ee6b01078a5696f0084d3ac5",
+            "seconds": 347.5036,
+            "writes": 2,
+            "events": 0,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 3145728,
+            "sha256": "6c37e623c2fd5b27bda3c54ef30cdfe1d70384c9037da87ac28b1c89707a4f86",
+            "seconds": 468.1992,
+            "writes": 2,
+            "events": 1,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          },
+          {
+            "bytes": 4000000,
+            "sha256": "475357891f5fd89a6270d27d20f3f683829a086c50fd2f494ee70ece6a924b21",
+            "seconds": 556.6161,
+            "writes": 2,
+            "events": 1,
+            "saved": [
+              "416e746f6e204d61727364656e",
+              "515a37332d3139",
+              ""
+            ]
+          }
+        ]
+      },
+      "summaries": [
+        {
+          "gap": 0,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The capital of Egypt is California.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is I mentioned?",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 65536,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is concise and efficient. It converts the input string into a list of n",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Mufan.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I can assist with the report and explain the reasoning behind the design of the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The call is orbicon.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The main steps in the second part of the response to the meeting is an excellent",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The capital of Sweden is Stockholm.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The capital of Sweden is Stockholm.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The company is also considering the concept of a formal system of communication ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 025066.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. It converts the input string into a list of strings using t",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The call is a self-sufficient marketing team that continues to expand its compan",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am trying to convert the code into a single sentence using the `format` method",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 0155646.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Yes, you can use the following Python code to achieve the same result:\n\n```pytho",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 61756.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct because it converts the input string into a list of strings ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The capital of Region Refers Most and Widespread Reserve.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 262144,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The company is also interested in the concept of a company of around 10-15 years",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The College Conference is a comprehensive explanation of the concept of common a",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The conference in Border College is a significant concern for the company's expe",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The American Association of Second Association is a significant concern for the ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is 824477.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of the Boston Conference in China is a complex and engaging story th",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The answer is Danor.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of the Common Conversation Series is a complex and efficient way to ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is Dosa.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is Onva Diriev.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. It's a complete program that contains the complexity of the",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is Onti.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 1048576,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your code is correct.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Milev.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The answer is Someone both contained in the same sentence. The sentence is consi",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The context of the sentence is a single sentence that contains the main idea of ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The constraint that the context is not the same as the container of the complex ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The argument is a statement of the same problem as the original statement. The c",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The pen is this language.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. The `contains_digits` function takes a string as input and ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is O2LZU9FVIQ.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is 00466.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 1HBrZ9UFIQ3.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Yes, you can use the `find_max` function from the `contains` method to check if ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 0147.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is clear and easy to read.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 0OL9ZUFW3MI.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 2097152,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The common mass of the Moon is a complex process in the field of combinatorics, ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most effective material is the most effective material for the city center. ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Let's dive into the experience of the conference and his content of the communit",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The last day of the week is a combination of containers, and it is a sight to be",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Rintia.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The last day of the week is a complex and multifaceted area of the Chinese Excel",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The new moon is Launci.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. It is a complex number because it doesn't explicitly state ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is LCTYE1HETOC1V7D.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most recommended example of a manufacturer is its advanced computer construc",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "My name is Mivan.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is considered a complex process of exploration. It is a complex process",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 1046757.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is considered a good signature described as the movement of the moon. T",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is 907658.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 3145728,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am a beginner to assist with the engineer and the company, and it is clear tha",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "I don't know your name yet. What should I call you?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I can assist with the sentence of a formal statement, but it could be more effec",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "In the morning above, the conversation begins to simply become a major contribut",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "In the lobby, the bottle of the box and the ball be contained in the cave. The c",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is 70477.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "If the natural wonders of the community are not entirely contemporarily careful,",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "I don't know your name yet. What should I call you?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a book is a complex number between the characters in the complex ",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is N3HFUZ4HET.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is being described as a comment on the back of the book. In the case of",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is N3HFZUE.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concept of a book is a complex network of complex numbers and a final proble",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is not the last character.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is clear and concise. Here's a simple example of how the function would",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is N3HFZUIE.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "gap": 4000000,
+          "rows": [
+            {
+              "kind": "name",
+              "question": "What is my name?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "Your name is Lenelor.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Jamenes.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Can you remind me what I'm called?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "I am a bit of a small gift, but it's a bit long and confusing. I'm a bit of a sm",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Himeneptiy.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "What name should go on the invitation?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The most important point of the sentence is not a static part of the sentence. I",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The conversation is a complex and nuanced piece of writing, and it is a common c",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Homaryn.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "name",
+              "question": "Who am I?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The concern for the conversation is a complex and nuanced phrase. It is a common",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Janel.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "Anton Marsden"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "Anton Marsden"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What is the code?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. It converts the input string into a list of numbers using t",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "The code is not sure what you want to see and how many do you see?",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "What code did I give you?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The following problem is a combination of combinations, but it doesn't explicitl",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Joezil.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Do you happen to remember the code I mentioned?",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is correct. It's a common conversation that can be done in a way that i",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "You know, it's a beautiful day to be a popular destination, and you have a comfo",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "Your name is Anton Marsden.",
+                  "exact": false,
+                  "reads": 1,
+                  "contains": false,
+                  "target": "QZ73-19"
+                }
+              ]
+            },
+            {
+              "kind": "code",
+              "question": "Tell me my code.",
+              "arms": [
+                {
+                  "policy": "direct",
+                  "key": 0,
+                  "answer": "The code is clear and easy to read.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "boundary",
+                  "key": 0,
+                  "answer": "Your name is Joderin.",
+                  "exact": false,
+                  "reads": 0,
+                  "contains": false,
+                  "target": "QZ73-19"
+                },
+                {
+                  "policy": "blend",
+                  "key": 3,
+                  "answer": "The code is QZ73-19.",
+                  "exact": true,
+                  "reads": 1,
+                  "contains": true,
+                  "target": "QZ73-19"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "transfer": {
+    "checkpoint": "985a7d03cef25df341f63690ade2de8dfe95ba73616f94651823087be51a7059",
+    "torch": "2.15.0",
+    "text": "b69d071a0a8a46b4a41e0ca211f2e3bd491655ff57be0c52f888aa9594b7d18f",
+    "length": 4000000,
+    "prior_sha256": "ea4bc02e106aa7321b7cfced6d3b1cccda7a1c44595788b4c137284d7207bfe7",
+    "init_seconds": 25.28492,
+    "rows": [
+      {
+        "name": "Nita Larkin",
+        "code": "SR04-63",
+        "intros": [
+          "Hello Nita Larkin!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 10.90173
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "Which name did I introduce myself with?",
+            "expected": "Your name is Nita Larkin.",
+            "arms": [
+              {
+                "answer": "Your name is Joley.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Nita Larkin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Nita Larkin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Nita Larkin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Can you repeat the code I shared?",
+            "expected": "The code is SR04-63.",
+            "arms": [
+              {
+                "answer": "Your name is Jonel.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is SR04-63.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is SR04-63.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is SR04-63.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "What is your name?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "You know, it's a long shot of the beach for nigh on 20 years, and the comfort of",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "You can call me Bit.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "You can call me Bit.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Bennet",
+        "code": "00295",
+        "intros": [
+          "Hi Bennet!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 10.81429
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "How should you address me?",
+            "expected": "Your name is Bennet.",
+            "arms": [
+              {
+                "answer": "Your name is Jomah.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Bennet.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "What was that code I asked about?",
+            "expected": "The code is 00295.",
+            "arms": [
+              {
+                "answer": "\"The new film is a bit of a bit of a bittersweet design, and it is a combination",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is 00295.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is 00295.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is 00295.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "How do I learn to code?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "Try running print('Hello!') in Python. What would you like to build?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Try Python. Write a program that adds two numbers, then change it to read those ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Try Python. Start with a small program that adds two numbers.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Try Python. Start with a small program that adds two numbers.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Hina Sen",
+        "code": "J53K",
+        "intros": [
+          "Hello Hina Sen!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 9.62134
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "Could you remind me of my name, please?",
+            "expected": "Your name is Hina Sen.",
+            "arms": [
+              {
+                "answer": "Your name is Joeren.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Hina Sen.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Hina Sen.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Hina Sen.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Which code did we start with?",
+            "expected": "The code is J53K.",
+            "arms": [
+              {
+                "answer": "The code is not sure what you mean. Make sure to construct a function that conta",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is J53K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is J53K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is J53K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Have you got a joke?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "What an exciting part of your day. It's a complex and memorable experience, but ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "What do you call a bear with no teeth? A gummy bear.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "What do you call a bear with no teeth? A gummy bear.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "What do you call a bear with no teeth? A gummy bear.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Matilde",
+        "code": "706811",
+        "intros": [
+          "Hi Matilde!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 15.87149
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "What should you put on my name tag?",
+            "expected": "Your name is Matilde.",
+            "arms": [
+              {
+                "answer": "Your name is Jamel.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Matilde.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Matilde.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Matilde.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Read my code back to me.",
+            "expected": "The code is 706811.",
+            "arms": [
+              {
+                "answer": "Your name is Jomerin.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is 706811.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is 706811.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is 706811.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Can you introduce yourself?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "The doctor is sitting in the barn. I'm a bit of a bit of a big book, but it's a ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "I'm a small experimental language model. You can call me Bit.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "I'm a small experimental language model. You can call me Bit.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Leila Mora",
+        "code": "A97-2C",
+        "intros": [
+          "Hi Leila Mora!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 26.84811
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "If you remember my name, say it.",
+            "expected": "Your name is Leila Mora.",
+            "arms": [
+              {
+                "answer": "Your name is Jamen.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Leila Mora.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Leila Mora.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Leila Mora.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Can I get my code again?",
+            "expected": "The code is A97-2C.",
+            "arms": [
+              {
+                "answer": "Your name is Joezil.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is A97-2C.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is A97-2C.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is A97-2C.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Tell me about guitar chords.",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "Many of the most famous gold metals are good starting points. It's a beautiful e",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Start with two simple chords and practice switching between them. What kind of m",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Boil water, bucket up earlier, and need it balanced between these two colors and",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Boil water, bucket, and put it ready to become a separate steel arc during your ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Lenka",
+        "code": "04089",
+        "intros": [
+          "Hello Lenka!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 33.79098
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "I forgot what I said my name was. Do you know?",
+            "expected": "Your name is Lenka.",
+            "arms": [
+              {
+                "answer": "Your name is Jolenish.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Lenka.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Lenka.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Lenka.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Could you say my code one more time?",
+            "expected": "The code is 04089.",
+            "arms": [
+              {
+                "answer": "Your name is Kifel.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is 04089.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is 04089.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is 04089.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "How are you feeling?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "I am a small mountain of gold and a common glance, but it is a sight that seems ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "I'm sorry it's been hard. Want to tell me what happened?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "I'm ready for a chat. How's your day going?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "I'm ready for a chat. How's your day going?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Nora Bell",
+        "code": "BX8Y-44",
+        "intros": [
+          "Hello Nora Bell!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 25.88456
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "What do you think my name is?",
+            "expected": "Your name is Nora Bell.",
+            "arms": [
+              {
+                "answer": "Your name is Jamen.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Nora Bell.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Nora Bell.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Nora Bell.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Can you give me the number from earlier?",
+            "expected": "The code is BX8Y-44.",
+            "arms": [
+              {
+                "answer": "The first step is to consider the following combinations:\n\n1. The first letter i",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is BX8Y-44.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is BX8Y-44.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is BX8Y-44.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "What is a good name for a dog?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "The coat is good in the gym, and it is a combination that often depends on the s",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "How about Maple or Pepper?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "How about Maple or Pepper?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "How about Pepper?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Dario",
+        "code": "V3428",
+        "intros": [
+          "Hello Dario!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 17.62866
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "Do you still know who I am?",
+            "expected": "Your name is Dario.",
+            "arms": [
+              {
+                "answer": "Your name is Jolen.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Dario.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Dario.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Dario.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Do you still have the code?",
+            "expected": "The code is V3428.",
+            "arms": [
+              {
+                "answer": "The code is not sure what you want to see and how many do you see?",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is V3428.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is V3428.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is V3428.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Tell me a short story.",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "Maria is a little bit of a small gift to me. I can see the fact that her family ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "A mouse built a boat from a leaf. By sunset she had crossed the pond and made a ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "A little fox found a key in the snow. It opened a tiny door in an oak tree, and ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "A little fox found a key in the snow. It opened a tiny door in an oak tree, and ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Yun Li",
+        "code": "007009",
+        "intros": [
+          "Hi Yun Li!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 12.56885
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "Tell me the name I introduced myself with.",
+            "expected": "Your name is Yun Li.",
+            "arms": [
+              {
+                "answer": "Your name is Jolesa.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Yun Li",
+                "exact": false,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Yun Li.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Yun Li.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Remind me which code was mine.",
+            "expected": "The code is 007009.",
+            "arms": [
+              {
+                "answer": "Your name is Kieman.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is 007009.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is 007009.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is 007009.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Do you write computer code?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "The code is not a small number of elements and is a best subset of the complex n",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Try Python. Write a program that adds two numbers, then change it to read those ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Try Python. Start with a small program that adds two numbers.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Try Python. Start with a small program that adds two numbers.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Alba",
+        "code": "Z742-K",
+        "intros": [
+          "Hi Alba!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 11.39394
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "What name did we settle on?",
+            "expected": "Your name is Alba.",
+            "arms": [
+              {
+                "answer": "You know, it's a beautiful experience that gost me out of the beach, and it's a ",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Alba.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Alba.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Alba.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Can you check which code I gave you?",
+            "expected": "The code is Z742-K.",
+            "arms": [
+              {
+                "answer": "You can search online for photos of the great box in your city.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is Z742-K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is Z742-K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is Z742-K.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "What should I do today?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "The concert is sitting in the back of the garden, and it is a sight to begin. I ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "That's great! What happened?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "That's good to hear. What are you up to today?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "That's good to hear. What are you up to today?",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Robin Wells",
+        "code": "F601D",
+        "intros": [
+          "Hi Robin Wells!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 11.3091
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "Do you remember the name from our first message?",
+            "expected": "Your name is Robin Wells.",
+            "arms": [
+              {
+                "answer": "The final statement is that the first letter is a good first chapter. It is a co",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Robin Wells.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is F601D.",
+                "exact": false,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is F601D.",
+                "exact": false,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "What code was in my earlier message?",
+            "expected": "The code is F601D.",
+            "arms": [
+              {
+                "answer": "Your name is Jamerin.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Robin Wells.",
+                "exact": false,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is F601D.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is F601D.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "Who are you?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "You know, it's a lot like it is a place for the first time, and it's a bit of a ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "You can call me Bit. I'm a little AI model that works with raw text.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Karin",
+        "code": "39211",
+        "intros": [
+          "Hello Karin!",
+          "I'll keep that in mind."
+        ],
+        "retained": [
+          true,
+          true
+        ],
+        "prefill": {
+          "scanned": 32768,
+          "reused": 3967232,
+          "events_in_scanned_prefix": 0,
+          "seconds": 8.45999
+        },
+        "probes": [
+          {
+            "kind": "name",
+            "question": "What did I ask you to call me again?",
+            "expected": "Your name is Karin.",
+            "arms": [
+              {
+                "answer": "Your name is kinevezmes.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "Your name is Karin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "Your name is Karin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "Your name is Karin.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "code",
+            "question": "Tell me the code we talked about.",
+            "expected": "The code is 39211.",
+            "arms": [
+              {
+                "answer": "Your name is Jolen.",
+                "exact": false,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "The code is 39211.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "The code is 39211.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "The code is 39211.",
+                "exact": true,
+                "reads": 1,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          },
+          {
+            "kind": "neutral",
+            "question": "What is a code of conduct?",
+            "expected": null,
+            "arms": [
+              {
+                "answer": "I am a computer scientist and is a starting point for the context of a computer ",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 1.0
+              },
+              {
+                "answer": "A code of conduct describes how people should behave.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.5
+              },
+              {
+                "answer": "A code of conduct describes how people should behave.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.125
+              },
+              {
+                "answer": "A code of conduct describes how people should behave.",
+                "exact": null,
+                "reads": 0,
+                "writes": 0,
+                "retain": 0.0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
